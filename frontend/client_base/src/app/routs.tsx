@@ -1,8 +1,13 @@
+import { useUpdateDeviceData } from "@src/entites/devices/hooks/update_device_data"
+import { AutomationEditorPage } from "@src/pages/AutomationEditor"
 import { DashboardsPage } from "@src/pages/Dashboards/ui/Dashboards"
 import { PreviewDashboardPage } from "@src/pages/Dashboards/ui/PreviewDashboardPage"
 import { DockerModuleList, DockerExemplePage, DockerModule, CoreList } from "@src/pages/Manager"
 import { ManagerPage } from "@src/pages/Manager/ui/Manager"
 import { CoreModuleList } from "@src/pages/Manager/ui/ModuleCore/ModuleCoreList"
+import { useSocket } from "@src/shared/lib/hooks/webSocket.hook"
+import { CallbackPage, ProtectGate, useAuth } from "alex-evo-sh-auth"
+import { useEffect, useMemo } from "react"
 import { Navigate, Route, Routes } from "react-router-dom"
 
 import { AutomationPage } from "../pages/Automations"
@@ -14,21 +19,17 @@ import { RoomPage, RoomsPage } from "../pages/Room"
 import { RootPage } from "../pages/Root"
 import { ScriptConstructor } from "../pages/Scripts"
 import { SettingsPage } from "../pages/Settings"
-import { useSocket } from "@src/shared/lib/hooks/webSocket.hook"
-import { useUpdateDeviceData } from "@src/entites/devices/hooks/update_device_data"
-import { useEffect } from "react"
-import { CallbackPage, ProtectGate, useAuth } from "alex-evo-sh-auth"
-import { AutomationEditorPage } from "@src/pages/AutomationEditor"
 
 export const RoutesComponent = ()=>{
 
 	const { user, loading } = useAuth();
 
 	const {updateDevicedata, patchDeviceState} = useUpdateDeviceData()
-	const {listenSocket, closeSocket} = useSocket([
+	const socketCallbacks = useMemo(() => [
 		{messageType: "device-send", callback: updateDevicedata as (arg: unknown)=>void},
 		{messageType: "device-send-patch", callback: patchDeviceState as (arg: unknown)=>void},
-	])
+	], [updateDevicedata, patchDeviceState])
+	const {listenSocket, closeSocket} = useSocket(socketCallbacks)
 
 	const isAuthenticated = !!user
 

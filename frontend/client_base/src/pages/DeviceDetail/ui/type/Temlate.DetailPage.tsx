@@ -40,7 +40,6 @@ export const DetailDeviceTemplate:React.FC<DetailDeviceTemplateProps> = ({device
                 <div className="header-container">
                     <div className="image-container">
                         {imageControl}
-                                        
                     </div>
                 </div>
                 <Typography className="detail-name" type='heading'>{device.name}</Typography>

@@ -1,0 +1,131 @@
+
+.illuminance-card {
+    overflow: hidden;
+    cursor: default;
+
+    .illuminance-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 4px;
+        margin: -4px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+
+        &:hover {
+            background: var(--Surface-container-color);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--Primary-color);
+            outline-offset: 3px;
+        }
+    }
+
+    .illuminance-card-title {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .illuminance-card-image {
+        width: 60px;
+        height: 60px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .illuminance-card-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        &.online {
+            color: var(--Success-color);
+        }
+
+        &.offline {
+            color: var(--Error-color);
+        }
+    }
+
+    .illuminance-card-status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        flex-shrink: 0;
+    }
+
+    .illuminance-card-content {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 10px;
+    }
+
+    .illuminance-card-lux {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .illuminance-card-label {
+        color: var(--On-surface-variant-color);
+    }
+
+    .illuminance-card-lux-value {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        font-size: 28px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--On-surface-color);
+    }
+
+    .illuminance-card-unit {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--On-surface-variant-color);
+    }
+
+    .illuminance-card-battery {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .illuminance-card-battery-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .illuminance-card-battery-track {
+        width: 100%;
+        height: 6px;
+        overflow: hidden;
+        border-radius: 10px;
+        background: var(--Surface-container-high-color);
+    }
+
+    .illuminance-card-battery-progress {
+        height: 100%;
+        border-radius: inherit;
+        background: var(--Primary-color);
+        transition: width 0.3s ease;
+    }
+
+    .illuminance-card-system-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--On-surface-variant-color);
+    }
+}

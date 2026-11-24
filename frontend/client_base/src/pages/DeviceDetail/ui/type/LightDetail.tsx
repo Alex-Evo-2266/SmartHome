@@ -36,8 +36,6 @@ export const DetailDeviceLight:React.FC<DeviceDetailProps> = ({device, onEdit}) 
         getFieldHistory(history, temp?.id ?? null),
     ].filter(item=>!!item):[],[history, power, brightness, temp,loading])
 
-    console.log(historyFields)
-
     const usedField = useMemo(()=>{
         const field = [
             power?.id,

@@ -5,4 +5,5 @@ from app.schemas.device.enums import TypeDeviceField
 
 device_type = DeviceType(name=TypesDeviceEnum.ILLUMINANCE, fields=[
         FieldDeviceTypeSchema(name_field_type="lum", type_field=TypeDeviceField.NUMBER, required=True, description="", readOnly=True),
+        FieldDeviceTypeSchema(name_field_type="battery", type_field=TypeDeviceField.NUMBER, required=False, description="", readOnly=True),
 ])

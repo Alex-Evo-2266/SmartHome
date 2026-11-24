@@ -1,13 +1,151 @@
-.card-device{
-    .header-container{
+
+.light-card {
+    cursor: default;
+    overflow: hidden;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+
+    .light-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+        cursor: pointer;
+        border-radius: 10px;
+        transition: background 0.2s ease;
+
+        &:hover {
+            background: var(--Surface-container-color);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--Primary-color);
+            outline-offset: 3px;
+        }
+    }
+
+    .light-card-title {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .light-card-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 5px;
+        font-size: 12px;
+        color: var(--Secondary-color);
+    }
+
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        flex-shrink: 0;
+        border-radius: 50%;
+
+        &.online {
+            background: var(--Success-color);
+        }
+
+        &.offline {
+            background: var(--Error-color);
+        }
+    }
+
+    .light-card-image {
+        width: 76px;
+        height: 76px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.25s ease;
+        }
+    }
+
+    &.is-on .light-card-image img {
+        transform: scale(1.05);
+    }
+
+    .light-card-controls {
+        margin-top: 12px;
+    }
+
+    .light-card-power {
         display: flex;
         justify-content: space-between;
+        align-items: center;
+        gap: 10px;
     }
-    // .control-container{
-    //     .control-row.state-switch{
-    //         .lamp-control-switch-state{
-    //             margin-block-end: 10px;
-    //         }
-    //     }
-    // }
+
+    .light-card-power-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .power-label {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .power-value {
+        font-size: 12px;
+        color: var(--Secondary-color);
+    }
+
+    .light-card-divider {
+        height: 1px;
+        background: var(--Outline-variant-color);
+        margin: 12px 0;
+    }
+
+    .light-card-metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .light-metric {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        padding: 8px;
+        border-radius: 10px;
+        background: var(--Surface-container-color);
+    }
+
+    .light-metric-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .light-metric-info {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        gap: 3px;
+    }
+
+    .light-metric-label {
+        font-size: 11px;
+        color: var(--Secondary-color);
+    }
+
+    .light-metric-value {
+        font-size: 14px;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 }

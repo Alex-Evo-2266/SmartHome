@@ -1,4 +1,132 @@
-.card-device-img{
-    width: 60px;
-    height: 60px;
+
+.switch-card {
+    cursor: default;
+    overflow: hidden;
+
+    .switch-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+        cursor: pointer;
+        border-radius: 10px;
+        transition: background 0.2s ease;
+
+        &:hover {
+            background: var(--Surface-container-color);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--Primary-color);
+            outline-offset: 3px;
+        }
+    }
+
+    .switch-card-title {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .switch-card-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 5px;
+        font-size: 12px;
+        color: var(--Secondary-color);
+    }
+
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        flex-shrink: 0;
+        border-radius: 50%;
+
+        &.online {
+            background: var(--Success-color);
+        }
+
+        &.offline {
+            background: var(--Error-color);
+        }
+    }
+
+    .switch-card-image {
+        width: 60px;
+        height: 60px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    }
+
+    .switch-card-controls {
+        margin-top: 12px;
+    }
+
+    .switch-card-channels {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .switch-card-channel {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--Surface-container-color);
+    }
+
+    .switch-card-channel-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+
+    .channel-name {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .channel-value {
+        font-size: 11px;
+        color: var(--Secondary-color);
+    }
+
+    .switch-card-divider {
+        height: 1px;
+        background: var(--Outline-variant-color);
+        margin: 12px 0;
+    }
+
+    .switch-card-action {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .action-label {
+        font-size: 12px;
+        color: var(--Secondary-color);
+        flex-shrink: 0;
+    }
+
+    .action-value {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 }

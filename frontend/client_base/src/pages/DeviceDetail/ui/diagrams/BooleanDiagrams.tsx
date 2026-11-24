@@ -1,135 +1,216 @@
-import { ColorContext, IColorContext } from 'alex-evo-sh-ui-kit';
-import { 
-  Chart as ChartJS, 
-  LinearScale,
-  PointElement, 
-  LineElement, 
-  Title, 
-  Tooltip, 
-  Legend,
-  TimeScale,
-  ChartData,
-  ChartOptions
-} from 'chart.js';
-import { useContext, useEffect, useRef } from 'react';
-import 'chartjs-adapter-date-fns';
-import { Line } from 'react-chartjs-2';
 
-import { DiagramProps } from './props';
-import { getBooleanFieldStatus } from '../../helpers/BooleanFieldStatus';
+import { ColorContext, IColorContext } from "alex-evo-sh-ui-kit"
+import type {
+    Chart as ChartJS,
+    ChartData,
+    ChartOptions
+} from "chart.js"
+import { useContext, useMemo, useRef } from "react"
+import { Line } from "react-chartjs-2"
 
-ChartJS.register(
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  TimeScale
-);
+import "./chartSetup"
+import { DiagramProps } from "./props"
+import { getBooleanFieldStatus } from "../../helpers/BooleanFieldStatus"
 
-export const BooleanTimelineChart: React.FC<DiagramProps> = ({ data: fieldHistory, label }) => {
+export const BooleanTimelineChart: React.FC<DiagramProps> = ({
+    data: fieldHistory,
+    label
+}) => {
 
-    const {colors} = useContext<IColorContext>(ColorContext)
-    
-  // Правильное объявление ref с типизацией
-  const chartRef = useRef<ChartJS<'line'> | null>(null);
+    const { colors } = useContext<IColorContext>(ColorContext)
 
-  useEffect(() => {
-    // При размонтировании компонента уничтожаем график
-    return () => {
-      if (chartRef.current) {
-        chartRef.current.destroy();
-        chartRef.current = null;
-      }
-    };
-  }, []);
+    const chartRef = useRef<ChartJS<"line"> | null>(null)
 
-  if (!fieldHistory?.data?.length) {
-    return <div>No data available</div>;
-  }
+    const now = Date.now()
+    const dayAgo = now - 24 * 60 * 60 * 1000
 
-  const now = new Date();
-  const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const values = useMemo(() => {
+        if (!fieldHistory?.data?.length) return []
 
-  function t(d:string){
-    const d2 = new Date(d)
-    return d2.getTime()
-  }
+        return fieldHistory.data
+            .map(item => ({
+                x: new Date(item.datatime).getTime(),
+                y: getBooleanFieldStatus(
+                    item.value,
+                    fieldHistory.high,
+                    fieldHistory.low
+                ) ? 1 : 0
+            }))
+            .filter(item =>
+                Number.isFinite(item.x)
+            )
+            .sort((a, b) => a.x - b.x)
+    }, [fieldHistory])
 
-  const chartData: ChartData<'line'> = {
-    datasets: [{
-      label: label ?? fieldHistory.name,
-      data: fieldHistory.data.map(item => ({
-        x: t(item.datatime),
-        y: getBooleanFieldStatus(item.value, fieldHistory.high, fieldHistory.low) ? 1 : 0
-      })),
-      borderColor: colors.Tertiary_color,
-      backgroundColor: colors.Tertiary_color,
-      fill: false,
-      stepped: "after",
-      tension: 0,
-      pointRadius: 5,
-    }],
-  };
+    const chartData = useMemo<ChartData<"line">>(() => ({
+        datasets: [{
+            label: label ?? fieldHistory?.name ?? "Состояние",
+            data: values,
 
-  const options: ChartOptions<'line'> = {
-    responsive: true,
-    animation: {
-      duration: 0
-    },
-    scales: {
-      y: {
-        min: 0,
-        max: 1,
-        ticks: {
-          stepSize: 1,
-          callback: (value) => 
-            typeof value === 'number' ? (value === 1 ? "ON" : "OFF") : value,
+            borderColor: colors.Tertiary_color,
+            backgroundColor: colors.Tertiary_color,
+
+            borderWidth: 2,
+
+            stepped: "after",
+            tension: 0,
+            fill: false,
+
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            pointHitRadius: 8,
+
+            parsing: false,
+            normalized: true
+        }]
+    }), [values, colors, label, fieldHistory?.name])
+
+    const options = useMemo<ChartOptions<"line">>(() => ({
+        responsive: true,
+        maintainAspectRatio: false,
+
+        animation: false,
+        parsing: false,
+        normalized: true,
+
+        interaction: {
+            mode: "nearest",
+            intersect: false,
+            axis: "x"
         },
-      },
-      x: {
-        type: 'time',
-        time: {
-          unit: 'hour',
-          displayFormats: {
-            hour: 'MM-dd HH:mm'
-          },
-          tooltipFormat: 'yyyy-MM-dd HH:mm'
+
+        scales: {
+            x: {
+                type: "time",
+
+                time: {
+                    unit: "hour",
+                    displayFormats: {
+                        hour: "HH:mm"
+                    },
+                    tooltipFormat: "dd.MM.yyyy HH:mm"
+                },
+
+                min: dayAgo,
+                max: now,
+
+                grid: {
+                    color: "rgba(128, 128, 128, 0.15)"
+                },
+
+                ticks: {
+                    maxTicksLimit: 8,
+                    maxRotation: 0
+                }
+            },
+
+            y: {
+                min: 0,
+                max: 1,
+
+                ticks: {
+                    stepSize: 1,
+
+                    callback: (value) => {
+                        return value === 1 ? "ON" : "OFF"
+                    }
+                },
+
+                grid: {
+                    color: "rgba(128, 128, 128, 0.15)"
+                }
+            }
         },
-        min: twentyFourHoursAgo.getTime(),
-        max: now.getTime(),
-        title: {
-          display: true,
-          text: 'Time (Last 24 hours)'
+
+        plugins: {
+            legend: {
+                display: true,
+                position: "top"
+            },
+
+            tooltip: {
+                displayColors: false,
+
+                callbacks: {
+                    title: (items) => {
+                        if (!items.length) return ""
+
+                        const timestamp = items[0].parsed.x
+
+                        if (timestamp === null) return ""
+
+                        return new Date(timestamp).toLocaleString("ru-RU")
+                    },
+
+                    label: (ctx) => {
+                        return `${ctx.dataset.label}: ${
+                            ctx.parsed.y === 1 ? "ON" : "OFF"
+                        }`
+                    }
+                }
+            },
+
+            zoom: {
+                limits: {
+                    x: {
+                        min: dayAgo,
+                        max: now,
+                        minRange: 60 * 1000
+                    }
+                },
+
+                pan: {
+                    enabled: true,
+                    mode: "x"
+                },
+
+                zoom: {
+                    wheel: {
+                        enabled: true,
+                        speed: 0.1
+                    },
+
+                    pinch: {
+                        enabled: true
+                    },
+
+                    mode: "x"
+                }
+            }
         }
-      },
-    },
-    plugins: {
-      legend: { 
-        display: true,
-        position: 'top',
-      },
-      tooltip: {
-        callbacks: {
-          label: (ctx) => {
-            const label = ctx.dataset.label || '';
-            const value = ctx.parsed.y === 1 ? "ON" : "OFF";
-            return `${label}: ${value} (${ctx.parsed.x ? new Date(ctx.parsed.x).toLocaleTimeString():""})`;
-          },
-        },
-      },
-    },
-  };
+    }), [dayAgo, now])
 
-  return (
-    <div className='diagramm-min'>
-      <Line 
-        data={chartData} 
-        options={options} 
-        ref={chartRef}
-        width={"auto"}
-      />
-    </div>
-  );
-};
+    if (!fieldHistory || !values.length) {
+        return (
+            <div className="diagramm-min diagramm-empty">
+                Нет данных для отображения
+            </div>
+        )
+    }
+
+    return (
+        <div className="diagramm-min diagramm-chart">
+            <div className="diagramm-toolbar">
+                <span className="diagramm-toolbar__hint">
+                    Колесо мыши — масштабирование
+                </span>
+
+                <button
+                    type="button"
+                    className="diagramm-toolbar__reset"
+                    onClick={() => chartRef.current?.resetZoom()}
+                >
+                    Сбросить масштаб
+                </button>
+            </div>
+
+            <div className="diagramm-canvas">
+                <Line
+                    ref={chartRef}
+                    data={chartData}
+                    options={options}
+                />
+            </div>
+        </div>
+    )
+}

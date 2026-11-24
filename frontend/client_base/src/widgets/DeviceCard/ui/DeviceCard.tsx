@@ -1,6 +1,7 @@
 import { DeviceCardProps } from "../models/props"
 import { ClimateDevice } from "./types/Climate"
 import { DeviceBaseCard } from "./types/DeviceBaseCard"
+import { IlluminanceDevice } from "./types/IlluminanceDevice"
 import { LightDevice } from "./types/Light"
 import { MoveSensorDevice } from "./types/MoveSensor"
 import { SwitchDevice } from "./types/Switch"
@@ -13,7 +14,9 @@ export const DeviceCard: React.FC<DeviceCardProps> = (props) => {
         SWITCH: SwitchDevice,
         CLIMATE: ClimateDevice,
         MOTION: MoveSensorDevice,
-        LIGHT_DECO: LightDevice
+        LIGHT_DECO: LightDevice,
+        WINDOW_ILLUMINANCE: IlluminanceDevice,
+        ILLUMINANCE: IlluminanceDevice
     } as const
 
     const type = props.device.type_mask?.name_type

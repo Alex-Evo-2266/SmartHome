@@ -13,6 +13,7 @@ import { useAppSelector } from '../../../shared/lib/hooks/redux';
 import { DeviceEdit } from '../../../widgets/EditDevice';
 import { useDeviceAPI } from '@src/entites/devices/api/getDevice';
 import { getDeviceInStore } from '@src/entites/devices/helpers/getDeviceInStore';
+import { DetailDeviceIlluminance } from './type/IlluminanceDetail';
 
 export const DetailDevice = () => {
     const { systemName } = useParams<{systemName: string}>();
@@ -52,7 +53,9 @@ export const DetailDevice = () => {
 
     const components:{[key: string]: React.FC<DeviceDetailProps>} = {
         "LIGHT": DetailDeviceLight,
-        "SWITCH": DetailDeviceSwitch
+        "SWITCH": DetailDeviceSwitch,
+        "WINDOW_ILLUMINANCE": DetailDeviceIlluminance,
+        "ILLUMINANCE": DetailDeviceIlluminance
     } as const 
 
     if(!aktualData)

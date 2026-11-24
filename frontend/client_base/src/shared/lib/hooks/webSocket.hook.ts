@@ -25,8 +25,14 @@ export const useSocket = (callbacks: MessageCallback[] = []) =>{
   },[])
 
   const closeSocket = useCallback(()=>{
-    if(socket.current)
-      socket.current.close()
+    window.clearInterval(timerId.current);
+    timerId.current = undefined;
+
+    if(socket.current) {
+      socket.current.onclose = null;
+      socket.current.close();
+      socket.current = null;
+    }
   },[])
 
   const listenSocket = useCallback(()=>{
@@ -47,7 +53,9 @@ export const useSocket = (callbacks: MessageCallback[] = []) =>{
           }
         }
       }
-      socket.current.onerror = closeSocket
+      socket.current.onerror = () => {
+        socket.current?.close()
+      }
       socket.current.onclose = () => {
         console.log("socket desconnect");
         timerId.current = window.setInterval(() => {
@@ -55,7 +63,7 @@ export const useSocket = (callbacks: MessageCallback[] = []) =>{
         }, 10000);
       };
     }
-  },[closeSocket, connectSocket, callbacks])
+  },[connectSocket, callbacks])
 
   return{
     listenSocket,

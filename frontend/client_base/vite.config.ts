@@ -21,7 +21,10 @@ export default defineConfig({
       '/modules': 'https://localhost:1338',
       '/modules-manager': 'https://localhost:1338',
       '/api-modules-manager': 'https://localhost:1338',
-      '/ws': 'http://127.0.0.1:1337',
+      '/ws': {
+        target: 'http://127.0.0.1:1337',
+        ws: true,
+      },
       '/media': 'http://127.0.0.1:1337',
     },
   },
