@@ -7,4 +7,5 @@ device_type = DeviceType(name=TypesDeviceEnum.CLIMATE, fields=[
     FieldDeviceTypeSchema(name_field_type="temp", type_field=TypeDeviceField.NUMBER),
     FieldDeviceTypeSchema(name_field_type="heat", type_field=TypeDeviceField.BINARY),
     FieldDeviceTypeSchema(name_field_type="cool", type_field=TypeDeviceField.BINARY),
+    FieldDeviceTypeSchema(name_field_type="battery", type_field=TypeDeviceField.NUMBER, required=False, description="", readOnly=True),
 ])

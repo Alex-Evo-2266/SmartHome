@@ -1,0 +1,46 @@
+.curtains-visual {
+    width: 180px;
+    height: 165px;
+    flex-shrink: 0;
+
+    &__wall {
+        fill: var(--Surface-container-high-color);
+        stroke: var(--Outline-color);
+        stroke-width: 1.5;
+    }
+
+    &__window {
+        fill: var(--Surface-container-color);
+        stroke: var(--Outline-color);
+        stroke-width: 2;
+    }
+
+    &__glass {
+        fill: var(--Primary-color);
+        opacity: 0.12;
+    }
+
+    &__window-divider {
+        stroke: var(--Outline-color);
+        stroke-width: 2;
+    }
+
+    &__fabric {
+        fill: var(--Primary-color);
+        opacity: 0.75;
+        transition: d 0.3s ease;
+    }
+
+    &__fold {
+        fill: none;
+        stroke: var(--Surface-container-high-color);
+        stroke-width: 2;
+        opacity: 0.7;
+    }
+
+    &__rail {
+        stroke: var(--Outline-color);
+        stroke-width: 4;
+        stroke-linecap: round;
+    }
+}

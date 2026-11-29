@@ -223,6 +223,24 @@ export const DetailDeviceIlluminance: React.FC<DeviceDetailProps> = ({
             device={device}
             onEdit={onEdit}
             diagrams={historyFields}
+            rightPanel={
+                notUsedField.length > 0 &&
+                <ContentBox
+                    label="other"
+                    collapsible
+                    defaultVisible
+                >
+                    {
+                        notUsedField.map(item => (
+                            <DeviceField
+                                deviceName={device.system_name}
+                                field={item}
+                                key={`${device.system_name}-field-${item.id}`}
+                            />
+                        ))
+                    }
+                </ContentBox>
+            }
             imageControl={
                 <div className="illuminance-visual">
                     <IlluminanceSensor />
@@ -252,25 +270,6 @@ export const DetailDeviceIlluminance: React.FC<DeviceDetailProps> = ({
                     />
                 </ContentBox>
                 
-            }
-            
-            {
-                notUsedField.length > 0 &&
-                <ContentBox
-                    label="other"
-                    collapsible
-                    defaultVisible
-                >
-                    {
-                        notUsedField.map(item => (
-                            <DeviceField
-                                deviceName={device.system_name}
-                                field={item}
-                                key={`${device.system_name}-field-${item.id}`}
-                            />
-                        ))
-                    }
-                </ContentBox>
             }
         </DetailDeviceTemplate>
     )

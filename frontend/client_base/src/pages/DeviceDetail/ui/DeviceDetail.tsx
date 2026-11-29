@@ -14,6 +14,8 @@ import { DeviceEdit } from '../../../widgets/EditDevice';
 import { useDeviceAPI } from '@src/entites/devices/api/getDevice';
 import { getDeviceInStore } from '@src/entites/devices/helpers/getDeviceInStore';
 import { DetailDeviceIlluminance } from './type/IlluminanceDetail';
+import { DetailDeviceScenarioButton } from './type/DetailDeviceScenarioButton';
+import { CurtainsDetail } from './type/CurtainsDetail';
 
 export const DetailDevice = () => {
     const { systemName } = useParams<{systemName: string}>();
@@ -55,7 +57,9 @@ export const DetailDevice = () => {
         "LIGHT": DetailDeviceLight,
         "SWITCH": DetailDeviceSwitch,
         "WINDOW_ILLUMINANCE": DetailDeviceIlluminance,
-        "ILLUMINANCE": DetailDeviceIlluminance
+        "ILLUMINANCE": DetailDeviceIlluminance,
+        "BUTTON": DetailDeviceScenarioButton,
+        "CURTAINS": CurtainsDetail
     } as const 
 
     if(!aktualData)

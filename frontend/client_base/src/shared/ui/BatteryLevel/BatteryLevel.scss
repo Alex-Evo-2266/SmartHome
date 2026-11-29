@@ -1,0 +1,57 @@
+
+.battery-level {
+    padding: 16px;
+    box-shadow: var(--shadow-elevation-3);
+    border-radius: 16px;
+    background: var(--Surface-container-color);
+
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    &__title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--On-surface-variant-color);
+        font-size: 14px;
+
+        svg {
+            width: 20px;
+            height: 20px;
+            color: var(--Primary-color);
+        }
+    }
+
+    &__value {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--On-surface-color);
+    }
+
+    &__track {
+        height: 8px;
+        overflow: hidden;
+        border-radius: 8px;
+        background: var(--Surface-container-high-color);
+    }
+
+    &__progress {
+        height: 100%;
+        border-radius: inherit;
+        transition: width 0.3s ease;
+        background: var(--Primary-color);
+    }
+
+    &__track--medium &__progress {
+        background: #d69e36;
+    }
+
+    &__track--low &__progress {
+        background: #d95757;
+    }
+}

@@ -1,6 +1,7 @@
 from enum import Enum
 
 class TypesDeviceEnum(str, Enum):
+	BUTTON = "BUTTON"
 	LIGHT = "LIGHT"
 	SWITCH = "SWITCH"
 	LIGHT_DECO = "LIGHT_DECO"
@@ -10,3 +11,4 @@ class TypesDeviceEnum(str, Enum):
 	WINDOW_ILLUMINANCE = "WINDOW_ILLUMINANCE"
 	ILLUMINANCE = "ILLUMINANCE"
 	MOTION = "MOTION"
+	CURTAINS = "CURTAINS"
