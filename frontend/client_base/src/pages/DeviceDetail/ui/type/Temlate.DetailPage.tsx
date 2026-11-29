@@ -36,7 +36,7 @@ export const DetailDeviceTemplate:React.FC<DetailDeviceTemplateProps> = ({device
                 }
             </div>
             <div className="mobile-content detail-content">
-                <IconButton onClick={()=>navigate("/device")} className="detail-back" icon={<ArrowLeft/>} transparent/>
+                <IconButton style={{zIndex: 100}} onClick={()=>navigate("/device")} className="detail-back" icon={<ArrowLeft/>} transparent/>
                 <div className="header-container">
                     <div className="image-container">
                         {imageControl}

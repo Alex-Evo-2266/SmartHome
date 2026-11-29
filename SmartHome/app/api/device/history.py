@@ -16,7 +16,7 @@ router = APIRouter(
 logger = logging.getLogger(__name__)
 
 @router.get("/field/{field_id}", response_model=ValueSerializeResponseSchema)
-async def get_device_values(field_id: str, time_start: str | None = None, user_id:str=Depends(auth_privilege_dep("device"))):
+async def get_device_field_values(field_id: str, time_start: str | None = None, user_id:str=Depends(auth_privilege_dep("device"))):
     try:
         datetime_object = datetime.fromisoformat(time_start) if time_start else None
         logger.info(f"history field: {field_id}")

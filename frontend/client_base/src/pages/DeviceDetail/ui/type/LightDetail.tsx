@@ -13,9 +13,9 @@ import { useDeviceHistory } from "../../hooks/history.hook"
 import { DeviceDetailProps } from "../../models/props"
 
 import './LightDetail.scss'
+import { HISTORY_START } from "@src/entites/devices/consts"
 
-const now = new Date();
-const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+const historyStartDate = new Date(HISTORY_START)
 
 export const DetailDeviceLight:React.FC<DeviceDetailProps> = ({device, onEdit}) => {
 
@@ -28,7 +28,7 @@ export const DetailDeviceLight:React.FC<DeviceDetailProps> = ({device, onEdit}) 
     const debouncedBrightnessSend = useDebounce(updateFieldBrightness, 300)
     const debouncedTempSend = useDebounce(updateTemp, 300)
 
-    const {history, loading} = useDeviceHistory(device.system_name, twentyFourHoursAgo.toISOString())
+    const {history, loading} = useDeviceHistory(device.system_name, historyStartDate.toISOString())
 
     const historyFields = useMemo<FieldHistory[]>(()=>!loading?[
         getFieldHistory(history, power?.id ?? null),

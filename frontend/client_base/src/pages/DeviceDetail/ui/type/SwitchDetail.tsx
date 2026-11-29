@@ -12,9 +12,9 @@ import { useDeviceHistory } from "../../hooks/history.hook"
 import { DeviceDetailProps } from "../../models/props"
 
 import './SwitchDetail.scss'
+import { HISTORY_START } from "@src/entites/devices/consts"
 
-const now = new Date();
-const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+const historyStartDate = new Date(HISTORY_START)
 
 export const DetailDeviceSwitch:React.FC<DeviceDetailProps> = ({device, onEdit}) => {
 
@@ -23,13 +23,14 @@ export const DetailDeviceSwitch:React.FC<DeviceDetailProps> = ({device, onEdit})
     const {fieldValue: state3Value, updateFieldState: updateState3, field: state3} = useGetBinaryField(device, "state3")
     const {field: action, fieldValue: actionValue} = useGetEnumField(device, "action")
 
-    const {history, loading} = useDeviceHistory(device.system_name, twentyFourHoursAgo.toISOString())
+    const {history, loading} = useDeviceHistory(device.system_name, historyStartDate.toISOString())
 
     const historyFields = useMemo<FieldHistory[]>(()=>!loading?[
         getFieldHistory(history, state1?.id ?? null),
         getFieldHistory(history, state2?.id ?? null),
         getFieldHistory(history, state3?.id ?? null),
-    ].filter(item=>!!item):[],[history, state1, state2, state3, loading])
+        getFieldHistory(history, action?.id ?? null),
+    ].filter(item=>!!item):[],[history, state1, state2, state3, loading, action])
 
     const usedField = useMemo(()=>{
         const field = [

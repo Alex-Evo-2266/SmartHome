@@ -6,9 +6,8 @@ import { FieldHistoryItem } from '../../../../entites/devices/models/history';
 
 const Timeline: React.FC<DiagramProps> = ({ 
   data: history, 
-
 }) => {
-    const   showStatus = true, showValueDiff = false 
+  const   showStatus = true, showValueDiff = false 
   const formatDateTime = (isoString: string) => {
     const date = new Date(isoString);
     return date.toLocaleString('ru-RU', {

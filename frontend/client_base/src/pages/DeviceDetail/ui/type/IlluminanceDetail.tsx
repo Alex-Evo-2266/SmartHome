@@ -11,11 +11,9 @@ import { useDeviceHistory } from "../../hooks/history.hook"
 import { DeviceDetailProps } from "../../models/props"
 
 import "./IlluminanceDetail.scss"
+import { HISTORY_START } from "@src/entites/devices/consts"
 
-const now = new Date()
-const twentyFourHoursAgo = new Date(
-    now.getTime() - 24 * 60 * 60 * 1000
-)
+const historyStartDate = new Date(HISTORY_START)
 
 /**
  * Схематичное изображение датчика освещённости.
@@ -181,7 +179,7 @@ export const DetailDeviceIlluminance: React.FC<DeviceDetailProps> = ({
         loading
     } = useDeviceHistory(
         device.system_name,
-        twentyFourHoursAgo.toISOString()
+        historyStartDate.toISOString()
     )
 
     // История освещённости

@@ -11,6 +11,7 @@ import { Line } from "react-chartjs-2"
 import "./chartSetup"
 import { DiagramProps } from "./props"
 import { getBooleanFieldStatus } from "../../helpers/BooleanFieldStatus"
+import { HISTORY_END, HISTORY_START } from "@src/entites/devices/consts"
 
 export const BooleanTimelineChart: React.FC<DiagramProps> = ({
     data: fieldHistory,
@@ -21,8 +22,8 @@ export const BooleanTimelineChart: React.FC<DiagramProps> = ({
 
     const chartRef = useRef<ChartJS<"line"> | null>(null)
 
-    const now = Date.now()
-    const dayAgo = now - 24 * 60 * 60 * 1000
+    const now = HISTORY_END
+    const historyStart = HISTORY_START
 
     const values = useMemo(() => {
         if (!fieldHistory?.data?.length) return []
@@ -91,7 +92,7 @@ export const BooleanTimelineChart: React.FC<DiagramProps> = ({
                     tooltipFormat: "dd.MM.yyyy HH:mm"
                 },
 
-                min: dayAgo,
+                min: historyStart,
                 max: now,
 
                 grid: {
@@ -153,7 +154,7 @@ export const BooleanTimelineChart: React.FC<DiagramProps> = ({
             zoom: {
                 limits: {
                     x: {
-                        min: dayAgo,
+                        min: historyStart,
                         max: now,
                         minRange: 60 * 1000
                     }
@@ -178,7 +179,7 @@ export const BooleanTimelineChart: React.FC<DiagramProps> = ({
                 }
             }
         }
-    }), [dayAgo, now])
+    }), [historyStart, now])
 
     if (!fieldHistory || !values.length) {
         return (
