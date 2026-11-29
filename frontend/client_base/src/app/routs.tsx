@@ -16,6 +16,7 @@ import { DetailDevice } from "../pages/DeviceDetail/ui/DeviceDetail"
 import { HomePage } from "../pages/Home"
 import { ModulesPage } from "../pages/modules"
 import { RoomPage, RoomsPage } from "../pages/Room"
+import { RoomControlPage } from "../pages/Room/ui/RoomControlPage"
 import { RootPage } from "../pages/Root"
 import { ScriptConstructor } from "../pages/Scripts"
 import { SettingsPage } from "../pages/Settings"
@@ -69,7 +70,8 @@ export const RoutesComponent = ()=>{
 						</Route>
 						<Route path="settings" element={<SettingsPage/>}/>
 						<Route path="room" element={<RoomsPage/>}/>
-						<Route path="room/:name" element={<RoomPage/>}/>
+						<Route path="room/:name" element={<RoomControlPage/>}/>
+						<Route path="room/:name/devices" element={<RoomPage/>}/>
 						<Route path="script/constructor" element={<ScriptConstructor/>}/>
 						<Route path="script/constructor/:id" element={<ScriptConstructor/>}/>
 						<Route path="dashboard" element={<DashboardsPage/>}/>

@@ -9,8 +9,8 @@ export const useSendValue = () => {
     const {request, loading, error, clearError} = useHttp()
         const {showSnackbar} = useSnackbar()
 
-    const sendValue = useCallback(async (systemName: string, fieldId: string, value: string) => {
-        await request(`/api-devices/devices/${systemName}/values/${fieldId}/set/${value}`)
+    const sendValue = useCallback(async (systemName: string, fieldId: string, value: string, throwOnError = false) => {
+        await request(`/api-devices/devices/${systemName}/values/${fieldId}/set/${value}`, undefined, undefined, {}, false, throwOnError)
     },[request])
 
     useEffect(()=>{
