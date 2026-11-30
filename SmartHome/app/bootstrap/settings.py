@@ -15,5 +15,5 @@ DB_URL = "".join(["mysql+pymysql://",
     MYSQL_HOST,":",MYSQL_PORT,"/",
     MYSQL_DATABASE])
 
-LOGS_DIR = os.path.join(BASE_DIR, 'logs')
+LOGS_DIR = os.environ.get("SMARTHOME_LOGS_DIR") or os.path.join(BASE_DIR, 'logs')
 LOGS_LEVEL = logging.DEBUG if DEBUG else logging.INFO

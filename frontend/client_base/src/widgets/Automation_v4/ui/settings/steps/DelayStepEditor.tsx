@@ -14,6 +14,7 @@ import { useActionCommands } from "./ActionStepEditor/hooks/useActionCommands";
 import { ExpressionBuilderModal } from "../../expressionBuilder/StartBlock";
 import { useAutomationVariables } from "../../shared/useAutomationVariables";
 import { getExpressionPreview } from "../../shared/expressionPreview";
+import { usePathDisplayLabel } from "../../shared/usePathDisplayLabel";
 
 interface Props {
   step: AutomationStep;
@@ -49,6 +50,8 @@ export function DelayStepEditor({
   const { capabilities } = useActionCommands();
 
   const variables = useAutomationVariables(parameters);
+
+  const formatPath = usePathDisplayLabel();
 
   if (!isDelayStep(step)) return null;
 
@@ -112,7 +115,7 @@ export function DelayStepEditor({
             }}
           >
             <span>
-              {getExpressionPreview(duration, expressions, capabilities)}
+              {getExpressionPreview(duration, expressions, capabilities, formatPath)}
             </span>
 
             <span>

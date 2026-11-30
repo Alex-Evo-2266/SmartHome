@@ -54,6 +54,76 @@ export const hasObjectPath = (
 }
 
 /**
+ * Отображаемое название узла.
+ *
+ * Если у узла задан label (например, name устройства),
+ * используется он, иначе — системный ключ узла.
+ */
+export const getNodeLabel = (
+    key: string,
+    node?: ObjectNode
+): string => node?.label || key
+
+export interface ObjectNodeOption {
+    value: string
+    title: string
+}
+
+/**
+ * Элементы выбора для дочерних узлов.
+ *
+ * value — системный ключ (system_name),
+ * title — отображаемое название (name).
+ */
+export const getNodeOptions = (
+    children: Record<string, ObjectNode> | undefined
+): ObjectNodeOption[] =>
+    Object.entries(children ?? {}).map(([key, node]) => ({
+        value: key,
+        title: getNodeLabel(key, node)
+    }))
+
+/**
+ * Отображаемый вариант пути.
+ *
+ * Каждый сегмент заменяется на label узла,
+ * если он задан:
+ *
+ * device.desk_lamp.state -> device → Настольная лампа → state
+ *
+ * Сегменты без label остаются без изменений.
+ */
+export const getPathDisplayLabel = (
+    objectMap: ObjectMap,
+    path: string,
+    separator = " → "
+): string => {
+    const segments = path
+        .split(".")
+        .filter(Boolean)
+
+    const labels: string[] = []
+
+    let currentChildren: Record<string, ObjectNode> | undefined = objectMap
+
+    for (const segment of segments) {
+        const node: ObjectNode | undefined =
+            currentChildren?.[segment]
+
+        labels.push(getNodeLabel(segment, node))
+
+        if (!node) {
+            currentChildren = undefined
+            continue
+        }
+
+        currentChildren = node.children
+    }
+
+    return labels.join(separator)
+}
+
+/**
  * Проверить, можно ли продолжить путь.
  */
 export const hasObjectChildren = (

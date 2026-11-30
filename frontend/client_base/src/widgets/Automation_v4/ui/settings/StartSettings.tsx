@@ -4,8 +4,8 @@ import { Typography } from "alex-evo-sh-ui-kit";
 import { FunctionArgumentsEditor } from "./FunctionArgumentsEditor";
 import styles from "./StartSettings.module.scss";
 import { TriggerEditor } from "./TriggerEditor";
-import { useAutomationVariables } from "../shared/useAutomationVariables";
 import type { ExpressionBuilderModalProps } from "../expressionBuilder/StartBlock";
+import { useAutomationVariables } from "../shared/useAutomationVariables";
 
 interface StartSettingsProps {
   automation: Automation;
@@ -47,6 +47,7 @@ export function StartSettings({
         />
 
         <FunctionArgumentsEditor
+          automationId={automation.id}
           parameters={automation.parameters}
           onChange={(parameters) => onChange({ parameters })}
         />

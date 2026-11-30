@@ -1,3 +1,5 @@
+from typing import Any
+
 from app.core.state.get_store import get_container
 from app.core.ports.interface.device_class import IDevice
 from app.schemas.device.device import DeviceSerializeSchema
@@ -16,7 +18,7 @@ def get_devices_room(room: str) -> list[IDevice]:
         if item.device.data.room == room
     ]
 
-async def set_value_room(room: str, device_type: str, field: str, value: str):
+async def set_value_room(room: str, device_type: str, field: str, value: Any):
     """
     Для всех устройств в комнате указанного типа
     устанавливает значение для заданного поля.

@@ -103,7 +103,6 @@ sequenceDiagram
 
 ## Known Issues
 
-- В модели есть `ScriptActionStep`, но runner не обрабатывает этот тип.
 - `AwaitStep` регистрирует подписку и таймаут, но фактическое продолжение не проверяет условие триггера.
 - `IntervalTimeTrigger` валиден по схеме, но не индексируется менеджером.
 - Обработчики device/room trigger сейчас не проверяют сохранённое `condition`.

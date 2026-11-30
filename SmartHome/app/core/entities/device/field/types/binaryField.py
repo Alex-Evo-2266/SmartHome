@@ -7,13 +7,12 @@ logger = MyLogger().get_logger(__name__)
 class BinaryField(FieldBase):
 
 	def set(self, status: str, script: bool = True):
-		if self.data.high is not None and str(self.data.high) == status:
+		if status in ('1', '0'):
+			self.data.value = status
+		elif self.data.high is not None and str(self.data.high) == status:
 			self.data.value = '1'
 		elif self.data.low is not None and str(self.data.low) == status:
 			self.data.value = '0'
-		elif self.data.high is None and self.data.low is None:
-			if status in ('1', '0'):
-				self.data.value = status
 		else:
 			logger.warning(f"Invalid binary value '{status}' for field '{self.get_name()}'")
 

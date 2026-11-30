@@ -52,6 +52,25 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, ConfigDict
 
 
+def validate_script_parameter_value(value: Any, data_type: str) -> None:
+    if value is None:
+        return
+
+    valid = (
+        isinstance(value, str)
+        if data_type in ("string", "time", "path")
+        else isinstance(value, bool)
+        if data_type == "boolean"
+        else isinstance(value, (int, float)) and not isinstance(value, bool)
+        if data_type == "number"
+        else True
+    )
+    if not valid:
+        raise ValueError(
+            f"Значение не соответствует типу {data_type!r}: {value!r}"
+        )
+
+
 class ValueParameter(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -59,6 +78,11 @@ class ValueParameter(BaseModel):
         "number", "string", "boolean", "time"
     ] = "string"
     default: int | float | str | bool | None = None
+
+    @model_validator(mode="after")
+    def check_default(self):
+        validate_script_parameter_value(self.default, self.type)
+        return self
 
 
 class PathParameter(BaseModel):
@@ -405,6 +429,10 @@ class AutomationSchema(BaseModel):
         step_ids = set(self.steps.keys())
         expr_ids = set(self.expressions.keys())
 
+        for name in self.parameters:
+            if not name.strip():
+                errors.append("Идентификатор аргумента не должен быть пустым")
+
         # entry существует
         if self.entry not in step_ids:
             errors.append(f"entry '{self.entry}' не найден в steps")
@@ -446,7 +474,7 @@ class AutomationSchema(BaseModel):
         for sid, step in self.steps.items():
             args_to_check: list[ExpressionArg] = []
 
-            if isinstance(step, ActionStep):
+            if isinstance(step, (ActionStep, ScriptActionStep)):
                 args_to_check.extend(step.params.values())
             elif isinstance(step, DelayStep):
                 args_to_check.append(step.duration)
@@ -487,7 +515,12 @@ class EnableSchema(BaseModel):
     is_enabled: bool = True
 
 
+class AutomationCallTargetSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
+    automation: AutomationSchema
+    allowed: bool
+    reason: str | None = None
 
 
 class CommandParameter(BaseModel):

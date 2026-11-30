@@ -1,5 +1,7 @@
-import { useCallback, useState } from "react";
-import type { Automation } from "@src/entites/automation_v4";
+import { MODAL_ROOT_ID } from "@src/const";
+import type { Automation, LiteralArg } from "@src/entites/automation_v4";
+import { useAutomationAPI } from "@src/entites/automation_v4";
+import { SelectField, TimeField } from "@src/shared";
 import {
   Button,
   ContentBox,
@@ -7,9 +9,10 @@ import {
   NumberField,
   TextField,
 } from "alex-evo-sh-ui-kit";
-import { SelectField, TimeField } from "@src/shared";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
 import { AddArgument, FormDataAddArgument } from "./dialogs/AddArgument";
-import { MODAL_ROOT_ID } from "@src/const";
+
 
 // ─── Типы ──────────────────────────────────────────────────
 
@@ -20,6 +23,7 @@ type DefinitionType = Exclude<Definition["type"], "enum" | "for_path">
 type PathType = "string" | "number" | "boolean" | "any"
 
 interface FunctionArgumentsEditorProps {
+  automationId: string;
   parameters: Parameters;
   onChange: (parameters: Parameters) => void;
 }
@@ -93,15 +97,74 @@ function createParameter(name: string, type: DefinitionType, description: string
   };
 }
 
+function literalMatchesParameter(
+  argument: LiteralArg,
+  parameter: Parameter,
+): boolean {
+  if (argument.value === null || argument.value === undefined) return true;
+  const expected = parameter.definition.type;
+  if (expected === "path") return typeof argument.value === "string";
+  if (argument.data_type && argument.data_type !== expected) return false;
+  if (expected === "number") return typeof argument.value === "number";
+  if (expected === "boolean") return typeof argument.value === "boolean";
+  return typeof argument.value === "string";
+}
+
+function getIncomingCallErrors(
+  automationId: string,
+  parameters: Parameters,
+  automations: Automation[],
+): string[] {
+  const errors: string[] = [];
+  for (const caller of automations) {
+    if (caller.id === automationId) continue;
+    for (const [stepId, step] of Object.entries(caller.steps)) {
+      if (step.type !== "script" || step.script !== automationId) continue;
+      for (const name of Object.keys(step.params)) {
+        if (!parameters[name]) {
+          errors.push(`${caller.name}, шаг ${stepId}: аргумент '${name}' будет удалён`);
+        }
+      }
+      for (const [name, parameter] of Object.entries(parameters)) {
+        const argument = step.params[name];
+        if (parameter.required && parameter.definition.default == null && !argument) {
+          errors.push(`${caller.name}, шаг ${stepId}: не задан обязательный аргумент '${name}'`);
+        } else if (argument?.type === "literal" && !literalMatchesParameter(argument, parameter)) {
+          errors.push(`${caller.name}, шаг ${stepId}: аргумент '${name}' имеет несовместимый тип`);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
 // ─── Компонент ─────────────────────────────────────────────
 
 export function FunctionArgumentsEditor({
+  automationId,
   parameters,
   onChange,
 }: FunctionArgumentsEditorProps) {
   const [addDialogVisible, setAddDialogVisible] = useState(false);
+  const [parameterError, setParameterError] = useState<string | null>(null);
+  const [automations, setAutomations] = useState<Automation[]>([]);
+  const { getAutomationAll } = useAutomationAPI();
+
+  useEffect(() => {
+    let current = true;
+    void getAutomationAll().then(items => {
+      if (current) setAutomations(items);
+    }).catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [getAutomationAll]);
 
   const entries = Object.entries(parameters ?? {});
+  const callErrors = useMemo(
+    () => getIncomingCallErrors(automationId, parameters, automations),
+    [automationId, automations, parameters],
+  );
 
   // Обновление параметра целиком.
   function updateParameter(
@@ -131,9 +194,15 @@ export function FunctionArgumentsEditor({
 
   // Добавление аргумента.
   const addParameter = useCallback((kind: FormDataAddArgument) => {
+    const name = kind.name.trim();
+    if (!name || Object.prototype.hasOwnProperty.call(parameters, name)) {
+      setParameterError("Идентификатор аргумента должен быть непустым и уникальным");
+      return;
+    }
+    setParameterError(null);
     onChange({
       ...parameters,
-      [kind.name]: createParameter(kind.name, kind.type, kind.discription),
+      [name]: createParameter(name, kind.type, kind.discription),
     });
   }, [onChange, parameters]);
 
@@ -155,7 +224,6 @@ export function FunctionArgumentsEditor({
       key === oldKey ||
       Object.prototype.hasOwnProperty.call(parameters, key)
     ) {
-      console.error("key allrady exist")
       return;
     }
 
@@ -188,6 +256,16 @@ export function FunctionArgumentsEditor({
         </div>
       )}
 
+      {parameterError && <div role="alert">{parameterError}</div>}
+
+      {callErrors.length > 0 && (
+        <div role="alert" className="automation-settings__empty">
+          <span>Изменение аргументов сделает существующие вызовы некорректными:</span>
+          {callErrors.map(error => <p key={error}>{error}</p>)}
+          <p>Сохранение будет отклонено, пока несовместимость не устранена.</p>
+        </div>
+      )}
+
       <div className="automation-trigger-list">
         {entries.map(([key, parameter]) => {
           const definition = parameter.definition;
@@ -213,6 +291,40 @@ export function FunctionArgumentsEditor({
                   }}
                 />
 
+
+                <TextField
+                  border
+                  placeholder="Название"
+                  value={parameter.title}
+                  onChange={(title: string) => {
+                    updateParameter(key, { ...parameter, title });
+                  }}
+                />
+
+                <TextField
+                  border
+                  placeholder="Описание"
+                  value={parameter.description ?? ""}
+                  onChange={(description: string) => {
+                    updateParameter(key, { ...parameter, description });
+                  }}
+                />
+
+                <SelectField
+                  border
+                  placeholder="Обязательность"
+                  items={[
+                    { value: "true", title: "Обязательный" },
+                    { value: "false", title: "Необязательный" },
+                  ]}
+                  value={String(parameter.required)}
+                  onChange={(value: string) => {
+                    updateParameter(key, {
+                      ...parameter,
+                      required: value === "true",
+                    });
+                  }}
+                />
 
                 <SelectField
                   border
@@ -300,7 +412,7 @@ export function FunctionArgumentsEditor({
 
                 {definition.type === "path" && (
                   <>
-                  <SelectField border items={PATH_TYPES} onChange={(value) =>
+                  <SelectField border items={PATH_TYPES} value={definition.path_type} onChange={(value) =>
                         updateDefinition(key, {
                           type: "path",
                           path_type: value as PathType,
@@ -311,7 +423,7 @@ export function FunctionArgumentsEditor({
                   
                 )}
                 <DangerButton
-                // @ts-ignore
+                // @ts-expect-error -- UI Kit DangerButton поддерживает style во время выполнения.
                   style={{
                     background: "var(--Error-color)",
                     color: "var(--On-primary-color)",

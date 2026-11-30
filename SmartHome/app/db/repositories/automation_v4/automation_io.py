@@ -14,8 +14,10 @@
 """
 from __future__ import annotations
 
+import fcntl
 import os
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -92,6 +94,17 @@ class AutomationStorage:
 
     def exists(self, automation_id: str) -> bool:
         return self.path_for(automation_id).is_file()
+
+    @contextmanager
+    def dependency_lock(self):
+        """Сериализует проверку и изменение графа между backend-процессами."""
+        lock_path = self.directory / ".dependencies.lock"
+        with lock_path.open("a+", encoding="utf-8") as lock_file:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
 
     def save(self, automation: AutomationSchema) -> Path:
         """

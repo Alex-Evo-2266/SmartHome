@@ -5,6 +5,7 @@ from typing import Any
 
 from app.schemas.automation.automation_v4 import (
     Step, Expression, AutomationSchema, PathArg,
+    validate_script_parameter_value,
 )
 from app.core.entities.automation.blocks.pathArg import resolve_path
 
@@ -56,6 +57,17 @@ class AutomationContext:
             if name not in self.variables and default is not None:
                 self.variables[name] = default
 
+        missing = [
+            name
+            for name, parameter in automation.parameters.items()
+            if parameter.required and self.variables.get(name) is None
+        ]
+        if missing:
+            raise ValueError(
+                "Отсутствуют обязательные аргументы сценария "
+                f"'{automation.id}': {', '.join(sorted(missing))}"
+            )
+
         self._validate_variables()
 
         self._path_cache: dict[str, Any] = {}
@@ -88,18 +100,13 @@ class AutomationContext:
                 continue
 
             definition = parameter.definition
-            valid = (
-                isinstance(value, str)
-                if definition.type in ("string", "time", "path")
-                else isinstance(value, bool)
-                if definition.type == "boolean"
-                else isinstance(value, (int, float)) and not isinstance(value, bool)
-            )
-            if not valid:
+            try:
+                validate_script_parameter_value(value, definition.type)
+            except ValueError as exc:
                 raise ValueError(
                     f"Значение параметра {name!r} не соответствует типу "
                     f"{definition.type!r}: {value!r}"
-                )
+                ) from exc
 
     def enter_variable(self, name: str) -> None:
         if name in self._resolving_variables:

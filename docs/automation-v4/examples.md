@@ -216,6 +216,5 @@ Context наполняет `threshold` из default, а `variable.threshold` в�
 
 ## Не поддерживаемые сценарии
 
-- Запуск `ScriptActionStep` (type `script`) из runner не реализован.
 - Автоматический запуск по `IntervalTimeTrigger` не реализован в manager.
 - Примеры не обещают поведение `AwaitStep` как polling/ожидания истинности выражения; фактическое событие-driven ограничение описано выше.

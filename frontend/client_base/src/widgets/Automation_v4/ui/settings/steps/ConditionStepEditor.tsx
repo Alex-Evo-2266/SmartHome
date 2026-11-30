@@ -18,6 +18,7 @@ import { useActionCommands } from "./ActionStepEditor/hooks/useActionCommands";
 import { useAutomationVariables } from "../../shared/useAutomationVariables";
 import { ExpressionBuilderModal } from "../../expressionBuilder/StartBlock";
 import { getExpressionPreview } from "../../shared/expressionPreview";
+import { usePathDisplayLabel } from "../../shared/usePathDisplayLabel";
 
 interface Props {
   step: ConditionStep;
@@ -46,6 +47,8 @@ export function ConditionStepEditor({
 
   const variables = useAutomationVariables(parameters);
 
+  const formatPath = usePathDisplayLabel();
+
   const [isExpressionOpen, setIsExpressionOpen] = useState(false);
 
   const conditionStep = step as ConditionStep;
@@ -60,7 +63,7 @@ export function ConditionStepEditor({
   const hasCondition = Boolean(conditionStep.condition);
 
   const preview = hasCondition
-    ? getExpressionPreview(step.condition, expressions, capabilities)
+    ? getExpressionPreview(step.condition, expressions, capabilities, formatPath)
     : "Значение не задано";
 
   return (

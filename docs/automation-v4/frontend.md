@@ -79,7 +79,7 @@ Page-level editor загружает автоматизацию по ID чере
 
 ## Редакторы шагов и выражений
 
-`ActionStepEditor` — единственный редактор шага с реальной интеграцией path selector. Редакторы delay, condition, await и script используют временный `StepJsonEditor`, а не полноценные типизированные формы. Хотя TypeScript-модели включают expression node-и, полноценный визуальный Expression builder и сквозной Expression validation/save pipeline не реализованы в исследованном UI flow.
+`ActionStepEditor` использует path selector и Expression Builder. `ScriptActionStepEditor` построен на тех же компонентах: получает список сценариев, исключает циклические вызовы, формирует поля из `parameters` вызываемого сценария и сохраняет значения как `ExpressionArg`. Редактор аргументов сценария позволяет задавать название, описание, тип, обязательность и default; несовместимые существующие вызовы отображаются как ошибки и отклоняются backend при сохранении.
 
 ## Валидация и отображение ошибок
 

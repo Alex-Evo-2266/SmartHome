@@ -2,6 +2,9 @@
 import type { ExpressionValueType } from "@src/entites/automation_v4"
 import { SelectField } from "@src/shared"
 import { ObjectMap } from "@src/shared/lib/object-map/types"
+import {
+    getNodeLabel
+} from "@src/shared/lib/object-map/utils"
 import { useEffect, useMemo, useState } from "react"
 
 import {
@@ -127,7 +130,10 @@ export const PathSelector = ({
                         allowedValueTypes
                     )
                 )
-                .map(([name]) => name),
+                .map(([value, node]) => ({
+                    value,
+                    title: getNodeLabel(value, node)
+                })),
         [
             currentNode,
             allowedValueTypes

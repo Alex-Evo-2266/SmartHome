@@ -16,6 +16,7 @@ import type {
 } from "../../../../entites/automation_v4/helpers/editorTypes";
 import { STEP_TITLES } from "../../../../entites/automation_v4/helpers/editorTypes";
 import { getExpressionPreview } from "../shared/expressionPreview";
+import { usePathDisplayLabel } from "../shared/usePathDisplayLabel";
 
 
 import "./styleFlow.scss";
@@ -127,10 +128,13 @@ function ConditionBranchCards({
   automation: Automation;
   onOpen: (branch: "true" | "false") => void;
 }) {
+  const formatPath = usePathDisplayLabel();
+
   const preview = getExpressionPreview(
     step.condition,
     automation.expressions,
     null,
+    formatPath,
   );
 
   return (
@@ -174,6 +178,8 @@ export function AutomationFlow({
     { type: "main" },
   ]);
   const [addTarget, setAddTarget] = useState<StepInsertTarget | null>(null);
+
+  const formatPath = usePathDisplayLabel();
 
   const currentPage = navigation[navigation.length - 1] ?? MAIN_PAGE;
   const activeCondition =
@@ -356,6 +362,7 @@ export function AutomationFlow({
                 parentCondition.condition,
                 automation.expressions,
                 null,
+                formatPath,
               )}
             </p>
           </div>

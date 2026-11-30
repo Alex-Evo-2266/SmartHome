@@ -18,6 +18,8 @@ import {
 
 import { contextAutomation } from "../StartBlock"
 
+import { usePathDisplayLabel } from "../../shared/usePathDisplayLabel"
+
 import styles from "./PathBlock.module.scss"
 import { BaseDialog } from "alex-evo-sh-ui-kit"
 
@@ -35,6 +37,12 @@ export const PathBlock = ({
 
     const [dialogVisible, setDialogVisible] = useState(false)
 
+    const getDisplayLabel = usePathDisplayLabel()
+
+    const displayPath = value?.path
+        ? getDisplayLabel(value.path)
+        : ""
+
     return (
         <>
             <button
@@ -43,14 +51,14 @@ export const PathBlock = ({
                     value?.path ? styles.selected : styles.empty
                 }`}
                 onClick={() => setDialogVisible(true)}
-                title={value?.path || "Выбрать путь"}
+                title={displayPath || "Выбрать путь"}
             >
                 <span className={styles.pathLabel}>
                     PATH
                 </span>
 
                 <span className={styles.pathValue}>
-                    {value?.path || "Выберите значение"}
+                    {displayPath || "Выберите значение"}
                 </span>
 
                 <span className={styles.editIcon}>

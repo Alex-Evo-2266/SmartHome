@@ -13,6 +13,7 @@ Router объявляет endpoints под `/api-devices/automation-v4`. В та
 | `GET` | `/api-devices/automation-v4/` | Отсортированный список текущих записей manager-а как `list[AutomationSchema]` (не чтение каталога на каждый запрос). |
 | `POST` | `/api-devices/automation-v4/` | Тело `AutomationSchema`; создание, сохранение и регистрация в manager; ответ `AutomationSchema`, HTTP 201. |
 | `GET` | `/api-devices/automation-v4/{automation_id}` | Получить схему из manager-а; 404, если отсутствует. |
+| `GET` | `/api-devices/automation-v4/{automation_id}/call-targets` | Список сценариев с признаком `allowed` и причиной запрета вызова из указанного сценария. |
 | `PUT` | `/api-devices/automation-v4/{automation_id}` | Тело `AutomationSchema`; URL ID должен совпасть с body `id`; сохранение/обновление manager-а; ответ схема. |
 | `PATCH` | `/api-devices/automation-v4/{automation_id}/enable` | Тело `{"is_enabled": boolean}`; сохранить состояние в YAML и включить/отключить runtime-регистрацию; ответ `AutomationSchema`. |
 | `DELETE` | `/api-devices/automation-v4/{automation_id}` | Удалить файл и запись manager-а; 204 без тела или 404, если нет записи ни в manager-е, ни в storage. |
@@ -38,6 +39,8 @@ Router prefix — `/api-devices/automation-v4`; список путей выше
 
 - Создание проверяет безопасный YAML-совместимый `id` и отклоняет дубликаты.
 - Обновление требует совпадения `{id}` и `AutomationSchema.id`.
+- Создание и обновление проверяют существование вызываемых сценариев, аргументы и отсутствие циклов во всём графе зависимостей. Нарушения возвращают 422 с цепочкой вызовов. Операции изменения сериализуются асинхронной и файловой блокировками, а граф перечитывается из YAML, чтобы параллельные запросы разных backend-процессов не создали цикл.
+- Удаление сценария, который вызывается из других сценариев, отклоняется с 409 и списком вызывающих сценариев.
 - При POST некорректный/небезопасный ID приводит к 422, дубликат в manager/storage — 409, storage error — 500. PUT mismatch — 422; отсутствующая автоматизация — 404. Enable возвращает 404 для неизвестного ID, 422 для небезопасного ID и 500 при ошибке записи YAML. Ошибки run возвращаются как 500, отключённый сценарий отклоняется с 409.
 - Получение отдельной автоматизации защищено `auth_privilege_dep("automation")`; зависимости авторизации на list, action commands, create, update, delete и run в этом router закомментированы.
 - Ручной запуск не равен срабатыванию триггера: endpoint вызывает runner напрямую. Несмотря на текст `"Автоматизация запущена"`, handler ожидает выполнение `run_adapter`.

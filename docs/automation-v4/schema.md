@@ -36,7 +36,7 @@
 
 `ValueParameter` имеет `type` из `number|string|boolean|time` (default `string`) и `default` типа `int|float|string|bool|null`. `PathParameter` имеет `type: "path"` и `default: string|null`. `extra="forbid"`.
 
-В `AutomationContext` при создании для параметров применяются их defaults; переданные переменные контекста относятся к runtime и описаны в [variables.md](./variables.md). Не следует трактовать поле `required` как гарантию, что backend проверяет пользовательский ввод параметра: см. [валидацию](./validation.md).
+В `AutomationContext` при создании для параметров применяются их defaults; переданные переменные контекста относятся к runtime и описаны в [variables.md](./variables.md). Обязательные параметры без default должны быть переданы при запуске. Для `ScriptActionStep` backend дополнительно проверяет неизвестные аргументы, обязательность и типы литералов при сохранении, а вычисленные значения — при создании дочернего контекста.
 
 ## Пример корневого JSON
 
@@ -105,7 +105,7 @@
 
 `DeviceCommand` содержит обязательные `name`, `title`, `target`, необязательные `description` и `parameters` (default `[]`). `target` — enum `Target` в schema-модуле; список доступных команд выдаётся отдельным endpoint-ом, см. [api.md](./api.md).
 
-`EnableSchema` с `is_enabled: bool = true` используется endpoint `PATCH /api-devices/automation-v4/{automation_id}/enable`; значение `AutomationSchema.is_enabled` сохраняется в YAML и определяет регистрацию триггеров/выполнение сценария. Подробности переходов состояния см. в [api.md](./api.md).
+`EnableSchema` с `is_enabled: bool = true` используется endpoint `PATCH /api-devices/automation-v4/{automation_id}/enable`; значение `AutomationSchema.is_enabled` сохраняется в YAML и определяет регистрацию триггеров/выполнение сценария. Подробности переходов состояния см. в [api.md](./api.md). На прямой вызов сценария из `ScriptActionStep` флаг не влияет: вложенный запуск выполняется с `ignore_enable=True` и не меняет состояние вызываемого сценария (см. [steps.md](./steps.md)).
 
 ## Known Issues
 

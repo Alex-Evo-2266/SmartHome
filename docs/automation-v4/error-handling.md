@@ -31,7 +31,6 @@
 
 ## Known Issues
 
-- В `ScriptActionStep` есть схема, но отсутствует обработчик в runner; выполнение даст ошибку неизвестного типа шага.
 - `AwaitStep` может поставить событие и timeout одновременно; код события удаляет subscription, но не отменяет связанный timeout job. Timeout callback удаляет subscriptions и запускает `on_timeout`, если он задан.
 - Условие `AwaitStep.trigger` не вычисляется при событии; при отсутствующем/пустом `next` не устанавливается ни subscription, ни timeout, даже если есть `on_timeout`.
 - Device/room trigger condition игнорируется при событии.

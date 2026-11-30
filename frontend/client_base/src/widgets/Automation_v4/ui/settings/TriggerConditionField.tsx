@@ -2,6 +2,7 @@
 import type { ExpressionArgWithNull } from "@src/entites/automation_v4";
 import { Typography } from "alex-evo-sh-ui-kit";
 import { getConditionLabel } from "../shared/expressionPreview";
+import { usePathDisplayLabel } from "../shared/usePathDisplayLabel";
 import "./TriggerConditionField.scss";
 
 interface TriggerConditionFieldProps {
@@ -15,7 +16,8 @@ export function TriggerConditionField({
   onEdit,
   onRemove,
 }: TriggerConditionFieldProps) {
-  const preview = getConditionLabel(value);
+  const formatPath = usePathDisplayLabel();
+  const preview = getConditionLabel(value, formatPath);
 
   return (
     <div className="trigger-condition">

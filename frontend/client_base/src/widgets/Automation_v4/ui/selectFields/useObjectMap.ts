@@ -43,10 +43,16 @@ const SYSTEM_FIELDS: Record<string, ObjectNode> = {
 
 /**
  * Создание узла устройства.
+ *
+ * Ключ узла — system_name (внутренний идентификатор,
+ * используется в путях), label — обычное название
+ * устройства name для отображения пользователю.
  */
 const createDeviceNode = (
-    fields: Record<string, ObjectNode>
+    fields: Record<string, ObjectNode>,
+    label?: string
 ): ObjectNode => ({
+    ...(label ? { label } : {}),
     meta: {
         kind: "object"
     },
@@ -88,6 +94,21 @@ export const useObjectMap = ({
 
         const devices: Record<string, ObjectNode> = {}
 
+        /**
+         * Считаем дубликаты отображаемых названий,
+         * чтобы устройства с одинаковым name
+         * различались по system_name.
+         */
+        const nameCount = new Map<string, number>()
+
+        devicesData.forEach(device => {
+            const displayName = device.name || device.system_name
+            nameCount.set(
+                displayName,
+                (nameCount.get(displayName) ?? 0) + 1
+            )
+        })
+
         devicesData.forEach(device => {
 
             const fields: Record<string, ObjectNode> = {}
@@ -100,7 +121,17 @@ export const useObjectMap = ({
                 )
             })
 
-            devices[device.system_name] = createDeviceNode(fields)
+            const displayName = device.name || device.system_name
+
+            const label =
+                (nameCount.get(displayName) ?? 0) > 1
+                    ? `${displayName} (${device.system_name})`
+                    : displayName
+
+            devices[device.system_name] = createDeviceNode(
+                fields,
+                label
+            )
         })
 
         return {

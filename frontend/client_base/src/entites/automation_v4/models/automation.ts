@@ -263,6 +263,7 @@ export type DeviceCommandDataType =
     | "number"
     | "string"
     | "boolean"
+    | "time"
     | "any"
     | "path"
     | "enum"

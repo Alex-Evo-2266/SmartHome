@@ -1,5 +1,7 @@
 
 from app.pkg.logger import MyLogger
+from typing import Any
+
 from app.core.state.get_store import get_container
 from app.core.entities.device.set_status import set_status_for_device
 from app.exceptions.device import DeviceNotFound, DeviceFieldNotFound
@@ -25,7 +27,7 @@ async def set_status(system_name: str, field_id: str, value: str | int) -> None:
         raise
 
 
-async def set_status_correct(system_name: str, field_id: str, value: str) -> None:
+async def set_status_correct(system_name: str, field_id: str, value: Any) -> None:
     """Асинхронная установка значения с учетом типа поля и ограничений."""
     logger.info(f"Attempting to set corrected status for device '{system_name}', field '{field_id}' with value '{value}'")
 
@@ -40,7 +42,7 @@ async def set_status_correct(system_name: str, field_id: str, value: str) -> Non
         logger.error(f"Error setting corrected value for device '{system_name}', field '{field_id}': {e}")
         raise
 
-async def set_status_by_name_field_correct(system_name: str, field_name: str, value: str) -> None:
+async def set_status_by_name_field_correct(system_name: str, field_name: str, value: Any) -> None:
     """Асинхронная установка значения с учетом типа поля и ограничений."""
     logger.info(f"Attempting to set corrected status for device '{system_name}', field '{field_name}' with value '{value}'")
 

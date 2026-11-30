@@ -7,6 +7,7 @@ import type {
 
 import styles from "./ActionParameter.module.scss";
 import { getExpressionPreview } from "../../../../shared/expressionPreview";
+import { usePathDisplayLabel } from "../../../../shared/usePathDisplayLabel";
 import { useActionCommands } from "../hooks/useActionCommands";
 
 interface Props {
@@ -21,6 +22,7 @@ function getValueTypeLabel(type: string): string {
     number: "Число",
     string: "Строка",
     boolean: "Логическое",
+    time: "Время",
     any: "Любой тип",
     path: "Путь",
     for_path: "Для пути",
@@ -38,8 +40,9 @@ export function ActionParameter({
 }: Props) {
   const hasValue = value !== undefined && value !== null;
     const { capabilities } = useActionCommands();
+    const formatPath = usePathDisplayLabel();
   const preview = hasValue
-    ? getExpressionPreview(value, expressions, capabilities)
+    ? getExpressionPreview(value, expressions, capabilities, formatPath)
     : "Значение не задано";
 
   return (

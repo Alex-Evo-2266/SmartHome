@@ -96,6 +96,6 @@ export function AutomationSettingsPanel({
       );
 
     case "script":
-      return <ScriptActionStepEditor {...editorProps} />;
+      return <ScriptActionStepEditor {...editorProps} automation={automation} />;
   }
 }

@@ -11,6 +11,7 @@ import type { ExpressionBuilderModalProps } from "../../expressionBuilder/StartB
 import { ExpressionBuilderModal } from "../../expressionBuilder/StartBlock";
 import { getExpressionPreview } from "../../shared/expressionPreview";
 import { useAutomationVariables } from "../../shared/useAutomationVariables";
+import { usePathDisplayLabel } from "../../shared/usePathDisplayLabel";
 import expressionStyles from "./ActionStepEditor/components/ActionParameter.module.scss";
 import styles from "./StepSettingsHeader.module.scss";
 import { TriggerFields } from "../TriggerFields";
@@ -45,6 +46,7 @@ export function AwaitStepEditor({
   onExpressionChange,
 }: Props) {
   const variables = useAutomationVariables(parameters);
+  const formatPath = usePathDisplayLabel();
   const [isTimeoutEditorOpen, setIsTimeoutEditorOpen] = useState(false);
   const hasTimeout = step.timeout != null;
 
@@ -57,7 +59,7 @@ export function AwaitStepEditor({
   }
 
   const timeoutPreview = hasTimeout
-    ? getExpressionPreview(step.timeout, expressions, capabilities)
+    ? getExpressionPreview(step.timeout, expressions, capabilities, formatPath)
     : "Без ограничения времени";
 
   return (

@@ -45,11 +45,29 @@ function getFunctionLabel(
   return func?.name ?? fn;
 }
 
+export type PathDisplayFormatter = (path: string) => string;
+
 export function getExpressionPreview(
   value: ExpressionArgWithNull | unknown,
   expressions: Automation["expressions"],
   capabilities: ExpressionCapabilitiesResponse | null,
-  depth = 0,
+  formatPath?: PathDisplayFormatter,
+): string {
+  return renderExpressionPreview(
+    value,
+    expressions,
+    capabilities,
+    formatPath,
+    0,
+  );
+}
+
+function renderExpressionPreview(
+  value: ExpressionArgWithNull | unknown,
+  expressions: Automation["expressions"],
+  capabilities: ExpressionCapabilitiesResponse | null,
+  formatPath: PathDisplayFormatter | undefined,
+  depth: number,
 ): string {
   if (!value) return "Не задано";
 
@@ -58,7 +76,13 @@ export function getExpressionPreview(
   }
 
   const nested = (item: unknown) =>
-    getExpressionPreview(item, expressions, capabilities, depth + 1);
+    renderExpressionPreview(
+      item,
+      expressions,
+      capabilities,
+      formatPath,
+      depth + 1,
+    );
 
   switch (value.type) {
     case "literal":
@@ -66,7 +90,7 @@ export function getExpressionPreview(
 
     case "path":
       return typeof value.path === "string"
-        ? value.path
+        ? formatPath?.(value.path) ?? value.path
         : "Путь не выбран";
 
     case "ref": {
@@ -140,7 +164,10 @@ export function getExpressionPreview(
   }
 }
 
-export function getConditionLabel(value: ExpressionArgWithNull): {
+export function getConditionLabel(
+  value: ExpressionArgWithNull,
+  formatPath?: PathDisplayFormatter,
+): {
   type: string;
   title: string;
   description: string;
@@ -164,7 +191,7 @@ export function getConditionLabel(value: ExpressionArgWithNull): {
     case "path":
       return {
         type: "Путь",
-        title: value.path,
+        title: formatPath?.(value.path) ?? value.path,
         description: "Значение из объекта системы",
       };
 

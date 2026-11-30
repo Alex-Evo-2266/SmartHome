@@ -5,6 +5,7 @@
 Шаги:
   DelayStep     — пауза
   ActionStep    — команда устройству через ActionHandler
+  ScriptActionStep — синхронный вызов другого сценария
   ConditionStep — развилка (on_true / on_false)
   AwaitStep     — ожидание условия с таймаутом
 
@@ -20,7 +21,7 @@ from typing import Any, Protocol
 
 from app.schemas.automation.automation_v4 import (
     AutomationSchema, Step,
-    DelayStep, ActionStep, ConditionStep, AwaitStep,
+    DelayStep, ActionStep, ConditionStep, AwaitStep, ScriptActionStep,
     PathArg,
 )
 from app.core.entities.automation.automation_context import (
@@ -35,6 +36,11 @@ from app.pkg.logger import get_automatization
 from app.scheduler import scheduler
 from app.core.state.get_store import get_container
 from app.core.entities.automation.device_action_handler import device_action_handler
+from app.core.entities.automation.automation_dependencies import (
+    AutomationDependencyError,
+    iter_script_calls,
+    validate_automation_dependencies,
+)
 
 logger = get_automatization.get_logger(__name__)
 
@@ -68,17 +74,38 @@ class AutomationRunner:
         ctx: AutomationContext | None = None,
         startStep: str | None = None,
         variables: dict[str, Any] | None = None,
+        wait_for_completion: bool = False,
+        call_stack: tuple[str, ...] | None = None,
+        ignore_enable: bool = False,
     ) -> None:
         """
         Запускает сценарий.
 
         :param automation: сценарий
         :param ctx: контекст. Если None — создаётся свежий.
+        :param ignore_enable: режим прямого вызова (ScriptActionStep) —
+                              состояние is_enabled сценария игнорируется,
+                              само значение не изменяется. При обычном
+                              запуске (триггеры, ручной запуск) должно
+                              оставаться False.
         :raises StepExecutionError: при ошибке в любом шаге
                                     (включая превышение MAX_STEPS_PER_RUN).
         """
         if ctx is None:
             ctx = AutomationContext(automation, variables)
+
+        call_stack = call_stack or (automation.id,)
+        if any(True for _ in iter_script_calls(automation)):
+            store = get_container().automation_store
+            automations = dict(store.automations)
+            automations[automation.id] = automation
+            try:
+                validate_automation_dependencies(
+                    automations,
+                    start_id=automation.id,
+                )
+            except AutomationDependencyError as exc:
+                raise StepExecutionError(str(exc)) from exc
 
         current_id: str | None = automation.entry
         if not startStep is None:
@@ -86,7 +113,7 @@ class AutomationRunner:
         steps_count = 0
 
         while current_id is not None:
-            if not automation.is_enabled:
+            if not ignore_enable and not automation.is_enabled:
                 logger.info("Automation '%s' disabled; stopping run", automation.id)
                 return
 
@@ -107,7 +134,13 @@ class AutomationRunner:
             logger.debug("Run step %s (%s)", current_id, step.type)
 
             try:
-                next_id = await self._execute_step(step, current_id, ctx)
+                next_id = await self._execute_step(
+                    step,
+                    current_id,
+                    ctx,
+                    wait_for_completion=wait_for_completion,
+                    call_stack=call_stack,
+                )
             except ExpressionError as e:
                 raise StepExecutionError(
                     f"Ошибка выражения в шаге {current_id!r}: {e}"
@@ -135,15 +168,29 @@ class AutomationRunner:
         step: Step,
         step_id: str,
         ctx: AutomationContext,
+        wait_for_completion: bool,
+        call_stack: tuple[str, ...],
     ) -> str | None:
         if isinstance(step, DelayStep):
-            return await self._run_delay(step=step, step_id=step_id, ctx=ctx)
+            return await self._run_delay(
+                step=step,
+                step_id=step_id,
+                ctx=ctx,
+                wait_for_completion=wait_for_completion,
+            )
         if isinstance(step, ActionStep):
             return await self._run_action(step, ctx)
+        if isinstance(step, ScriptActionStep):
+            return await self._run_script(step, ctx, call_stack)
         if isinstance(step, ConditionStep):
             return await self._run_condition(step, ctx)
         if isinstance(step, AwaitStep):
-            return await self._run_await(step=step, step_id=step_id, ctx=ctx)
+            return await self._run_await(
+                step=step,
+                step_id=step_id,
+                ctx=ctx,
+                wait_for_completion=wait_for_completion,
+            )
         raise StepExecutionError(f"Неизвестный тип шага: {type(step).__name__}")
 
     # ------------------------------------------------------------------
@@ -155,9 +202,14 @@ class AutomationRunner:
         step_id: str,                  # ← НОВЫЙ параметр
         step: DelayStep,
         ctx: AutomationContext,
+        wait_for_completion: bool,
     ) -> str | None:
         seconds = self._resolve_seconds(step.duration, ctx)
         automation_id = ctx.get_automation_id()
+
+        if wait_for_completion:
+            await asyncio.sleep(seconds)
+            return step.next
 
         # При next=None продолжать некуда — просто завершаемся
         if step.next is None:
@@ -201,6 +253,55 @@ class AutomationRunner:
         except Exception as e:
             logger.error("Action error %s", e)
             raise
+
+    # ------------------------------------------------------------------
+    # ScriptActionStep
+    # ------------------------------------------------------------------
+
+    async def _run_script(
+        self,
+        step: ScriptActionStep,
+        ctx: AutomationContext,
+        call_stack: tuple[str, ...],
+    ) -> str | None:
+        store = get_container().automation_store
+        target = store.get_automation_by_id(step.script)
+        if target is None:
+            raise StepExecutionError(
+                f"Вызываемый сценарий '{step.script}' не найден"
+            )
+        # Прямой вызов из сценария не зависит от is_enabled целевого
+        # сценария: enable управляет только запуском по триггерам и
+        # ручным/стандартным запуском. Состояние цели не изменяется.
+        if target.id in call_stack:
+            chain = " → ".join([*call_stack, target.id])
+            raise StepExecutionError(
+                f"Обнаружена циклическая зависимость сценариев: {chain}"
+            )
+
+        params: dict[str, Any] = {}
+        for name, arg in step.params.items():
+            parameter = target.parameters.get(name)
+            if parameter is not None and parameter.definition.type == "path" \
+                    and isinstance(arg, PathArg):
+                params[name] = resolve_path(arg, ctx, preserve_path=True)
+            else:
+                params[name] = resolve_arg(arg, ctx)
+
+        child_ctx = AutomationContext(target, params)
+        try:
+            await self.run(
+                target,
+                ctx=child_ctx,
+                wait_for_completion=True,
+                call_stack=(*call_stack, target.id),
+                ignore_enable=True,
+            )
+        except StepExecutionError as exc:
+            raise StepExecutionError(
+                f"Ошибка вложенного сценария '{target.id}': {exc}"
+            ) from exc
+        return step.next
 
     # ------------------------------------------------------------------
     # ConditionStep
@@ -252,7 +353,11 @@ class AutomationRunner:
         step_id: str,
         step: AwaitStep,
         ctx: AutomationContext,
+        wait_for_completion: bool,
     ) -> str | None:
+        if wait_for_completion:
+            return await self._run_inline_await(step_id, step, ctx)
+
         automation_id = ctx.get_automation_id()
         manager = get_container().automation_store
 
@@ -284,6 +389,105 @@ class AutomationRunner:
         #    - по событию (manager.on_device_patch → callback)
         #    - по таймауту (continue_after_await_timeout)
         return None
+
+    async def _run_inline_await(
+        self,
+        step_id: str,
+        step: AwaitStep,
+        ctx: AutomationContext,
+    ) -> str | None:
+        if step.next is None:
+            return None
+
+        timeout = (
+            self._resolve_seconds(step.timeout, ctx)
+            if step.timeout is not None
+            else None
+        )
+        trigger = step.trigger
+
+        if trigger.type == "time":
+            waiter = self._wait_for_time_trigger(trigger)
+        else:
+            container = get_container()
+            event = asyncio.Event()
+            subscription_id = (
+                f"automation-nested-await:{ctx.get_automation_id()}:"
+                f"{step_id}:{id(event)}"
+            )
+
+            async def on_patch(patch: Any) -> None:
+                if trigger.type == "device":
+                    matches = (
+                        patch.system_name == trigger.device
+                        and trigger.field in patch.changes
+                    )
+                else:
+                    matches = (
+                        patch.room == trigger.room
+                        and patch.type_name == trigger.device_type
+                        and trigger.field in patch.changes
+                    )
+                if not matches:
+                    return
+                if trigger.condition is not None:
+                    ctx.invalidate()
+                    if not to_bool(resolve_arg(trigger.condition, ctx)):
+                        return
+                event.set()
+
+            store = (
+                container.device_store
+                if trigger.type == "device"
+                else container.room_store
+            )
+            store.subscribe_patch_global(subscription_id, on_patch)
+
+            async def wait_for_patch() -> None:
+                try:
+                    await event.wait()
+                finally:
+                    store.unsubscribe_patch_global(subscription_id)
+
+            waiter = wait_for_patch()
+
+        try:
+            await asyncio.wait_for(waiter, timeout=timeout)
+            return step.next
+        except TimeoutError:
+            return step.on_timeout
+
+    async def _wait_for_time_trigger(self, trigger: Any) -> None:
+        started = datetime.now(timezone.utc)
+        while True:
+            now = datetime.now(timezone.utc)
+            reached = False
+            if trigger.kind == "once":
+                reached = now >= datetime.fromisoformat(trigger.run_at)
+            elif trigger.kind == "weekly":
+                reached = (
+                    now.weekday() in trigger.weekdays
+                    and now.strftime("%H:%M") == trigger.at[:5]
+                )
+            elif trigger.kind == "monthly":
+                reached = (
+                    now.day in trigger.month_days
+                    and now.strftime("%H:%M") == trigger.at[:5]
+                )
+            elif trigger.kind == "interval":
+                unit_seconds = {
+                    "seconds": 1,
+                    "minutes": 60,
+                    "hours": 3600,
+                    "days": 86400,
+                }[trigger.unit]
+                reached = (now - started).total_seconds() >= (
+                    trigger.interval * unit_seconds
+                )
+
+            if reached:
+                return
+            await asyncio.sleep(AWAIT_POLL_INTERVAL)
 
     # ------------------------------------------------------------------
     # Утилиты

@@ -4,13 +4,17 @@ import {
     ObjectMap,
     ObjectNode
 } from "@src/shared/lib/object-map/types"
+import {
+    getNodeLabel,
+    ObjectNodeOption
+} from "@src/shared/lib/object-map/utils"
 import { useCallback, useMemo } from "react"
 
 export interface PathSelectorLevel {
     index: number
     path: string
     value: string
-    items: string[]
+    items: ObjectNodeOption[]
 }
 
 interface UsePathSelectorProps {
@@ -25,7 +29,7 @@ interface UsePathSelectorResult {
     segments: string[]
     path: string
     levels: PathSelectorLevel[]
-    rootItems: string[]
+    rootItems: ObjectNodeOption[]
     currentNode?: ObjectNode
     canContinue: boolean
     isValid: boolean
@@ -142,7 +146,10 @@ export const usePathSelector = ({
                 .filter(([, node]) =>
                     isNodeAllowedByTypes(node, allowedValueTypes)
                 )
-                .map(([name]) => name),
+                .map(([value, node]) => ({
+                    value,
+                    title: getNodeLabel(value, node)
+                })),
         [objectMap, allowedValueTypes]
     )
 
@@ -213,14 +220,23 @@ export const usePathSelector = ({
                 .filter(([, node]) =>
                     isNodeAllowedByTypes(node, allowedValueTypes)
                 )
-                .map(([name]) => name)
+                .map(([value, node]) => ({
+                    value,
+                    title: getNodeLabel(value, node)
+                }))
 
             /**
              * Не теряем уже выбранное значение,
              * если оно больше не проходит фильтрацию.
              */
-            if (!items.includes(selected)) {
-                items.push(selected)
+            if (!items.some(item => item.value === selected)) {
+                items.push({
+                    value: selected,
+                    title: getNodeLabel(
+                        selected,
+                        children?.[selected]
+                    )
+                })
             }
 
             result.push({

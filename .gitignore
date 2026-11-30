@@ -82,3 +82,5 @@ dep_containres.txt
 local.txt
 
 .env
+
+.test_logs
