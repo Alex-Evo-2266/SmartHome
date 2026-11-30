@@ -299,6 +299,32 @@ export function AutomationFlow({
   return (
     <main className="automation-editor__canvas">
       <Panel className="automation-editor__canvas-heading">
+        <nav className="automation-flow__breadcrumbs" aria-label="Навигация по ветвям">
+          {navigation.map((page, index) => {
+            const label =
+              page.type === "main"
+                ? "Последовательность"
+                : `${automation.steps[page.conditionId]?.label || "Условие"} · ${
+                    page.branch === "true" ? "Да" : "Нет"
+                  }`;
+
+            return (
+              <span className="automation-flow__breadcrumb" key={`${label}-${index}`}>
+                {index > 0 && <span aria-hidden="true">/</span>}
+                <button
+                  type="button"
+                  aria-current={index === navigation.length - 1 ? "page" : undefined}
+                  onClick={() =>
+                    setNavigation((pages) => pages.slice(0, index + 1))
+                  }
+                >
+                  {label}
+                </button>
+              </span>
+            );
+          })}
+        </nav>
+
         <div>
           <h2>
             {currentPage.type === "main"
@@ -327,31 +353,6 @@ export function AutomationFlow({
         </span>
       </Panel>
 
-      <nav className="automation-flow__breadcrumbs" aria-label="Навигация по ветвям">
-        {navigation.map((page, index) => {
-          const label =
-            page.type === "main"
-              ? "Последовательность"
-              : `${automation.steps[page.conditionId]?.label || "Условие"} · ${
-                  page.branch === "true" ? "Да" : "Нет"
-                }`;
-
-          return (
-            <span className="automation-flow__breadcrumb" key={`${label}-${index}`}>
-              {index > 0 && <span aria-hidden="true">/</span>}
-              <button
-                type="button"
-                aria-current={index === navigation.length - 1 ? "page" : undefined}
-                onClick={() =>
-                  setNavigation((pages) => pages.slice(0, index + 1))
-                }
-              >
-                {label}
-              </button>
-            </span>
-          );
-        })}
-      </nav>
 
       {currentPage.type === "branch" && parentCondition && (
         <section className="automation-flow__branch-context">
