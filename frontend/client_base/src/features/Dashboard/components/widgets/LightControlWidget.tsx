@@ -15,12 +15,16 @@ import {
     WidgetProps,
 } from 'alex-evo-web-constructor';
 import { useLightData } from '../../hooks/useLightData';
+import { useTranslation } from 'react-i18next';
+import i18n from "@src/shared/lib/i18n";
 import '../style.scss'
 
 
 export function LightControlWidget({
     widget,
 }: WidgetProps) {
+
+    const { t } = useTranslation();
 
     const title =
         useResolvedData(widget.data?.title)
@@ -53,8 +57,8 @@ export function LightControlWidget({
 
                             <div className="light-control__status">
                                 {powerValue
-                                    ? "● Включено"
-                                    : "● Выключено"
+                                    ? `● ${t("deviceStates.on")}`
+                                    : `● ${t("deviceStates.off")}`
                                 }
                             </div>
                         </div>
@@ -77,7 +81,7 @@ export function LightControlWidget({
 
                     <div className="light-control__brightness-header">
                         <span>
-                            Яркость
+                            {t("deviceFields.brightness")}
                         </span>
 
                         <b>
@@ -113,10 +117,9 @@ export const LightControlWidgetData: WidgetStoreItem = {
 
     component: LightControlWidget,
 
-    name: "Свет · управление",
+    get name() { return i18n.t("dashboards.widgets.lightControl.name") },
 
-    description:
-        "Карточка света с яркостью",
+    get description() { return i18n.t("dashboards.widgets.lightControl.description") },
 
     settings: [
 
@@ -125,8 +128,8 @@ export const LightControlWidgetData: WidgetStoreItem = {
             type: TypeFieldWidget.TEXT,
             sourse: "manula",
             readonly: true,
-            lable: "Название",
-            default: "Основной свет",
+            get lable() { return i18n.t("dashboards.fields.title") },
+            get default() { return i18n.t("dashboards.widgets.lightControl.titleDefault") },
         },
 
         {
@@ -135,7 +138,7 @@ export const LightControlWidgetData: WidgetStoreItem = {
             sourse: "device",
             device_type: "light",
             readonly: true,
-            lable: "Устройство",
+            get lable() { return i18n.t("dashboards.fields.device") },
         },
 
     ],

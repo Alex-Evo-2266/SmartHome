@@ -1,5 +1,6 @@
 // AutocompleteField.tsx
 import { useState, useRef, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import "./AutocompleteField.scss";
 import { TextField } from "alex-evo-sh-ui-kit";
 
@@ -24,7 +25,7 @@ interface IAutocompleteFieldProps {
 export const AutocompleteField: React.FC<IAutocompleteFieldProps> = ({
   value,
   onChange,
-  placeholder = "Введите значение...",
+  placeholder,
   options,
   onSelect,
   disabled = false,
@@ -37,6 +38,8 @@ export const AutocompleteField: React.FC<IAutocompleteFieldProps> = ({
   maxSuggestions = 10,
   highlightMatch = true,
 }) => {
+  const { t } = useTranslation();
+  const effectivePlaceholder = placeholder ?? t("dashboards.autocomplete.valuePlaceholder");
   const [isOpen, setIsOpen] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -200,7 +203,7 @@ export const AutocompleteField: React.FC<IAutocompleteFieldProps> = ({
             fetchSuggestions(inputValue);
           }
         }}
-        placeholder={placeholder}
+        placeholder={effectivePlaceholder}
         disabled={disabled}
         error={error}
         helperText={helperText}
@@ -212,7 +215,7 @@ export const AutocompleteField: React.FC<IAutocompleteFieldProps> = ({
       {isOpen && (
         <div className="autocomplete__dropdown">
           {loading ? (
-            <div className="autocomplete__loading">Загрузка...</div>
+            <div className="autocomplete__loading">{t("common.loading")}</div>
           ) : (
             <ul className="autocomplete__list">
               {suggestions.map((suggestion, index) => (

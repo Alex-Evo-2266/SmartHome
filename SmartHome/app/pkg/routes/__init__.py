@@ -4,6 +4,7 @@ from app.pkg.config.router import router_config
 from app.api.automation import automation, automation_v4
 from app.api.device import device_type, device, history
 from app.api.room import room
+from app.api.locales import locales
 
 __routes__ = Routes(routers=(
     router_config,
@@ -12,5 +13,6 @@ __routes__ = Routes(routers=(
     automation_v4.router,
     device_type.router,
     history.router,
-    room.router
+    room.router,
+    locales.router
     ))

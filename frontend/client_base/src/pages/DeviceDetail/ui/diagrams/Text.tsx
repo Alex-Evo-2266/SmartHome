@@ -1,5 +1,6 @@
 // Timeline.tsx
 
+import { useTranslation } from 'react-i18next';
 import { DiagramProps } from './props';
 import { StatusDevice } from '../../../../entites/devices';
 import { FieldHistoryItem } from '../../../../entites/devices/models/history';
@@ -7,10 +8,11 @@ import { FieldHistoryItem } from '../../../../entites/devices/models/history';
 const Timeline: React.FC<DiagramProps> = ({ 
   data: history, 
 }) => {
+  const { t, i18n } = useTranslation()
   const   showStatus = true, showValueDiff = false 
   const formatDateTime = (isoString: string) => {
     const date = new Date(isoString);
-    return date.toLocaleString('ru-RU', {
+    return date.toLocaleString(i18n.language, {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -54,9 +56,9 @@ const Timeline: React.FC<DiagramProps> = ({
     <div className='diagramm-min diagramm-min-text'>
         <div className="timeline-container">
             <h3 className="timeline-title">
-                История поля: {history.name} ({history.type})
+                {t("devices.fieldHistory", { name: history.name, type: history.type })}
                 {history.low && history.high && 
-                <span className="range">Диапазон: [{history.low} - {history.high}]</span>}
+                <span className="range">{t("devices.range", { low: history.low, high: history.high })}</span>}
             </h3>
             
             <div className="timeline">

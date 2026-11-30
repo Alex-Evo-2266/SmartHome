@@ -10,6 +10,9 @@ import {
   TextField,
 } from "alex-evo-sh-ui-kit";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import i18n from "@src/shared/lib/i18n";
 
 import { AddArgument, FormDataAddArgument } from "./dialogs/AddArgument";
 
@@ -30,25 +33,25 @@ interface FunctionArgumentsEditorProps {
 
 // ─── Константы ─────────────────────────────────────────────
 
-const DEFINITION_TYPES: {
+const getDefinitionTypes = (): {
   value: DefinitionType;
   title: string;
-}[] = [
-  { value: "string", title: "Строка" },
-  { value: "number", title: "Число" },
-  { value: "boolean", title: "Логическое значение" },
-  { value: "time", title: "Время" },
-  { value: "path", title: "Путь" },
+}[] => [
+  { value: "string", title: i18n.t("automation.argumentTypes.string") },
+  { value: "number", title: i18n.t("automation.argumentTypes.number") },
+  { value: "boolean", title: i18n.t("automation.argumentTypes.boolean") },
+  { value: "time", title: i18n.t("automation.argumentTypes.time") },
+  { value: "path", title: i18n.t("automation.argumentTypes.path") },
 ];
 
-const PATH_TYPES: {
+const getPathTypes = (): {
   value: PathType;
   title: string;
-}[] = [
+}[] => [
   { value: "any", title: "" },
-  { value: "string", title: "Строка" },
-  { value: "number", title: "Число" },
-  { value: "boolean", title: "Логическое значение" },
+  { value: "string", title: i18n.t("automation.argumentTypes.string") },
+  { value: "number", title: i18n.t("automation.argumentTypes.number") },
+  { value: "boolean", title: i18n.t("automation.argumentTypes.boolean") },
 ];
 
 // ─── Создание определения ──────────────────────────────────
@@ -122,15 +125,15 @@ function getIncomingCallErrors(
       if (step.type !== "script" || step.script !== automationId) continue;
       for (const name of Object.keys(step.params)) {
         if (!parameters[name]) {
-          errors.push(`${caller.name}, шаг ${stepId}: аргумент '${name}' будет удалён`);
+          errors.push(i18n.t("automation.errors.argWillBeRemoved", { name: caller.name, step: stepId, arg: name }));
         }
       }
       for (const [name, parameter] of Object.entries(parameters)) {
         const argument = step.params[name];
         if (parameter.required && parameter.definition.default == null && !argument) {
-          errors.push(`${caller.name}, шаг ${stepId}: не задан обязательный аргумент '${name}'`);
+          errors.push(i18n.t("automation.errors.requiredArgMissing", { name: caller.name, step: stepId, arg: name }));
         } else if (argument?.type === "literal" && !literalMatchesParameter(argument, parameter)) {
-          errors.push(`${caller.name}, шаг ${stepId}: аргумент '${name}' имеет несовместимый тип`);
+          errors.push(i18n.t("automation.errors.argTypeMismatch", { name: caller.name, step: stepId, arg: name }));
         }
       }
     }
@@ -145,6 +148,7 @@ export function FunctionArgumentsEditor({
   parameters,
   onChange,
 }: FunctionArgumentsEditorProps) {
+  const { t } = useTranslation();
   const [addDialogVisible, setAddDialogVisible] = useState(false);
   const [parameterError, setParameterError] = useState<string | null>(null);
   const [automations, setAutomations] = useState<Automation[]>([]);
@@ -196,7 +200,7 @@ export function FunctionArgumentsEditor({
   const addParameter = useCallback((kind: FormDataAddArgument) => {
     const name = kind.name.trim();
     if (!name || Object.prototype.hasOwnProperty.call(parameters, name)) {
-      setParameterError("Идентификатор аргумента должен быть непустым и уникальным");
+      setParameterError(t("automation.errors.argIdInvalid"));
       return;
     }
     setParameterError(null);
@@ -204,7 +208,7 @@ export function FunctionArgumentsEditor({
       ...parameters,
       [name]: createParameter(name, kind.type, kind.discription),
     });
-  }, [onChange, parameters]);
+  }, [onChange, parameters, t]);
 
   // Удаление аргумента.
   function removeParameter(key: string) {
@@ -239,7 +243,7 @@ export function FunctionArgumentsEditor({
   return (
     <section className="automation-settings__section">
       <div className="automation-settings__row">
-        <label>Аргументы функции</label>
+        <label>{t("automation.arguments.title")}</label>
 
         <span className="automation-editor__step-count">
           {entries.length}
@@ -248,10 +252,9 @@ export function FunctionArgumentsEditor({
 
       {entries.length === 0 && (
         <div className="automation-settings__empty">
-          <span>Аргументы не добавлены</span>
+          <span>{t("automation.arguments.empty")}</span>
           <p>
-            Добавьте аргумент, чтобы передавать значения
-            в функцию сценария.
+            {t("automation.arguments.emptyHint")}
           </p>
         </div>
       )}
@@ -260,9 +263,9 @@ export function FunctionArgumentsEditor({
 
       {callErrors.length > 0 && (
         <div role="alert" className="automation-settings__empty">
-          <span>Изменение аргументов сделает существующие вызовы некорректными:</span>
+          <span>{t("automation.arguments.callErrorsTitle")}</span>
           {callErrors.map(error => <p key={error}>{error}</p>)}
-          <p>Сохранение будет отклонено, пока несовместимость не устранена.</p>
+          <p>{t("automation.arguments.callErrorsHint")}</p>
         </div>
       )}
 
@@ -276,7 +279,7 @@ export function FunctionArgumentsEditor({
               key={key}
             >
               <ContentBox
-                label={`Аргумент: ${parameter.title || key}`}
+                label={t("automation.arguments.argument", { name: parameter.title || key })}
                 border
                 collapsible
                 defaultVisible
@@ -294,7 +297,7 @@ export function FunctionArgumentsEditor({
 
                 <TextField
                   border
-                  placeholder="Название"
+                  placeholder={t("automation.arguments.name")}
                   value={parameter.title}
                   onChange={(title: string) => {
                     updateParameter(key, { ...parameter, title });
@@ -303,7 +306,7 @@ export function FunctionArgumentsEditor({
 
                 <TextField
                   border
-                  placeholder="Описание"
+                  placeholder={t("automation.arguments.description")}
                   value={parameter.description ?? ""}
                   onChange={(description: string) => {
                     updateParameter(key, { ...parameter, description });
@@ -312,10 +315,10 @@ export function FunctionArgumentsEditor({
 
                 <SelectField
                   border
-                  placeholder="Обязательность"
+                  placeholder={t("automation.arguments.required")}
                   items={[
-                    { value: "true", title: "Обязательный" },
-                    { value: "false", title: "Необязательный" },
+                    { value: "true", title: t("automation.arguments.requiredYes") },
+                    { value: "false", title: t("automation.arguments.requiredNo") },
                   ]}
                   value={String(parameter.required)}
                   onChange={(value: string) => {
@@ -329,7 +332,7 @@ export function FunctionArgumentsEditor({
                 <SelectField
                   border
                   placeholder="type"
-                  items={DEFINITION_TYPES.map((item) => ({
+                  items={getDefinitionTypes().map((item) => ({
                     value: item.value,
                     title: item.title,
                   }))}
@@ -412,7 +415,7 @@ export function FunctionArgumentsEditor({
 
                 {definition.type === "path" && (
                   <>
-                  <SelectField border items={PATH_TYPES} value={definition.path_type} onChange={(value) =>
+                  <SelectField border items={getPathTypes()} value={definition.path_type} onChange={(value) =>
                         updateDefinition(key, {
                           type: "path",
                           path_type: value as PathType,
@@ -437,11 +440,11 @@ export function FunctionArgumentsEditor({
                   container={document.getElementById(MODAL_ROOT_ID)}
                   type="button"
                   size="small"
-                  text="Вы уверены, что хотите удалить аргумент?"
-                  header="Удалить аргумент"
+                  text={t("automation.arguments.deleteConfirm")}
+                  header={t("automation.arguments.deleteTitle")}
                   onClick={() => removeParameter(key)}
                 >
-                  Удалить аргумент
+                  {t("automation.arguments.deleteTitle")}
                 </DangerButton>
               </ContentBox>
             </div>
@@ -455,7 +458,7 @@ export function FunctionArgumentsEditor({
         <Button
           onClick={()=>setAddDialogVisible(true)}
         >
-          Добавить аргумент
+          {t("automation.arguments.add")}
         </Button>
       </div>
       {

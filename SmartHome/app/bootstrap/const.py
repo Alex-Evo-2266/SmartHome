@@ -11,6 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 MEDIA_DIR = os.path.join(BASE_DIR, 'media')
 CONFIG_DIR = os.path.join(BASE_DIR, 'config_files')
+LOCALES_DIR = os.path.join(BASE_DIR, 'locales')
 MODULES_DIR = os.path.join(MEDIA_DIR, 'modules')
 AUTOMATION_DIR = os.path.join(CONFIG_DIR, 'automation')
 

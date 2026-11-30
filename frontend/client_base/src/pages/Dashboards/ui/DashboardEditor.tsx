@@ -2,6 +2,7 @@ import { Sidebar } from "@src/shared/ui/SideBar"
 import { DashboardSidebar } from "@src/features/Dashboard"
 import { Button, FAB, ToolsIcon } from "alex-evo-sh-ui-kit"
 import { useCallback, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { dashboardToTree } from "@src/entites/dashboard"
 import { DashboardSchema, WidgetSchema } from "alex-evo-web-constructor"
 import { IcreateRuntime } from "@src/features/Dashboard/helpers/dashboardRegistary"
@@ -25,6 +26,7 @@ type DashboardEditorProps = {
 
 export const DashboardEditor = ({schema, addWidget, editWidget, runtime, save, setSchema}:DashboardEditorProps) => {
 
+    const { t } = useTranslation()
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     const [addDialog, setAddDialog] = useState<{
         parent: string | null
@@ -103,7 +105,7 @@ export const DashboardEditor = ({schema, addWidget, editWidget, runtime, save, s
                 onClose={() => setIsSidebarOpen(false)}
                 className="dashboard-editor-sidebar"
                 footer={
-                    <Button style={{width:"100%"}} styleType="filledTotal" onClick={save}>save</Button>
+                    <Button style={{width:"100%"}} styleType="filledTotal" onClick={save}>{t("common.save")}</Button>
                 }
             >
                 <DashboardSidebar

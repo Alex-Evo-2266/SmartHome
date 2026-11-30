@@ -19,6 +19,7 @@ import {
     useState
 } from "react"
 
+import { useTranslation } from "react-i18next"
 import { v4 as uuidv4 } from "uuid"
 
 import { PathBlock } from "./blocks/PathBlock"
@@ -46,6 +47,7 @@ export const ChildBlock = ({
     allowedValueTypes,
     enum_values
 }: ChildBlockProps) => {
+    const { t } = useTranslation()
 
     const [addBlockVisible, setAddBlockVisible] = useState(false)
 
@@ -207,7 +209,7 @@ export const ChildBlock = ({
                     type="button"
                     className={styles.removeButton}
                     onClick={onClear}
-                    title="Удалить значение"
+                    title={t("automation.expression.deleteValue")}
                 >
                     ×
                 </button>
@@ -233,7 +235,7 @@ export const ChildBlock = ({
                     type="button"
                     className={styles.removeButton}
                     onClick={onClear}
-                    title="Удалить путь"
+                    title={t("automation.expression.deletePath")}
                 >
                     ×
                 </button>
@@ -258,7 +260,7 @@ export const ChildBlock = ({
                     type="button"
                     className={styles.removeButton}
                     onClick={onClear}
-                    title="Удалить выражение"
+                    title={t("automation.expression.deleteExpression")}
                 >
                     ×
                 </button>

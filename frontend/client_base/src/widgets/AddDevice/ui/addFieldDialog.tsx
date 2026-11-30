@@ -1,5 +1,8 @@
 import { Form, FormRef, FullScreenTemplateDialog } from "alex-evo-sh-ui-kit"
 import { useCallback, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
+
+import i18n from "@src/shared/lib/i18n"
 
 import { MODAL_ROOT_ID } from "../../../const"
 import { DeviceClassOptions, TypeDeviceField } from "../../../entites/devices"
@@ -34,6 +37,7 @@ function getOption() {
 
 export const AddField:React.FC<FieldDataProps> = ({onHide, onSave, option}) => {
 
+    const { t } = useTranslation()
     const [errors, setErrors] = useState<Partial<Record<keyof FieldData, string>>>({})
     const form = useRef<FormRef<FieldData>>(null)
 
@@ -42,15 +46,15 @@ export const AddField:React.FC<FieldDataProps> = ({onHide, onSave, option}) => {
 
         if(field.name.length === 1)
         {
-            errors.name = 'short name'
+            errors.name = i18n.t("devices.validation.shortName")
         }
         if(field.name.length === 0)
         {
-            errors.name = 'заполните имя'
+            errors.name = i18n.t("devices.validation.fillName")
         }
         if(field.address.length === 0 && option.fields_creation_data.address)
         {
-            errors.address = 'заполните адрес'
+            errors.address = i18n.t("devices.validation.fillAddress")
         }
 
         return errors
@@ -91,26 +95,26 @@ export const AddField:React.FC<FieldDataProps> = ({onHide, onSave, option}) => {
     },[])
 
     return(
-        <FullScreenTemplateDialog header="add field" onHide={onHide} onSave={save}>
+        <FullScreenTemplateDialog header={t("devices.addField")} onHide={onHide} onSave={save}>
             <div style={{marginInline: '16px'}}>
                 <Form<FieldData> ref={form} value={initData} onFinish={finishHandler} onChangeValue={change} errors={errors}>
-                    <Form.TextInput border name="name" placeholder="name"/>
+                    <Form.TextInput border name="name" placeholder={t("devices.fieldName")}/>
                     {
                         option.fields_creation_data.address &&
-                        <Form.TextInput border name="address" placeholder="address"/>
+                        <Form.TextInput border name="address" placeholder={t("devices.fieldAddress")}/>
                     }
-                    <Form.SelectInput container={document.getElementById(MODAL_ROOT_ID)} border name="type" items={getOption()} placeholder="type"/>
+                    <Form.SelectInput container={document.getElementById(MODAL_ROOT_ID)} border name="type" items={getOption()} placeholder={t("devices.fieldType")}/>
                     {
                     (form.current?.getValues().type === TypeDeviceField.BINARY || form.current?.getValues().type === TypeDeviceField.NUMBER)?
                     <>
-                        <Form.TextInput border name="low" placeholder="low"/>
-                        <Form.TextInput border name="high" placeholder="high"/>
+                        <Form.TextInput border name="low" placeholder={t("devices.fieldLow")}/>
+                        <Form.TextInput border name="high" placeholder={t("devices.fieldHigh")}/>
                     </>
                     :null
                     }
-                    <Form.TextInput border name="unit" placeholder="unit"/>
-                    {option.fields_change.virtual_field && <Form.SwitchButtonField name="virtual_field" placeholder="virtual"/>}
-                    {option.fields_change.read_only && <Form.SwitchButtonField name="read_only" placeholder="read only"/>}
+                    <Form.TextInput border name="unit" placeholder={t("devices.fieldUnit")}/>
+                    {option.fields_change.virtual_field && <Form.SwitchButtonField name="virtual_field" placeholder={t("devices.fieldVirtual")}/>}
+                    {option.fields_change.read_only && <Form.SwitchButtonField name="read_only" placeholder={t("devices.fieldReadOnly")}/>}
                 </Form>
             </div>
         </FullScreenTemplateDialog>

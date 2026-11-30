@@ -1,4 +1,5 @@
 
+import { useTranslation } from "react-i18next"
 import "./BatteryLevel.scss"
 
 interface BatteryLevelProps {
@@ -6,6 +7,8 @@ interface BatteryLevelProps {
 }
 
 export const BatteryLevel: React.FC<BatteryLevelProps> = ({ value }) => {
+    const { t } = useTranslation()
+
     if (value === null || value === undefined || !Number.isFinite(Number(value))) {
         return null
     }
@@ -36,7 +39,7 @@ export const BatteryLevel: React.FC<BatteryLevelProps> = ({ value }) => {
                         <path d="M6 10v4" />
                     </svg>
 
-                    <span>Заряд батареи</span>
+                    <span>{t("devices.batteryLevel")}</span>
                 </div>
 
                 <span className="battery-level__value">

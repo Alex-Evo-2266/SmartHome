@@ -5,6 +5,7 @@ import { DialogPortal } from "@src/shared";
 import { Sidebar } from "@src/shared/ui/SideBar";
 import { BaseActionCard, BasicTemplateDialog, Button, DangerButton, Panel, TextField, Typography } from "alex-evo-sh-ui-kit";
 import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { AutomationFlow } from "./flow/AutomationFlow";
 import { AutomationSettingsPanel } from "./settings/AutomationSettingsPanel";
@@ -43,6 +44,7 @@ export function AutomationEditor({
   saving = false,
   creating = false,
 }: AutomationEditorProps) {
+  const { t } = useTranslation();
   const [selection, setSelection] = useState<EditorSelection | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [stepDeleteError, setStepDeleteError] = useState<string | null>(null);
@@ -132,9 +134,7 @@ export function AutomationEditor({
 
   function deleteStep(id: string) {
     if (automation.entry === id && automation.steps[id]?.type === "condition") {
-      setStepDeleteError(
-        "Нельзя удалить условие, которое является входом сценария. Сначала добавьте шаг перед ним.",
-      );
+      setStepDeleteError(t("automation.errors.deleteEntryCondition"));
       return;
     }
 
@@ -188,17 +188,17 @@ export function AutomationEditor({
       <Panel className="automation-editor__header">
         <div className="automation-editor__heading">
           <Typography type="title-2">
-            {mode === "create" ? "НОВЫЙ СЦЕНАРИЙ" : "РЕДАКТОР АВТОМАТИЗАЦИИ"}
+            {mode === "create" ? t("automation.editor.newScenario") : t("automation.editor.title")}
           </Typography>
 
           <TextField
             border
             value={automation.name}
-            placeholder="Название сценария"
+            placeholder={t("automation.editor.namePlaceholder")}
             onChange={(name: string) =>
               updateAutomation({ name })
             }
-            aria-label="Название сценария"
+            aria-label={t("automation.editor.namePlaceholder")}
           />
         </div>
         <div style={{display: "flex", justifyContent: "space-between", gap: "8px"}}>
@@ -208,7 +208,7 @@ export function AutomationEditor({
               onClick={() => dirty ? setConfirmDiscard(true) : onCreateNew()}
               disabled={saving || creating}
             >
-              {mode === "create" ? "Начать заново" : "Создать сценарий"}
+              {mode === "create" ? t("automation.editor.startOver") : t("automation.create")}
             </Button>
           )}
           {
@@ -216,8 +216,8 @@ export function AutomationEditor({
             <DangerButton 
             // @ts-ignore
             style={{background: "var(--Error-color)"}} 
-            text="удалить сценарий" header="удалить сценарий" 
-            onClick={onDelete}>удалить</DangerButton>
+            text={t("automation.editor.deleteScenario")} header={t("automation.editor.deleteScenario")} 
+            onClick={onDelete}>{t("common.delete")}</DangerButton>
           }
           <Button
             type="button"
@@ -226,12 +226,12 @@ export function AutomationEditor({
             disabled={!onSave || saving || creating}
           >
             {creating
-              ? "Создание…"
+              ? t("automation.editor.creating")
               : saving
-                ? "Сохранение…"
+                ? t("automation.editor.saving")
                 : mode === "create"
-                  ? "Создать сценарий"
-                  : "Сохранить"}
+                  ? t("automation.create")
+                  : t("common.save")}
           </Button>
         </div>
       </Panel>
@@ -263,11 +263,11 @@ export function AutomationEditor({
       {confirmDiscard && (
         <DialogPortal>
           <BasicTemplateDialog
-            header="Несохранённые изменения"
+            header={t("automation.editor.unsavedChanges")}
             action={
               <BaseActionCard>
                 <Button styleType="text" onClick={() => setConfirmDiscard(false)}>
-                  Остаться
+                  {t("automation.editor.stay")}
                 </Button>
                 <Button
                   styleType="text"
@@ -276,14 +276,14 @@ export function AutomationEditor({
                     onCreateNew?.();
                   }}
                 >
-                  Отбросить и создать
+                  {t("automation.editor.discardAndCreate")}
                 </Button>
               </BaseActionCard>
             }
             onHide={() => setConfirmDiscard(false)}
           >
             <Typography type="body">
-              Текущие несохранённые изменения будут потеряны. Продолжить?
+              {t("automation.editor.unsavedChangesText")}
             </Typography>
           </BasicTemplateDialog>
         </DialogPortal>

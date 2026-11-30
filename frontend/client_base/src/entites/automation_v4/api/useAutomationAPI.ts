@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 
+import i18n from "@src/shared/lib/i18n"
 import { TypeRequest } from "../../../shared/api/type"
 import { useHttp } from "../../../shared/lib/hooks/http.hook"
 import { useSnackbar } from "../../../shared/lib/hooks/snackbar.hook"
@@ -180,7 +181,7 @@ export const useAutomationExpressionCapabilities = () => {
             setData(result as ExpressionCapabilitiesResponse);
         } catch (e) {
             console.error(e);
-            setError("Не удалось загрузить список блоков");
+            setError(i18n.t("automation.errors.loadBlocks"));
         } finally {
             setLoading(false);
         }

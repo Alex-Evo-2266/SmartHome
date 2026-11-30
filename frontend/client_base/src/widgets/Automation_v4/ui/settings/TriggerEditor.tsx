@@ -1,6 +1,7 @@
 import type { Automation, AutomationTrigger } from "@src/entites/automation_v4";
 import { Button, ContentBox } from "alex-evo-sh-ui-kit";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { AddTrigger } from "./dialogs/AddTrigger";
 import { TriggerFields } from "./TriggerFields";
@@ -53,6 +54,7 @@ export function TriggerEditor({
   variables,
   capabilities
 }: TriggerEditorProps) {
+  const { t } = useTranslation();
   const [addTriggerDialogVisible, setAddTriggerDialogVisible] =
     useState<boolean>(false);
 
@@ -79,7 +81,7 @@ export function TriggerEditor({
   return (
     <section className="automation-settings__section">
       <div className="automation-settings__row">
-        <label>Триггеры запуска</label>
+        <label>{t("automation.triggers.title")}</label>
 
         <span className="automation-editor__step-count">
           {triggers.length}
@@ -88,9 +90,9 @@ export function TriggerEditor({
 
       {triggers.length === 0 && (
         <div className="automation-settings__empty">
-          <span>Триггеры не добавлены</span>
+          <span>{t("automation.triggers.empty")}</span>
           <p>
-            Добавьте событие устройства, комнаты или расписание.
+            {t("automation.triggers.emptyHint")}
           </p>
         </div>
       )}
@@ -103,9 +105,9 @@ export function TriggerEditor({
           >
                 <ContentBox 
                 label={
-                    trigger.type === "device"? "Триггер устройства":
-                    trigger.type === "room"? "Триггер комнаты":
-                    trigger.type === "time"? "Временной триггер":""}
+                    trigger.type === "device"? t("automation.triggers.device"):
+                    trigger.type === "room"? t("automation.triggers.room"):
+                    trigger.type === "time"? t("automation.triggers.time"):""}
                 border collapsible defaultVisible
                 >
 
@@ -120,7 +122,7 @@ export function TriggerEditor({
 
               <div style={{ marginTop: 12 }}>
                 <Button type="button" onClick={() => removeTrigger(index)}>
-                  Удалить триггер
+                  {t("automation.triggers.delete")}
                 </Button>
               </div>
            
@@ -131,7 +133,7 @@ export function TriggerEditor({
       </div>
 
       <div className="automation-add-step">
-        <Button onClick={()=>setAddTriggerDialogVisible(true)}>добавить триггер</Button>
+        <Button onClick={()=>setAddTriggerDialogVisible(true)}>{t("automation.triggers.add")}</Button>
       </div>
       {
         addTriggerDialogVisible && 

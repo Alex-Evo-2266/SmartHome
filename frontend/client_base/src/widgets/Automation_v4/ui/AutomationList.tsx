@@ -1,6 +1,7 @@
 import { Automation, useAutomationAPI } from "@src/entites/automation_v4"
 import { BaseActionCard, Button, Card, FilterGroup, ListContainer, SearchAndFilter, SelectedFilters } from "alex-evo-sh-ui-kit"
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
 
 import './style.scss'
@@ -35,6 +36,7 @@ export const AutomationCard = () => {
 
     const {getAutomationAll} = useAutomationAPI()
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const [automation, setAutomation] = useState<Automation[]>([])
     const [selectAutomation, setSelectAutomation] = useState<Automation | null>(null)
     const [searchQuery, setSearchQuery] = useState("")
@@ -60,12 +62,30 @@ export const AutomationCard = () => {
         getData()
     },[getData])
 
-    const filters:FilterGroup[] = [{name: "is_enabled", options: ["true", "false"]}]
+    const filters:FilterGroup[] = useMemo(() => [{
+        name: t("automation.filters.isEnabled"),
+        options: [t("automation.filters.enabled"), t("automation.filters.disabled")],
+    }], [t])
+
+    const handleChangeFilter = useCallback((changed: SelectedFilters) => {
+        const raw: SelectedFilters = {}
+        const groupName = t("automation.filters.isEnabled")
+        const enabledLabel = t("automation.filters.enabled")
+        if (changed[groupName]) {
+            raw["is_enabled"] = changed[groupName].map(value => value === enabledLabel ? "true" : "false")
+        }
+        setSelectedFilters(raw)
+    }, [t])
+
+    const displayedSelectedFilters = useMemo<SelectedFilters>(() => ({
+        [t("automation.filters.isEnabled")]: (selectedFilters["is_enabled"] ?? []).map(value =>
+            value === "true" ? t("automation.filters.enabled") : t("automation.filters.disabled")),
+    }), [selectedFilters, t])
 
     return(
         <>
-        <Card header="Automation" className="automation-card">
-            <SearchAndFilter border onSearch={setSearchQuery} onChangeFilter={setSelectedFilters} filters={filters} selectedFilters={selectedFilters}/>
+        <Card header={t("automation.title")} className="automation-card">
+            <SearchAndFilter border onSearch={setSearchQuery} onChangeFilter={handleChangeFilter} filters={filters} selectedFilters={displayedSelectedFilters}/>
             <ListContainer transparent>
             {
                 filteredAutomation && filteredAutomation.map((item)=>(
@@ -80,7 +100,7 @@ export const AutomationCard = () => {
             
             <BaseActionCard>
                 <Button onClick={()=>navigate("/automation/new")}>
-                    Создать сценарий
+                    {t("automation.create")}
                 </Button>
             </BaseActionCard>
         </Card>

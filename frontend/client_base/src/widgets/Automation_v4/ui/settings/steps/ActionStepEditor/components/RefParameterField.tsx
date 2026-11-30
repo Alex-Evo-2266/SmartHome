@@ -4,6 +4,7 @@ import type {
 } from "@src/entites/automation_v4";
 
 import { Button } from "alex-evo-sh-ui-kit";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   value?: ExpressionArg;
@@ -16,6 +17,7 @@ export function RefParameterField({
   expressions,
   onOpen,
 }: Props) {
+  const { t } = useTranslation();
   const ref =
     value?.type === "ref"
       ? value.ref
@@ -29,8 +31,8 @@ export function RefParameterField({
     <div style={{ display: "grid", gap: 12 }}>
       <div>
         {exists
-          ? `Связь: ${ref}`
-          : "Выражение не создано"}
+          ? t("automation.refField.link", { ref })
+          : t("automation.refField.notCreated")}
       </div>
 
       <Button
@@ -38,8 +40,8 @@ export function RefParameterField({
         onClick={onOpen}
       >
         {exists
-          ? "Редактировать выражение"
-          : "Создать выражение"}
+          ? t("automation.refField.edit")
+          : t("automation.refField.create")}
       </Button>
     </div>
   );

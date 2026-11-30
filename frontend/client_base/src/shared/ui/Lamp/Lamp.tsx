@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import './Lamp.scss'
 
 interface BulbProps {
@@ -9,6 +10,7 @@ interface BulbProps {
 }
 // cdcaaf
 export const Bulb = ({className = "", status = false, size = 1, color = "#cdcaaf", onClick}: BulbProps) => {
+    const { t } = useTranslation();
     const baseColor = "var(--Tertiary-container-color)";
     const Color2 = "var(--Tertiary-color)";
     
@@ -33,7 +35,7 @@ export const Bulb = ({className = "", status = false, size = 1, color = "#cdcaaf
             onClick={onClick} 
             className={`blub-svg ${status ? 'active' : 'inactive'}`}
             role="img"
-            aria-label={status ? 'Лампочка включена' : 'Лампочка выключена'}
+            aria-label={status ? t('devices.lampOn') : t('devices.lampOff')}
             xmlns="http://www.w3.org/2000/svg" 
             viewBox="0 0 200 200" 
             shapeRendering="geometricPrecision" 

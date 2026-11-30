@@ -2,6 +2,8 @@ import { MENU_ROOT_ID } from "@src/const"
 import { DashboardCard } from "@src/entites/dashboard"
 import { Form, FormRef, FullScreenTemplateDialog } from "alex-evo-sh-ui-kit"
 import { useRef, useState } from "react"
+
+import i18n from "@src/shared/lib/i18n"
 import { v4 as uuidv4 } from 'uuid';
 
 const TYPES_CARD = [
@@ -30,7 +32,7 @@ export const CardDialog:React.FC<ICreateCardDialog> = ({onSave, data, onHide}) =
             card.title !== ""
         )
         {
-            setError(prev=>({...prev, title: "invalid title"}))
+            setError(prev=>({...prev, title: i18n.t("dashboards.validation.invalidTitle")}))
             isValid = false
         }
         return isValid

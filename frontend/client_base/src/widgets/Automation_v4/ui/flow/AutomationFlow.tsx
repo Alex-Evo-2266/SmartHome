@@ -5,6 +5,7 @@ import type {
 } from "@src/entites/automation_v4";
 import { Panel } from "alex-evo-sh-ui-kit";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 
 import { AutomationStartNode } from "./AutomationStartNode";
@@ -14,7 +15,9 @@ import type {
   StepEditorKind,
   StepInsertTarget,
 } from "../../../../entites/automation_v4/helpers/editorTypes";
-import { STEP_TITLES } from "../../../../entites/automation_v4/helpers/editorTypes";
+import { getStepTypeTitle } from "../../../../entites/automation_v4/helpers/editorTypes";
+import i18n from "@src/shared/lib/i18n";
+
 import { getExpressionPreview } from "../shared/expressionPreview";
 import { usePathDisplayLabel } from "../shared/usePathDisplayLabel";
 
@@ -108,15 +111,7 @@ function getBranchStepCount(
 }
 
 function formatStepCount(count: number): string {
-  const lastTwoDigits = count % 100;
-  const lastDigit = count % 10;
-
-  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
-    return `${count} шагов`;
-  }
-  if (lastDigit === 1) return `${count} шаг`;
-  if (lastDigit >= 2 && lastDigit <= 4) return `${count} шага`;
-  return `${count} шагов`;
+  return i18n.t("automation.stepsCount", { count });
 }
 
 function ConditionBranchCards({
@@ -128,6 +123,7 @@ function ConditionBranchCards({
   automation: Automation;
   onOpen: (branch: "true" | "false") => void;
 }) {
+  const { t } = useTranslation();
   const formatPath = usePathDisplayLabel();
 
   const preview = getExpressionPreview(
@@ -142,7 +138,7 @@ function ConditionBranchCards({
       {(["true", "false"] as const).map((branch) => {
         const startId =
           branch === "true" ? step.on_true : step.on_false;
-        const label = branch === "true" ? "Да" : "Нет";
+        const label = branch === "true" ? t("common.yes") : t("common.no");
 
         return (
           <button
@@ -152,14 +148,14 @@ function ConditionBranchCards({
             onClick={() => onOpen(branch)}
           >
             <span className="automation-flow__branch-title">
-              <span>Ветка «{label}»</span>
+              <span>{t("automation.branchLabel", { label })}</span>
               <span aria-hidden="true">›</span>
             </span>
             <span className="automation-flow__branch-count">
               {formatStepCount(getBranchStepCount(automation.steps, startId))}
             </span>
             <span className="automation-flow__branch-preview">
-              Условие: {preview}
+              {t("automation.conditionWithPreview", { preview })}
             </span>
           </button>
         );
@@ -174,6 +170,7 @@ export function AutomationFlow({
   onSelect,
   onAddStep,
 }: AutomationFlowProps) {
+  const { t } = useTranslation();
   const [navigation, setNavigation] = useState<FlowPage[]>([
     { type: "main" },
   ]);
@@ -276,7 +273,7 @@ export function AutomationFlow({
         <button
           type="button"
           className="automation-flow__insert"
-          aria-label={`Добавить шаг после шага ${index + 1}`}
+          aria-label={t("automation.addStepAfter", { index: index + 1 })}
           onClick={() => setAddTarget(target(id))}
         >
           <span>+</span>
@@ -288,24 +285,24 @@ export function AutomationFlow({
   const currentBranchLabel =
     currentPage.type === "branch"
       ? currentPage.branch === "true"
-        ? "Да"
-        : "Нет"
+        ? t("common.yes")
+        : t("common.no")
       : "";
   const parentCondition =
     activeCondition?.type === "condition" ? activeCondition : null;
   const parentConditionLabel =
-    parentCondition?.label || "Условие";
+    parentCondition?.label || t("automation.steps.condition");
 
   return (
     <main className="automation-editor__canvas">
       <Panel className="automation-editor__canvas-heading">
-        <nav className="automation-flow__breadcrumbs" aria-label="Навигация по ветвям">
+        <nav className="automation-flow__breadcrumbs" aria-label={t("automation.branchNavigation")}>
           {navigation.map((page, index) => {
             const label =
               page.type === "main"
-                ? "Последовательность"
-                : `${automation.steps[page.conditionId]?.label || "Условие"} · ${
-                    page.branch === "true" ? "Да" : "Нет"
+                ? t("automation.sequence")
+                : `${automation.steps[page.conditionId]?.label || t("automation.steps.condition")} · ${
+                    page.branch === "true" ? t("common.yes") : t("common.no")
                   }`;
 
             return (
@@ -328,13 +325,13 @@ export function AutomationFlow({
         <div>
           <h2>
             {currentPage.type === "main"
-              ? "Последовательность"
-              : `Ветка: ${currentBranchLabel}`}
+              ? t("automation.sequence")
+              : t("automation.branch", { label: currentBranchLabel })}
           </h2>
           <p>
             {currentPage.type === "main"
-              ? "Выберите шаг, чтобы открыть его настройки"
-              : `Родительское условие: ${parentConditionLabel}`}
+              ? t("automation.selectStepHint")
+              : t("automation.parentCondition", { label: parentConditionLabel })}
           </p>
         </div>
         <span className="automation-editor__step-count">
@@ -367,7 +364,7 @@ export function AutomationFlow({
               )}
             </p>
           </div>
-          <div className="automation-flow__branch-switch" aria-label="Переключить ветку">
+          <div className="automation-flow__branch-switch" aria-label={t("automation.switchBranch")}>
             {(["true", "false"] as const).map((branch) => (
               <button
                 type="button"
@@ -389,7 +386,7 @@ export function AutomationFlow({
                   ])
                 }
               >
-                {branch === "true" ? "Да" : "Нет"}
+                {branch === "true" ? t("common.yes") : t("common.no")}
               </button>
             ))}
           </div>
@@ -408,7 +405,7 @@ export function AutomationFlow({
               <button
                 type="button"
                 className="automation-flow__insert"
-                aria-label="Добавить шаг в начало последовательности"
+                aria-label={t("automation.addStepToStart")}
                 onClick={() => setAddTarget({ type: "start" })}
               >
                 <span>+</span>
@@ -423,7 +420,7 @@ export function AutomationFlow({
               )}
               {detachedSteps.length > 0 && (
                 <section className="automation-flow__detached">
-                  <h3>Не подключённые шаги</h3>
+                  <h3>{t("automation.detachedSteps")}</h3>
                   {detachedSteps.map(([id, step], index) =>
                     renderStep(
                       id,
@@ -437,7 +434,7 @@ export function AutomationFlow({
             </>
           ) : pageSteps.length === 0 ? (
             <div className="automation-flow__empty">
-              <p>Ветка пока не содержит шагов.</p>
+              <p>{t("automation.emptyBranch")}</p>
               <button
                 type="button"
                 className="automation-flow__empty-add"
@@ -449,7 +446,7 @@ export function AutomationFlow({
                   })
                 }
               >
-                + Добавить первый шаг
+                {t("automation.addFirstStep")}
               </button>
             </div>
           ) : (
@@ -457,7 +454,7 @@ export function AutomationFlow({
               <button
                 type="button"
                 className="automation-flow__insert"
-                aria-label="Добавить шаг в начало ветки"
+                aria-label={t("automation.addStepToBranchStart")}
                 onClick={() =>
                   setAddTarget({
                     type: "condition-branch",
@@ -497,12 +494,12 @@ export function AutomationFlow({
             aria-labelledby="automation-flow-modal-title"
           >
             <div className="automation-flow__modal-header">
-              <h3 id="automation-flow-modal-title">Добавить шаг</h3>
+              <h3 id="automation-flow-modal-title">{t("automation.addStep")}</h3>
               <button
                 type="button"
                 className="automation-flow__modal-close"
                 onClick={() => setAddTarget(null)}
-                aria-label="Закрыть"
+                aria-label={t("common.close")}
               >
                 ×
               </button>
@@ -515,7 +512,7 @@ export function AutomationFlow({
                   className="automation-flow__modal-option"
                   onClick={() => handleAddStep(kind)}
                 >
-                  {STEP_TITLES[kind]}
+                  {getStepTypeTitle(kind)}
                 </button>
               ))}
             </div>

@@ -1,6 +1,7 @@
 
 import { ContentBox } from "alex-evo-sh-ui-kit"
 import { useMemo } from "react"
+import { useTranslation } from "react-i18next"
 
 import { useGetEnumField } from "@src/entites/devices/hooks/getField.hook"
 import { useGetNumberField } from "@src/entites/devices"
@@ -21,6 +22,7 @@ import { BatteryLevel } from "@src/shared/ui/BatteryLevel/BatteryLevel"
 const historyStartDate = new Date(HISTORY_START)
 
 const ScenarioButtonVisual: React.FC = () => {
+    const { t } = useTranslation()
     return (
         <div className="scenario-button-visual">
             <div className="scenario-button-visual__body">
@@ -30,7 +32,7 @@ const ScenarioButtonVisual: React.FC = () => {
             </div>
 
             <span className="scenario-button-visual__label">
-                Сценарная кнопка
+                {t("deviceTypes.SCENARIO_BUTTON")}
             </span>
         </div>
     )
@@ -40,6 +42,7 @@ export const DetailDeviceScenarioButton: React.FC<DeviceDetailProps> = ({
     device,
     onEdit,
 }) => {
+    const { t } = useTranslation()
     const {
         field: action,
         fieldValue: actionValue,
@@ -98,7 +101,7 @@ export const DetailDeviceScenarioButton: React.FC<DeviceDetailProps> = ({
             </div>
 
             {notUsedField.length > 0 && (
-                <ContentBox label="other" collapsible defaultVisible>
+                <ContentBox label={t("devices.other")} collapsible defaultVisible>
                     {notUsedField.map((item, index) => (
                         <DeviceField
                             deviceName={device.system_name}

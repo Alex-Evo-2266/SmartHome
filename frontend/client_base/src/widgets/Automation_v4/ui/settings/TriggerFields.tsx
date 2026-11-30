@@ -12,6 +12,7 @@ import { numberToWeekday, weekdayToNumber } from "@src/shared/lib/helpers/dayOfW
 import { toLocalDate, toLocalTime, updateDateTimeLocal } from "@src/shared/lib/helpers/timeFormat";
 import { DayOfWeekField, MoreText, Typography } from "alex-evo-sh-ui-kit";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { TriggerConditionField } from "./TriggerConditionField";
 import type { TriggerKind } from "../../../../entites/automation_v4/helpers/editorTypes";
@@ -104,6 +105,7 @@ export function TriggerFields({
   capabilities,
   showTypeSelect = false,
 }: TriggerFieldsProps) {
+  const { t } = useTranslation();
   const [isConditionOpen, setIsConditionOpen] = useState(false);
   const [conditionError, setConditionError] = useState(false);
 
@@ -140,9 +142,9 @@ export function TriggerFields({
         <SelectField
           border
           items={[
-            { value: "device", title: "Событие устройства" },
-            { value: "room", title: "Событие комнаты" },
-            { value: "time", title: "Временное событие" },
+            { value: "device", title: t("automation.triggers.kinds.deviceEvent") },
+            { value: "room", title: t("automation.triggers.kinds.roomEvent") },
+            { value: "time", title: t("automation.triggers.kinds.timeEvent") },
           ]}
           value={trigger.type}
           onChange={(value) => {
@@ -196,10 +198,10 @@ export function TriggerFields({
           <SelectField
             border
             items={[
-              { value: "weekly", title: "По дням недели" },
-              { value: "once", title: "Один раз" },
-              { value: "monthly", title: "По дням месяца" },
-              { value: "interval", title: "Через интервал" },
+              { value: "weekly", title: t("automation.triggers.schedule.weekly") },
+              { value: "once", title: t("automation.triggers.schedule.once") },
+              { value: "monthly", title: t("automation.triggers.schedule.monthly") },
+              { value: "interval", title: t("automation.triggers.schedule.interval") },
             ]}
             value={trigger.kind}
             onChange={(value) => {
@@ -241,7 +243,7 @@ export function TriggerFields({
 
           {trigger.kind === "once" && (
             <>
-              <Typography type="body">Выберите дату и время</Typography>
+              <Typography type="body">{t("automation.triggers.pickDateTime")}</Typography>
               <DateField
                 border
                 value={toLocalDate(trigger.run_at)}
@@ -306,10 +308,10 @@ export function TriggerFields({
               <SelectField
                 border
                 items={[
-                  { value: "seconds", title: "Секунд" },
-                  { value: "minutes", title: "Минут" },
-                  { value: "hours", title: "Часов" },
-                  { value: "days", title: "Дней" },
+                  { value: "seconds", title: t("automation.triggers.units.seconds") },
+                  { value: "minutes", title: t("automation.triggers.units.minutes") },
+                  { value: "hours", title: t("automation.triggers.units.hours") },
+                  { value: "days", title: t("automation.triggers.units.days") },
                 ]}
                 value={trigger.unit}
                 onChange={(value) => {
@@ -340,7 +342,7 @@ export function TriggerFields({
           />
           {conditionError && (
             <div role="alert">
-              Условие триггера должно быть ссылкой на булево выражение.
+              {t("automation.triggers.conditionError")}
             </div>
           )}
         </>

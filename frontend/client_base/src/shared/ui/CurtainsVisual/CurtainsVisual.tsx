@@ -1,5 +1,3 @@
-import React from "react";
-
 import "./CurtainsVisual.scss";
 
 interface CurtainsVisualProps {

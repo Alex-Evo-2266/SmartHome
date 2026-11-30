@@ -1,5 +1,6 @@
 import { BaseActionCard, BasicTemplateDialog, Button, Card, ContentBox, MoreText, NumberField, TextField, Typography } from "alex-evo-sh-ui-kit";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { PasswordField } from "./passwordField";
 import { Loading } from "../../../shared/ui/Loading";
@@ -13,6 +14,7 @@ interface SettingsCardProps{
 }
 
 export const SettingsEditor:React.FC<SettingsCardProps> = ({header, config_prefix}) => {
+  const { t } = useTranslation();
   const [originalSettings, setOriginalSettings] = useState<ConfigItem[][]>([]);
   const [editedSettings, setEditedSettings] = useState<ConfigItem[][]>([]);
   const { getConfig, patchConfig, loading } = useConfigAPI(config_prefix);
@@ -154,15 +156,15 @@ export const SettingsEditor:React.FC<SettingsCardProps> = ({header, config_prefi
         </ContentBox>
       ))}
 
-      <Button onClick={handleSave}>Сохранить</Button>
+      <Button onClick={handleSave}>{t("common.save")}</Button>
       {
         visibleChangeDialog?
         <BasicTemplateDialog 
-          header="Change"
+          header={t("common.changes")}
           action={
             <BaseActionCard>
-              <Button styleType="text" onClick={()=>setVisibleChangeDialog(false)}>cancel</Button>
-              <Button styleType="text" onClick={saveSand}>ok</Button>
+              <Button styleType="text" onClick={()=>setVisibleChangeDialog(false)}>{t("common.cancel")}</Button>
+              <Button styleType="text" onClick={saveSand}>{t("common.ok")}</Button>
             </BaseActionCard>
           }
           onHide={()=>setVisibleChangeDialog(false)}

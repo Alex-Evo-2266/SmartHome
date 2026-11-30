@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { DetailDeviceLight } from './type/LightDetail';
@@ -20,6 +21,7 @@ import { CurtainsDetail } from './type/CurtainsDetail';
 export const DetailDevice = () => {
     const { systemName } = useParams<{systemName: string}>();
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const {devicesData} = useAppSelector(state=>state.devices)
     const deviceInStore = useMemo(()=>getDeviceInStore(devicesData, systemName),[devicesData, systemName])
     const {getDevice} = useDeviceAPI()
@@ -66,7 +68,7 @@ export const DetailDevice = () => {
         return <Loading/>
 
     if (!aktualData.fields) {
-        return <div>Device fields not loaded</div>;
+        return <div>{t("devices.fieldsNotLoaded")}</div>;
     }
     
 

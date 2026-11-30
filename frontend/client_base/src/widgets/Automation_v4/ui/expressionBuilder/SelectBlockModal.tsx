@@ -10,6 +10,7 @@ import {
 import { DialogPortal } from "@src/shared";
 import { FullScreenTemplateDialog } from "alex-evo-sh-ui-kit";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import "./SelectBlockModal.scss";
 
@@ -25,65 +26,7 @@ type SimpleBlockDefinition = {
     description: string;
 };
 
-const simpleBlocks: Record<"literal" | "path", SimpleBlockDefinition[]> = {
-    literal: [
-        {
-            id: "literal",
-            name: "Значение",
-            description:
-                "Постоянное значение: число, строка, логическое значение и т. д.",
-        },
-    ],
-    path: [
-        {
-            id: "path",
-            name: "Путь",
-            description:
-                "Ссылка на устройство, поле устройства или аргумент скрипта.",
-        },
-    ],
-};
-
 type CategoryKey = OperatorCategory | "functions" | "literal" | "path";
-
-
-
-const categories: {
-    id: CategoryKey;
-    name: string;
-    description: string;
-}[] = [
-    {
-        id: "literal",
-        name: "Значения",
-        description: "Простые постоянные значения",
-    },
-    {
-        id: "path",
-        name: "Пути",
-        description: "Ссылки на устройства и переменные",
-    },
-    {
-        id: "binary",
-        name: "Бинарные операции",
-        description: "Операции с двумя аргументами",
-    },
-    {
-        id: "unary",
-        name: "Унарные операции",
-        description: "Операции с одним аргументом",
-    },
-    {
-        id: "group",
-        name: "Групповые операции",
-        description: "Операции с произвольным количеством аргументов",
-    },
-    {
-        id: "functions",
-        name: "Функции",
-        description: "Встроенные функции Expression Engine",
-    },
-];
 
 type SelectedBlock =
     | {
@@ -114,6 +57,63 @@ export const SelectBlockModal = ({
     allowedTypes,
 }: SelectBlockModalProps) => {
     const { getExpressionCapabilities } = useAutomationAPI();
+    const { t } = useTranslation();
+
+    const simpleBlocks = useMemo(
+        (): Record<"literal" | "path", SimpleBlockDefinition[]> => ({
+            literal: [
+                {
+                    id: "literal",
+                    name: t("automation.blockModal.literalName"),
+                    description: t("automation.blockModal.literalDescription"),
+                },
+            ],
+            path: [
+                {
+                    id: "path",
+                    name: t("automation.blockModal.pathName"),
+                    description: t("automation.blockModal.pathDescription"),
+                },
+            ],
+        }),
+        [t],
+    );
+
+    const categories = useMemo(
+        (): { id: CategoryKey; name: string; description: string }[] => [
+            {
+                id: "literal",
+                name: t("automation.blockModal.categories.literal.name"),
+                description: t("automation.blockModal.categories.literal.description"),
+            },
+            {
+                id: "path",
+                name: t("automation.blockModal.categories.path.name"),
+                description: t("automation.blockModal.categories.path.description"),
+            },
+            {
+                id: "binary",
+                name: t("automation.blockModal.categories.binary.name"),
+                description: t("automation.blockModal.categories.binary.description"),
+            },
+            {
+                id: "unary",
+                name: t("automation.blockModal.categories.unary.name"),
+                description: t("automation.blockModal.categories.unary.description"),
+            },
+            {
+                id: "group",
+                name: t("automation.blockModal.categories.group.name"),
+                description: t("automation.blockModal.categories.group.description"),
+            },
+            {
+                id: "functions",
+                name: t("automation.blockModal.categories.functions.name"),
+                description: t("automation.blockModal.categories.functions.description"),
+            },
+        ],
+        [t],
+    );
 
     const [data, setData] = useState<ExpressionCapabilitiesResponse | null>(
         null,
@@ -173,11 +173,11 @@ export const SelectBlockModal = ({
             setData(result as ExpressionCapabilitiesResponse);
         } catch (e) {
             console.error(e);
-            setError("Не удалось загрузить список блоков");
+            setError(t("automation.errors.loadBlocks"));
         } finally {
             setLoading(false);
         }
-    }, [getExpressionCapabilities]);
+    }, [getExpressionCapabilities, t]);
 
     useEffect(() => {
         load();
@@ -230,6 +230,7 @@ export const SelectBlockModal = ({
         isAllowedResultType,
         isLiteralAllowed,
         isPathAllowed,
+        simpleBlocks,
     ]);
 
     // Поиск по доступным блокам
@@ -374,12 +375,12 @@ export const SelectBlockModal = ({
                 maxWidth={800}
                 onHide={onHide}
                 onSave={saveVariant}
-                header="Select expression block"
+                header={t("automation.blockModal.header")}
             >
                 <div className="select-block-modal">
                     {loading && (
                         <div className="select-block-modal__message">
-                            Загрузка блоков...
+                            {t("automation.blockModal.loadingBlocks")}
                         </div>
                     )}
 
@@ -387,7 +388,7 @@ export const SelectBlockModal = ({
                         <div className="select-block-modal__message select-block-modal__message--error">
                             {error}
                             <button type="button" onClick={load}>
-                                Повторить
+                                {t("automation.blockModal.retry")}
                             </button>
                         </div>
                     )}
@@ -397,7 +398,7 @@ export const SelectBlockModal = ({
                             {/* Категории */}
                             <aside className="select-block-modal__categories">
                                 <div className="select-block-modal__section-title">
-                                    Категории
+                                    {t("automation.blockModal.categoriesTitle")}
                                 </div>
 
                                 {categories.map((item) => {
@@ -451,7 +452,7 @@ export const SelectBlockModal = ({
                                         onChange={(e) =>
                                             setSearch(e.target.value)
                                         }
-                                        placeholder="Поиск блока..."
+                                        placeholder={t("automation.blockModal.searchPlaceholder")}
                                     />
                                 </div>
 
@@ -498,7 +499,7 @@ export const SelectBlockModal = ({
 
                                     {filteredBlocks.length === 0 && (
                                         <div className="select-block-modal__empty">
-                                            Блоки не найдены
+                                            {t("automation.blockModal.notFound")}
                                         </div>
                                     )}
                                 </div>
@@ -527,14 +528,14 @@ export const SelectBlockModal = ({
 
                                         <div className="select-block-modal__meta">
                                             <div>
-                                                <span>Результат</span>
+                                                <span>{t("automation.blockModal.resultLabel")}</span>
                                                 <strong>
                                                     {selectedBlock.kind ===
                                                     "literal"
-                                                        ? "Значение определяется при вводе"
+                                                        ? t("automation.blockModal.literalResult")
                                                         : selectedBlock.kind ===
                                                             "path"
-                                                          ? "Значение по выбранному пути"
+                                                          ? t("automation.blockModal.pathResult")
                                                           : selectedBlock.definition.result_type}
                                                 </strong>
                                             </div>
@@ -545,7 +546,7 @@ export const SelectBlockModal = ({
                                                     "function") && (
                                                 <div>
                                                     <span>
-                                                        Количество аргументов
+                                                        {t("automation.blockModal.argCountLabel")}
                                                     </span>
                                                     <strong>
                                                         {getArgumentCount(
@@ -558,7 +559,7 @@ export const SelectBlockModal = ({
                                             {selectedBlock.kind ===
                                                 "function" && (
                                                 <div>
-                                                    <span>Вычисление</span>
+                                                    <span>{t("automation.blockModal.evaluationLabel")}</span>
                                                     <strong>
                                                         {
                                                             selectedBlock
@@ -575,7 +576,7 @@ export const SelectBlockModal = ({
                                                 "function") && (
                                             <>
                                                 <div className="select-block-modal__arguments">
-                                                    <h4>Аргументы</h4>
+                                                    <h4>{t("automation.blockModal.argumentsTitle")}</h4>
 
                                                     {getArguments(
                                                         selectedBlock,
@@ -599,22 +600,21 @@ export const SelectBlockModal = ({
 
                                                                 <small>
                                                                     {arg.required
-                                                                        ? "Обязательный"
-                                                                        : "Необязательный"}
+                                                                        ? t("automation.arguments.requiredYes")
+                                                                        : t("automation.arguments.requiredNo")}
                                                                 </small>
                                                             </div>
                                                         ))
                                                     ) : (
                                                         <span>
-                                                            Аргументы
-                                                            отсутствуют
+                                                            {t("automation.blockModal.noArguments")}
                                                         </span>
                                                     )}
                                                 </div>
 
                                                 <div className="select-block-modal__validation">
                                                     <h4>
-                                                        Правила вычисления
+                                                        {t("automation.blockModal.validationTitle")}
                                                     </h4>
 
                                                     <p>
@@ -630,32 +630,25 @@ export const SelectBlockModal = ({
 
                                         {selectedBlock.kind === "literal" && (
                                             <div className="select-block-modal__arguments">
-                                                <h4>Настройка значения</h4>
+                                                <h4>{t("automation.blockModal.literalSettingsTitle")}</h4>
                                                 <p>
-                                                    После добавления блока
-                                                    можно будет указать
-                                                    конкретное значение и его
-                                                    тип.
+                                                    {t("automation.blockModal.literalSettingsText")}
                                                 </p>
                                             </div>
                                         )}
 
                                         {selectedBlock.kind === "path" && (
                                             <div className="select-block-modal__arguments">
-                                                <h4>Настройка пути</h4>
+                                                <h4>{t("automation.blockModal.pathSettingsTitle")}</h4>
                                                 <p>
-                                                    После добавления блока
-                                                    можно будет выбрать
-                                                    устройство, поле устройства
-                                                    или переменную скрипта.
+                                                    {t("automation.blockModal.pathSettingsText")}
                                                 </p>
                                             </div>
                                         )}
                                     </>
                                 ) : (
                                     <div className="select-block-modal__placeholder">
-                                        Выберите блок, чтобы посмотреть его
-                                        описание
+                                        {t("automation.blockModal.placeholder")}
                                     </div>
                                 )}
                             </aside>

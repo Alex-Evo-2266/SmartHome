@@ -1,6 +1,7 @@
 // widgets/MetricWidget.tsx
 import { TypeFieldWidget, WidgetStoreItem } from '@src/entites/dashboard/types/typeData';
 import { useResolvedData, WidgetProps } from 'alex-evo-web-constructor';
+import i18n from "@src/shared/lib/i18n";
 
 export interface MetricWidgetProps {
     title?: string;
@@ -129,36 +130,36 @@ export function MetricWidget({ widget }: WidgetProps) {
 export const MetricWidgetData: WidgetStoreItem = { 
     id: "metric", 
     component: MetricWidget,
-    name: "метрика",
-    description: "metric",
+    get name() { return i18n.t("dashboards.widgets.metric.name") },
+    get description() { return i18n.t("dashboards.widgets.metric.description") },
     settings:[{
         data_name: "title",
         type: TypeFieldWidget.TEXT,
         readonly: true,
-        lable: "title",
+        get lable() { return i18n.t("dashboards.fields.title") },
         sourse: "manula",
-        default: "test_title"
+        get default() { return i18n.t("dashboards.fields.titleDefault") }
     },
     {
         data_name: "value",
         type: TypeFieldWidget.BINARY,
         readonly: true,
-        lable: "value",
+        get lable() { return i18n.t("dashboards.fields.value") },
         sourse: "device"
     },
     {
         data_name: "subtitle",
         type: TypeFieldWidget.TEXT,
         readonly: true,
-        lable: "subtitle",
+        get lable() { return i18n.t("dashboards.fields.subtitle") },
         sourse: "manula",
-        default: "test_subtitle"
+        get default() { return i18n.t("dashboards.fields.subtitleDefault") }
     },
     {
         data_name: "minWidth",
         type: TypeFieldWidget.NUMBER,
         readonly: true,
-        lable: "размер",
+        get lable() { return i18n.t("dashboards.fields.size") },
         sourse: "manula",
         default: 270
     },

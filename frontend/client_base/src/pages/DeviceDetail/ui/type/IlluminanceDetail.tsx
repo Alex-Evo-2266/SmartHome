@@ -1,6 +1,7 @@
 
 import { ContentBox } from "alex-evo-sh-ui-kit"
 import { useMemo } from "react"
+import { useTranslation } from "react-i18next"
 
 import { DetailDeviceTemplate } from "./Temlate.DetailPage"
 import { FieldHistory } from "../../../../entites/devices/models/history"
@@ -165,6 +166,8 @@ export const DetailDeviceIlluminance: React.FC<DeviceDetailProps> = ({
     onEdit
 }) => {
 
+    const { t, i18n } = useTranslation()
+
     const {
         fieldValue: lumValue,
         field: lum
@@ -213,10 +216,10 @@ export const DetailDeviceIlluminance: React.FC<DeviceDetailProps> = ({
             return "—"
         }
 
-        return value.toLocaleString("ru-RU", {
+        return value.toLocaleString(i18n.language, {
             maximumFractionDigits: 1
         })
-    }, [lumValue])
+    }, [lumValue, i18n.language])
 
     return (
         <DetailDeviceTemplate
@@ -226,7 +229,7 @@ export const DetailDeviceIlluminance: React.FC<DeviceDetailProps> = ({
             rightPanel={
                 notUsedField.length > 0 &&
                 <ContentBox
-                    label="other"
+                    label={t("devices.other")}
                     collapsible
                     defaultVisible
                 >
@@ -256,7 +259,7 @@ export const DetailDeviceIlluminance: React.FC<DeviceDetailProps> = ({
                     </div>
 
                     <span className="illuminance-value__description">
-                        Освещённость
+                        {t("deviceFields.illuminance")}
                     </span>
                 </div>
             }

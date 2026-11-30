@@ -4,6 +4,8 @@ import type {
   AutomationTrigger,
   ExpressionArg,
 } from "@src/entites/automation_v4";
+import i18n from "@src/shared/lib/i18n";
+
 import { StepEditorKind } from "./editorTypes";
 
 
@@ -26,7 +28,7 @@ export function createStep(
         type: "action",
         command: "",
         params: {},
-        label: "Новое действие",
+        label: i18n.t("automation.steps.newAction"),
         next: null,
       };
 
@@ -34,7 +36,7 @@ export function createStep(
       return {
         type: "delay",
         duration: createLiteral(1, "number"),
-        label: "Задержка",
+        label: i18n.t("automation.steps.delay"),
         next: null,
       };
 
@@ -42,7 +44,7 @@ export function createStep(
       return {
         type: "condition",
         condition: createLiteral(false, "boolean"),
-        label: "Условие",
+        label: i18n.t("automation.steps.condition"),
         on_true: null,
         on_false: null,
         next: null,
@@ -61,7 +63,7 @@ export function createStep(
         trigger,
         timeout: null,
         on_timeout: null,
-        label: "Ожидание события",
+        label: i18n.t("automation.steps.await"),
         next: null,
       };
     }
@@ -71,13 +73,13 @@ export function createStep(
         type: "script",
         script: "",
         params: {},
-        label: "Вызов сценария",
+        label: i18n.t("automation.steps.script"),
         next: null,
       };
 
     default: {
       const exhaustiveCheck: never = kind;
-      throw new Error(`Неизвестный тип шага: ${exhaustiveCheck}`);
+      throw new Error(i18n.t("automation.errors.unknownStepType", { type: exhaustiveCheck }));
     }
   }
 }

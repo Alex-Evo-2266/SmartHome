@@ -1,3 +1,5 @@
+import i18n from "@src/shared/lib/i18n";
+
 import type {
   Automation,
   ExpressionArgWithNull,
@@ -9,9 +11,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function formatLiteralValue(value: unknown): string {
-  if (value === null || value === undefined) return "Не задано";
-  if (typeof value === "boolean") return value ? "Да" : "Нет";
-  if (typeof value === "string") return value || "Пустая строка";
+  if (value === null || value === undefined) return i18n.t("automation.preview.notSet");
+  if (typeof value === "boolean") return value ? i18n.t("common.yes") : i18n.t("common.no");
+  if (typeof value === "string") return value || i18n.t("automation.preview.emptyString");
   if (typeof value === "number") return String(value);
 
   try {
@@ -26,7 +28,7 @@ function getOperatorLabel(
   type: "binary" | "unary" | "group",
   op: unknown,
 ): string {
-  if (typeof op !== "string") return "Операция";
+  if (typeof op !== "string") return i18n.t("automation.preview.operation");
 
   const operators = capabilities?.operators[type];
   const operator = operators?.find((item) => item.id === op);
@@ -38,7 +40,7 @@ function getFunctionLabel(
   capabilities: ExpressionCapabilitiesResponse | null,
   fn: unknown,
 ): string {
-  if (typeof fn !== "string") return "Функция";
+  if (typeof fn !== "string") return i18n.t("automation.preview.function");
 
   const func = capabilities?.functions.find((item) => item.id === fn);
 
@@ -69,10 +71,10 @@ function renderExpressionPreview(
   formatPath: PathDisplayFormatter | undefined,
   depth: number,
 ): string {
-  if (!value) return "Не задано";
+  if (!value) return i18n.t("automation.preview.notSet");
 
   if (!isRecord(value) || depth > 5) {
-    return "Выражение";
+    return i18n.t("automation.preview.expression");
   }
 
   const nested = (item: unknown) =>
@@ -91,17 +93,17 @@ function renderExpressionPreview(
     case "path":
       return typeof value.path === "string"
         ? formatPath?.(value.path) ?? value.path
-        : "Путь не выбран";
+        : i18n.t("automation.preview.pathNotSelected");
 
     case "ref": {
       if (typeof value.ref !== "string") {
-        return "Выражение не найдено";
+        return i18n.t("automation.preview.expressionNotFound");
       }
 
       const expression: unknown = expressions[value.ref];
 
       if (!isRecord(expression)) {
-        return "Выражение не найдено";
+        return i18n.t("automation.preview.expressionNotFound");
       }
 
       switch (expression.type) {
@@ -142,7 +144,7 @@ function renderExpressionPreview(
 
           return items.length
             ? items.map(nested).join(` ${operator} `)
-            : "Пустая группа";
+            : i18n.t("automation.preview.emptyGroup");
         }
 
         case "call": {
@@ -155,12 +157,12 @@ function renderExpressionPreview(
         }
 
         default:
-          return "Выражение";
+          return i18n.t("automation.preview.expression");
       }
     }
 
     default:
-      return "Выражение";
+      return i18n.t("automation.preview.expression");
   }
 }
 
@@ -174,41 +176,43 @@ export function getConditionLabel(
 } {
   if (!value) {
     return {
-      type: "Не задано",
-      title: "Условие отсутствует",
-      description: "Нажмите, чтобы добавить условие срабатывания",
+      type: i18n.t("automation.preview.notSet"),
+      title: i18n.t("automation.preview.conditionMissing"),
+      description: i18n.t("automation.preview.conditionMissingHint"),
     };
   }
 
   switch (value.type) {
     case "literal":
       return {
-        type: "Константа",
+        type: i18n.t("automation.preview.constant"),
         title: String(value.value ?? "null"),
-        description: "Постоянное логическое значение",
+        description: i18n.t("automation.preview.constantDescription"),
       };
 
     case "path":
       return {
-        type: "Путь",
+        type: i18n.t("automation.preview.path"),
         title: formatPath?.(value.path) ?? value.path,
-        description: "Значение из объекта системы",
+        description: i18n.t("automation.preview.pathDescription"),
       };
 
     case "ref":
       return {
-        type: "Выражение",
-        title: value.ref ? "Составное выражение" : "Выражение не выбрано",
+        type: i18n.t("automation.preview.expression"),
+        title: value.ref
+          ? i18n.t("automation.preview.compoundExpression")
+          : i18n.t("automation.preview.expressionNotSelected"),
         description: value.ref
           ? `ID: ${value.ref}`
-          : "Необходимо выбрать выражение",
+          : i18n.t("automation.preview.selectExpressionHint"),
       };
 
     default:
       return {
-        type: "Выражение",
-        title: "Неизвестное значение",
-        description: "Нажмите, чтобы настроить условие",
+        type: i18n.t("automation.preview.expression"),
+        title: i18n.t("automation.preview.unknownValue"),
+        description: i18n.t("automation.preview.configureConditionHint"),
       };
   }
 }

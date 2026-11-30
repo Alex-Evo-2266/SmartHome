@@ -1,5 +1,6 @@
 import type { Automation } from "@src/entites/automation_v4";
 import { Typography } from "alex-evo-sh-ui-kit";
+import { useTranslation } from "react-i18next";
 
 import { FunctionArgumentsEditor } from "./FunctionArgumentsEditor";
 import styles from "./StartSettings.module.scss";
@@ -24,17 +25,18 @@ export function StartSettings({
   onChange,
   ...props
 }: StartSettingsProps) {
+  const { t } = useTranslation();
   const variables = useAutomationVariables(automation.parameters);
 
   return (
     <div className={styles.settings}>
       <header className={styles.header}>
         <Typography type="small" className={styles.eyebrow}>
-          НАСТРОЙКИ СТАРТА
+          {t("automation.start.title")}
         </Typography>
-        <Typography type="title-2">Начало сценария</Typography>
+        <Typography type="title-2">{t("automation.scenarioStart")}</Typography>
         <Typography type="small" className={styles.description}>
-          Настройте условия запуска и аргументы сценария.
+          {t("automation.start.description")}
         </Typography>
       </header>
 

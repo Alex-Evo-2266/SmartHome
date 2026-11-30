@@ -1,5 +1,6 @@
-import { BaseDialog, FilterGroup, GridLayout, GridLayoutItem, MoreVertical, Panel, SearchAndFilter, SelectedFilters, Trash, Typography } from 'alex-evo-sh-ui-kit';
+import { BaseDialog, GridLayout, GridLayoutItem, MoreVertical, Panel, SearchAndFilter, SelectedFilters, Trash, Typography } from 'alex-evo-sh-ui-kit';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { DeviceSchema } from '../../../entites/devices';
@@ -7,6 +8,7 @@ import { TypeDevice } from '../../../entites/devices/models/type';
 import { Room } from '../../../entites/rooms';
 import { useRoomAPI } from '../../../entites/rooms/api/roomsAPI';
 import { capitalizeFirst, DialogPortal, IconButtonMenu } from '../../../shared';
+import { useLocalizedDeviceFilters } from '../../../shared/lib/hooks/localizedFilters.hook';
 import { useAppSelector } from '../../../shared/lib/hooks/redux';
 import { DeviceCard } from '../../../widgets/DeviceCard';
 import './RoomPage.scss'
@@ -111,11 +113,15 @@ export const RoomPage:React.FC = () => {
     const [searchQuery, setSearchQuery] = useState("")
     const [selectedFilters, setSelectedFilters] = useState<SelectedFilters>({})
     const [deleteVisible, setDeleteVisible] = useState<boolean>(false)
+    const { t } = useTranslation()
 
-    const filters = useMemo<FilterGroup[]>(()=>{
+    const rawFilters = useMemo<{ name: string; options: string[] }[]>(()=>{
         const keys_val = extractUniqueValues(devicesData, ['type_mask', 'class_device', 'status'])
-        return objectToArray(keys_val)
+        return objectToArray(keys_val) as { name: string; options: string[] }[]
     },[devicesData])
+
+    const { filters, displayedSelectedFilters, handleChangeFilter } =
+        useLocalizedDeviceFilters(rawFilters, selectedFilters, setSelectedFilters)
 
     const filteredDevices = useMemo(()=>devicesData
         .filter(device => room?.devices.map(item=>item.system_name).includes(device.system_name))
@@ -151,13 +157,13 @@ export const RoomPage:React.FC = () => {
                 <Typography type='heading'>{capitalizeFirst(name)}</Typography>
                 <IconButtonMenu icon={<MoreVertical/>} blocks={[{
                   items:[{
-                    title: "delete",
+                    title: t("common.delete"),
                     icon: <Trash/>,
                     onClick: ()=>setDeleteVisible(true)
                   }]
                 }]}/>
             </Panel>
-            <SearchAndFilter filters={filters} onSearch={setSearchQuery} onChangeFilter={setSelectedFilters} selectedFilters={selectedFilters}/>
+            <SearchAndFilter filters={filters} onSearch={setSearchQuery} onChangeFilter={handleChangeFilter} selectedFilters={displayedSelectedFilters}/>
             <GridLayout className="device-container" itemMaxWith="300px" itemMinWith="200px">
             {
                 filteredDevices.map((item, index)=>(
@@ -170,7 +176,7 @@ export const RoomPage:React.FC = () => {
             { 
               deleteVisible&&
               <DialogPortal>
-                <BaseDialog header='delete room' text='delete room' onHide={()=>setDeleteVisible(false)} onSuccess={deleteRoomHandler}/>
+                <BaseDialog header={t("rooms.deleteTitle")} text={t("rooms.deleteConfirm", { name })} onHide={()=>setDeleteVisible(false)} onSuccess={deleteRoomHandler}/>
               </DialogPortal>
             }
             

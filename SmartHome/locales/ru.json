@@ -1,0 +1,530 @@
+{
+  "common": {
+    "loading": "Загрузка...",
+    "empty": "пусто",
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "ok": "OK",
+    "yes": "Да",
+    "no": "Нет",
+    "close": "Закрыть",
+    "delete": "Удалить",
+    "edit": "Изменить",
+    "changes": "Изменения"
+  },
+  "navigation": {
+    "home": "Главная",
+    "devices": "Устройства",
+    "rooms": "Комнаты",
+    "automation": "Автоматизация",
+    "settings": "Настройки",
+    "dashboards": "Дашборды",
+    "logout": "Выход"
+  },
+  "home": {
+    "emptyDashboard": "Дашборд"
+  },
+  "devices": {
+    "online": "В сети",
+    "offline": "Не в сети",
+    "openDevice": "Открыть устройство {{name}}",
+    "channel": "Канал {{number}}",
+    "toggleChannel": "Переключить канал {{number}}",
+    "activeChannels": "Активные каналы",
+    "lastAction": "Последнее действие",
+    "batteryLevel": "Заряд батареи",
+    "lampOn": "Лампа включена",
+    "lampOff": "Лампа выключена",
+    "turnOnLamp": "Включить лампу",
+    "turnOffLamp": "Выключить лампу",
+    "state": "Состояние",
+    "value": "Значение",
+    "time": "Время",
+    "noData": "Нет данных для отображения",
+    "zoomHint": "Колесо мыши — масштабирование",
+    "zoomPanHint": "Колесо мыши — масштабирование · Перетаскивание — перемещение",
+    "resetZoom": "Сбросить масштаб",
+    "fieldHistory": "История поля: {{name}} ({{type}})",
+    "range": "Диапазон: [{{low}} - {{high}}]",
+    "fieldsNotLoaded": "Поля устройства не загружены",
+    "other": "Прочее",
+    "control": "Управление",
+    "curtainPosition": "Положение штор",
+    "currentTemperature": "Текущая температура",
+    "targetTemperature": "Целевая температура",
+    "mainData": "Основные данные",
+    "editMainData": "Редактирование основных данных",
+    "addField": "Добавить поле",
+    "editField": "Редактировать поле",
+    "typeDialogHeader": "Тип",
+    "fieldName": "Имя",
+    "fieldSystemName": "Системное имя",
+    "fieldAddress": "Адрес",
+    "fieldToken": "Токен",
+    "fieldTypeGetData": "Способ получения данных",
+    "fieldType": "Тип",
+    "fieldLow": "Минимум",
+    "fieldHigh": "Максимум",
+    "fieldUnit": "Единица измерения",
+    "fieldVirtual": "Виртуальное поле",
+    "fieldReadOnly": "Только чтение",
+    "filterGroups": {
+      "type_mask": "Тип устройства",
+      "class_device": "Класс устройства",
+      "status": "Статус"
+    },
+    "validation": {
+      "fillName": "заполните имя",
+      "shortName": "слишком короткое имя",
+      "fillAddress": "заполните адрес",
+      "fillToken": "заполните токен"
+    }
+  },
+  "deviceTypes": {
+    "LIGHT": "Лампа",
+    "LIGHT_DECO": "Декоративное освещение",
+    "SWITCH": "Выключатель",
+    "CLIMATE": "Климат",
+    "ILLUMINANCE": "Датчик освещённости",
+    "WINDOW_ILLUMINANCE": "Датчик освещённости",
+    "SCENARIO_BUTTON": "Сценарная кнопка",
+    "BUTTON": "Кнопка",
+    "CURTAINS": "Шторы",
+    "WINDOW": "Окно",
+    "DOOR": "Дверь",
+    "MOTION": "Датчик движения",
+    "SENSOR": "Датчик"
+  },
+  "deviceFields": {
+    "power": "Питание",
+    "brightness": "Яркость",
+    "temperature": "Температура",
+    "temp": "Температура",
+    "illuminance": "Освещённость",
+    "lum": "Освещённость",
+    "position": "Положение",
+    "moving": "Движение",
+    "mode": "Режим работы",
+    "cool": "Охлаждение",
+    "heat": "Обогрев",
+    "state": "Состояние",
+    "action": "Действие",
+    "battery": "Заряд батареи"
+  },
+  "deviceStates": {
+    "on": "Включено",
+    "off": "Выключено",
+    "onShort": "Включен",
+    "offShort": "Выключен",
+    "offAbbr": "Выкл.",
+    "mixed": "Смешанное состояние",
+    "unavailable": "Состояние недоступно",
+    "online": "В сети",
+    "offline": "Не в сети",
+    "unlink": "Не привязано",
+    "unknown": "Неизвестно"
+  },
+  "rooms": {
+    "addTitle": "Добавить комнату",
+    "enterName": "Введите название комнаты",
+    "backToList": "Вернуться к списку комнат",
+    "notFound": "Комната не найдена",
+    "empty": "В этой комнате пока нет устройств.",
+    "noControls": "Нет доступных элементов управления.",
+    "deleteTitle": "Удалить комнату",
+    "deleteConfirm": "Удалить комнату «{{name}}»?",
+    "controlDevicesError": "Не удалось управлять устройствами: {{devices}}",
+    "devicesCount_zero": "{{count}} устройств",
+    "devicesCount_one": "{{count}} устройство",
+    "devicesCount_few": "{{count}} устройства",
+    "devicesCount_many": "{{count}} устройств",
+    "devicesCount_other": "{{count}} устройств"
+  },
+  "automation": {
+    "title": "Автоматизации",
+    "create": "Создать сценарий",
+    "scenarioCreated": "Сценарий создан",
+    "scenarioSaved": "Сценарий сохранён",
+    "loadingScenario": "Загрузка сценария…",
+    "scenarioStart": "Начало сценария",
+    "step": "шаг",
+    "stepSettings": "НАСТРОЙКИ ШАГА",
+    "deleteStep": "Удалить шаг",
+    "addStep": "Добавить шаг",
+    "addFirstStep": "+ Добавить первый шаг",
+    "addStepAfter": "Добавить шаг после шага {{index}}",
+    "addStepToStart": "Добавить шаг в начало последовательности",
+    "addStepToBranchStart": "Добавить шаг в начало ветки",
+    "sequence": "Последовательность",
+    "branch": "Ветка: {{label}}",
+    "branchLabel": "Ветка «{{label}}»",
+    "branchNavigation": "Навигация по ветвям",
+    "switchBranch": "Переключить ветку",
+    "parentCondition": "Родительское условие: {{label}}",
+    "selectStepHint": "Выберите шаг, чтобы открыть его настройки",
+    "detachedSteps": "Не подключённые шаги",
+    "emptyBranch": "Ветка пока не содержит шагов.",
+    "conditionWithPreview": "Условие: {{preview}}",
+    "valueNotSet": "Значение не задано",
+    "stepsCount_zero": "{{count}} шагов",
+    "stepsCount_one": "{{count}} шаг",
+    "stepsCount_few": "{{count}} шага",
+    "stepsCount_many": "{{count}} шагов",
+    "stepsCount_other": "{{count}} шагов",
+    "steps": {
+      "action": "Действие устройства",
+      "newAction": "Новое действие",
+      "delay": "Задержка",
+      "condition": "Условие",
+      "await": "Ожидание события",
+      "script": "Вызов сценария"
+    },
+    "startModes": {
+      "template": "Начало шаблона",
+      "triggers": "Запуск по триггерам",
+      "functionWithArgs": "Функция с аргументами",
+      "functionNoArgs": "Функция без аргументов"
+    },
+    "start": {
+      "title": "НАСТРОЙКИ СТАРТА",
+      "description": "Настройте условия запуска и аргументы сценария."
+    },
+    "editor": {
+      "title": "РЕДАКТОР АВТОМАТИЗАЦИИ",
+      "newScenario": "НОВЫЙ СЦЕНАРИЙ",
+      "newScenarioDefaultName": "Новый сценарий",
+      "namePlaceholder": "Название сценария",
+      "startOver": "Начать заново",
+      "deleteScenario": "Удалить сценарий",
+      "creating": "Создание…",
+      "saving": "Сохранение…",
+      "unsavedChanges": "Несохранённые изменения",
+      "unsavedChangesText": "Текущие несохранённые изменения будут потеряны. Продолжить?",
+      "stay": "Остаться",
+      "discardAndCreate": "Отбросить и создать"
+    },
+    "filters": {
+      "isEnabled": "Активность",
+      "enabled": "Включена",
+      "disabled": "Выключена"
+    },
+    "triggers": {
+      "title": "Триггеры запуска",
+      "empty": "Триггеры не добавлены",
+      "emptyHint": "Добавьте событие устройства, комнаты или расписание.",
+      "device": "Триггер устройства",
+      "room": "Триггер комнаты",
+      "time": "Временной триггер",
+      "add": "Добавить триггер",
+      "delete": "Удалить триггер",
+      "conditionError": "Условие триггера должно быть ссылкой на булево выражение.",
+      "pickDateTime": "Выберите дату и время",
+      "kinds": {
+        "device": "устройство",
+        "room": "устройство в комнате",
+        "time": "время",
+        "deviceEvent": "Событие устройства",
+        "roomEvent": "Событие комнаты",
+        "timeEvent": "Временное событие"
+      },
+      "schedule": {
+        "weekly": "По дням недели",
+        "once": "Один раз",
+        "monthly": "По дням месяца",
+        "interval": "Через интервал"
+      },
+      "units": {
+        "seconds": "Секунд",
+        "minutes": "Минут",
+        "hours": "Часов",
+        "days": "Дней"
+      }
+    },
+    "condition": {
+      "title": "Условие срабатывания",
+      "configured": "Настроено",
+      "add": "Добавить условие",
+      "edit": "Изменить условие",
+      "editShort": "Изменить",
+      "configure": "Настроить",
+      "delete": "Удалить условие",
+      "settingsTitle": "НАСТРОЙКИ УСЛОВИЯ"
+    },
+    "expression": {
+      "label": "ВЫРАЖЕНИЕ",
+      "configure": "НАСТРОЙКА ЗНАЧЕНИЯ",
+      "selectPath": "Выбрать путь",
+      "selectValue": "Выберите значение",
+      "clear": "Очистить",
+      "argsCount_zero": "{{count}} аргументов",
+      "argsCount_one": "{{count}} аргумент",
+      "argsCount_few": "{{count}} аргумента",
+      "argsCount_many": "{{count}} аргументов",
+      "argsCount_other": "{{count}} аргументов",
+      "argsShort_zero": "{{count}} арг.",
+      "argsShort_one": "{{count}} арг.",
+      "argsShort_few": "{{count}} арг.",
+      "argsShort_many": "{{count}} арг.",
+      "argsShort_other": "{{count}} арг.",
+      "argsSuffix": "арг.",
+      "deleteValue": "Удалить значение",
+      "deletePath": "Удалить путь",
+      "deleteExpression": "Удалить выражение",
+      "addElement": "Добавить элемент выражения",
+      "enterValue": "Введите значение",
+      "numberPlaceholder": "Число"
+    },
+    "delay": {
+      "duration": "Продолжительность",
+      "hint": "Значение указывается в секундах. Результат выражения должен быть числом."
+    },
+    "await": {
+      "settingsTitle": "НАСТРОЙКИ ОЖИДАНИЯ",
+      "event": "Событие",
+      "timeout": "Тайм-аут",
+      "noTimeout": "Без ограничения времени",
+      "limitTimeout": "Ограничить время ожидания",
+      "timeoutValue": "ВРЕМЯ ОЖИДАНИЯ"
+    },
+    "arguments": {
+      "title": "Аргументы функции",
+      "empty": "Аргументы не добавлены",
+      "emptyHint": "Добавьте аргумент, чтобы передавать значения в функцию сценария.",
+      "argument": "Аргумент: {{name}}",
+      "name": "Название",
+      "description": "Описание",
+      "type": "Тип",
+      "required": "Обязательность",
+      "requiredYes": "Обязательный",
+      "requiredNo": "Необязательный",
+      "add": "Добавить аргумент",
+      "deleteTitle": "Удалить аргумент",
+      "deleteConfirm": "Вы уверены, что хотите удалить аргумент?",
+      "callErrorsTitle": "Изменение аргументов сделает существующие вызовы некорректными:",
+      "callErrorsHint": "Сохранение будет отклонено, пока несовместимость не устранена."
+    },
+    "argumentTypes": {
+      "string": "Строка",
+      "number": "Число",
+      "boolean": "Логическое значение",
+      "time": "Время",
+      "path": "Путь"
+    },
+    "jsonEditor": {
+      "temporaryForm": "Временная форма редактирования. Позже она будет заменена на типизированные поля этого шага.",
+      "apply": "Применить изменения",
+      "expectedObject": "Ожидался JSON-объект.",
+      "typeChangeForbidden": "Нельзя менять тип шага через JSON-редактор.",
+      "parseError": "Не удалось разобрать JSON."
+    },
+    "errors": {
+      "deleteEntryCondition": "Нельзя удалить условие, которое является входом сценария. Сначала добавьте шаг перед ним.",
+      "nameRequired": "Укажите название сценария",
+      "idUndefined": "Не удалось определить идентификатор сценария",
+      "saveTargetUndefined": "Не удалось определить сценарий для сохранения",
+      "noIdFromServer": "Сценарий создан, но сервер не вернул его идентификатор",
+      "loadScenario": "Не удалось загрузить сценарий. Проверьте подключение и повторите попытку.",
+      "loadBlocks": "Не удалось загрузить список блоков",
+      "stepNotFound": "Шаг не найден",
+      "selectAnotherStep": "Выберите другой шаг.",
+      "unknownStepType": "Неизвестный тип шага: {{type}}",
+      "argIdInvalid": "Идентификатор аргумента должен быть непустым и уникальным",
+      "argWillBeRemoved": "{{name}}, шаг {{step}}: аргумент '{{arg}}' будет удалён",
+      "requiredArgMissing": "{{name}}, шаг {{step}}: не задан обязательный аргумент '{{arg}}'",
+      "argTypeMismatch": "{{name}}, шаг {{step}}: аргумент '{{arg}}' имеет несовместимый тип"
+    },
+    "blockModal": {
+      "header": "Выбор блока выражения",
+      "loadingBlocks": "Загрузка блоков...",
+      "retry": "Повторить",
+      "categoriesTitle": "Категории",
+      "searchPlaceholder": "Поиск блока...",
+      "notFound": "Блоки не найдены",
+      "resultLabel": "Результат",
+      "literalResult": "Значение определяется при вводе",
+      "pathResult": "Значение по выбранному пути",
+      "argCountLabel": "Количество аргументов",
+      "evaluationLabel": "Вычисление",
+      "argumentsTitle": "Аргументы",
+      "noArguments": "Аргументы отсутствуют",
+      "validationTitle": "Правила вычисления",
+      "literalSettingsTitle": "Настройка значения",
+      "literalSettingsText": "После добавления блока можно будет указать конкретное значение и его тип.",
+      "pathSettingsTitle": "Настройка пути",
+      "pathSettingsText": "После добавления блока можно будет выбрать устройство, поле устройства или переменную скрипта.",
+      "placeholder": "Выберите блок, чтобы посмотреть его описание",
+      "literalName": "Значение",
+      "literalDescription": "Постоянное значение: число, строка, логическое значение и т. д.",
+      "pathName": "Путь",
+      "pathDescription": "Ссылка на устройство, поле устройства или аргумент скрипта.",
+      "categories": {
+        "literal": {
+          "name": "Значения",
+          "description": "Простые постоянные значения"
+        },
+        "path": {
+          "name": "Пути",
+          "description": "Ссылки на устройства и переменные"
+        },
+        "binary": {
+          "name": "Бинарные операции",
+          "description": "Операции с двумя аргументами"
+        },
+        "unary": {
+          "name": "Унарные операции",
+          "description": "Операции с одним аргументом"
+        },
+        "group": {
+          "name": "Групповые операции",
+          "description": "Операции с произвольным количеством аргументов"
+        },
+        "functions": {
+          "name": "Функции",
+          "description": "Встроенные функции Expression Engine"
+        }
+      }
+    },
+    "preview": {
+      "notSet": "Не задано",
+      "emptyString": "Пустая строка",
+      "operation": "Операция",
+      "function": "Функция",
+      "expression": "Выражение",
+      "pathNotSelected": "Путь не выбран",
+      "expressionNotFound": "Выражение не найдено",
+      "emptyGroup": "Пустая группа",
+      "conditionMissing": "Условие отсутствует",
+      "conditionMissingHint": "Нажмите, чтобы добавить условие срабатывания",
+      "constant": "Константа",
+      "constantDescription": "Постоянное логическое значение",
+      "path": "Путь",
+      "pathDescription": "Значение из объекта системы",
+      "compoundExpression": "Составное выражение",
+      "expressionNotSelected": "Выражение не выбрано",
+      "selectExpressionHint": "Необходимо выбрать выражение",
+      "unknownValue": "Неизвестное значение",
+      "configureConditionHint": "Нажмите, чтобы настроить условие"
+    },
+    "scriptStep": {
+      "loadError": "Не удалось загрузить список сценариев",
+      "callLabel": "Вызвать сценарий: {{name}}",
+      "cycleError": "Выбранный вызов создаёт циклическую зависимость",
+      "missingTarget": "Сценарий '{{id}}' удалён или недоступен",
+      "title": "ВЫЗОВ СЦЕНАРИЯ",
+      "defaultName": "Вызвать сценарий",
+      "selectPlaceholder": "Выберите сценарий",
+      "loading": "Загрузка сценариев...",
+      "noArguments": "У вызываемого сценария нет входных аргументов."
+    },
+    "actionStep": {
+      "title": "НАСТРОЙКИ ДЕЙСТВИЯ",
+      "selectCommand": "Выберите команду",
+      "loadingCommands": "Загрузка команд..."
+    },
+    "valueTypes": {
+      "number": "Число",
+      "string": "Строка",
+      "boolean": "Логическое",
+      "time": "Время",
+      "any": "Любой тип",
+      "path": "Путь",
+      "for_path": "Для пути",
+      "enum": "Перечисление"
+    },
+    "refField": {
+      "link": "Связь: {{ref}}",
+      "notCreated": "Выражение не создано",
+      "edit": "Редактировать выражение",
+      "create": "Создать выражение"
+    }
+  },
+  "dashboards": {
+    "active": "Активные дашборды",
+    "other": "Другие дашборды",
+    "createTitle": "Создать дашборд",
+    "table": {
+      "name": "Название",
+      "control": "Управление"
+    },
+    "validation": {
+      "invalidTitle": "некорректный заголовок"
+    },
+    "fields": {
+      "title": "Название",
+      "titleDefault": "Заголовок",
+      "value": "Значение",
+      "subtitle": "Подзаголовок",
+      "subtitleDefault": "Подзаголовок",
+      "size": "Размер",
+      "device": "Устройство",
+      "devices": "Устройства",
+      "room": "Комната",
+      "field": "Поле"
+    },
+    "widgets": {
+      "progress": "прогрессбар",
+      "status": "статус",
+      "cardBase": {
+        "name": "базовая карточка",
+        "description": "карточка"
+      },
+      "metric": {
+        "name": "метрика",
+        "description": "метрика"
+      },
+      "metricRoom": {
+        "name": "метрика комнаты",
+        "description": "метрика комнаты"
+      },
+      "lightCompact": {
+        "name": "Свет · компакт",
+        "description": "Компактная карточка управления светом",
+        "titleDefault": "Свет"
+      },
+      "lightControl": {
+        "name": "Свет · управление",
+        "description": "Карточка света с яркостью",
+        "titleDefault": "Основной свет"
+      },
+      "lightColor": {
+        "name": "Свет · цвет",
+        "description": "RGB-карточка с выбором цвета",
+        "titleDefault": "RGB лампа"
+      }
+    },
+    "autocomplete": {
+      "bindingPlaceholder": "Введите путь для binding...",
+      "bindingHelper": "Введите путь к свойству (например: device.properties.temperature)",
+      "expressionPlaceholder": "Введите выражение...",
+      "expressionHelper": "Введите выражение с автодополнением",
+      "result": "Результат",
+      "searchAll": "Поиск по всем свойствам...",
+      "valuePlaceholder": "Введите значение..."
+    }
+  },
+  "settings": {
+    "serverSettings": "Настройки сервера",
+    "managerSettings": "Настройки менеджера"
+  },
+  "errors": {
+    "somethingWentWrong": "что-то пошло не так",
+    "authUnavailable": "Авторизация недоступна",
+    "invalidDate": "Некорректная дата: {{value}}",
+    "invalidTime": "Некорректное время: {{value}}",
+    "baseFieldNotFound": "Базовое поле '{{name}}' не найдено для установки"
+  },
+  "manager": {
+    "stop": "остановка",
+    "rebuild": "пересборка",
+    "update": "обновить",
+    "run": "запуск",
+    "delete": "удалить",
+    "moduleNotFound": "модуль не найден",
+    "install": "Установка",
+    "containerName": "Название контейнера",
+    "status": "статус",
+    "actions": "действия",
+    "start": "старт",
+    "stopAction": "стоп"
+  }
+}

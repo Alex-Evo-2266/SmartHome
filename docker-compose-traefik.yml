@@ -122,12 +122,22 @@ services:
       - "traefik.http.routers.device_http.entrypoints=web"
       - "traefik.http.routers.device_http.service=device"
       - "traefik.http.routers.device_http.middlewares=auth_oauth@docker"
+      # locales — публичный доступ без авторизации (страница входа)
+      - "traefik.http.routers.device_locales_http.rule=PathPrefix(`/api-devices/locales`)"
+      - "traefik.http.routers.device_locales_http.entrypoints=web"
+      - "traefik.http.routers.device_locales_http.service=device"
+      - "traefik.http.routers.device_locales_http.priority=100"
       # https (с TLS)
       - "traefik.http.routers.device_https.rule=PathPrefix(`/api-devices`)"
       - "traefik.http.routers.device_https.entrypoints=websecure"
       - "traefik.http.routers.device_https.tls=true"
       - "traefik.http.routers.device_https.service=device"
       - "traefik.http.routers.device_https.middlewares=auth_oauth@docker"
+      - "traefik.http.routers.device_locales_https.rule=PathPrefix(`/api-devices/locales`)"
+      - "traefik.http.routers.device_locales_https.entrypoints=websecure"
+      - "traefik.http.routers.device_locales_https.tls=true"
+      - "traefik.http.routers.device_locales_https.service=device"
+      - "traefik.http.routers.device_locales_https.priority=100"
       # websocket
       - "traefik.http.routers.device_ws.rule=PathPrefix(`/ws/base`)"
       - "traefik.http.routers.device_ws.service=device_ws"

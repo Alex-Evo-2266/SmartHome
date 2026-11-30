@@ -14,6 +14,7 @@ import {
 } from 'alex-evo-sh-ui-kit'
 
 import { useCallback, useContext } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import img1 from '../../../../../public/img/device/switch2.png'
@@ -26,6 +27,7 @@ import './DeviceCardTemplate.scss'
 
 export const SwitchDevice: React.FC<DeviceCardProps> = ({ device }) => {
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const { screen } = useContext<{ screen: ScreenSize }>(SizeContext)
 
     const {
@@ -66,19 +68,19 @@ export const SwitchDevice: React.FC<DeviceCardProps> = ({ device }) => {
 
     const channels = [
         {
-            name: 'Канал 1',
+            name: t("devices.channel", { number: 1 }),
             field: state1,
             value: state1Value,
             change: updateState1,
         },
         {
-            name: 'Канал 2',
+            name: t("devices.channel", { number: 2 }),
             field: state2,
             value: state2Value,
             change: updateState2,
         },
         {
-            name: 'Канал 3',
+            name: t("devices.channel", { number: 3 }),
             field: state3,
             value: state3Value,
             change: updateState3,
@@ -100,7 +102,7 @@ export const SwitchDevice: React.FC<DeviceCardProps> = ({ device }) => {
                 onKeyDown={handleHeaderKeyDown}
                 role="button"
                 tabIndex={0}
-                aria-label={`Открыть устройство ${device.name}`}
+                aria-label={t("devices.openDevice", { name: device.name })}
             >
                 <div className="switch-card-title">
                     <RunningLine
@@ -119,7 +121,7 @@ export const SwitchDevice: React.FC<DeviceCardProps> = ({ device }) => {
                         />
 
                         <span>
-                            {isOnline ? 'В сети' : 'Не в сети'}
+                            {isOnline ? t("devices.online") : t("devices.offline")}
                         </span>
                     </div>
                 </div>
@@ -128,7 +130,7 @@ export const SwitchDevice: React.FC<DeviceCardProps> = ({ device }) => {
                     <img
                         className="card-device-img"
                         src={img1}
-                        alt="Выключатель"
+                        alt={t("deviceTypes.SWITCH")}
                         loading="lazy"
                     />
                 </div>
@@ -149,7 +151,7 @@ export const SwitchDevice: React.FC<DeviceCardProps> = ({ device }) => {
                                     </span>
 
                                     <span className="channel-value">
-                                        {channel.value ? 'Включен' : 'Выключен'}
+                                        {channel.value ? t("deviceStates.onShort") : t("deviceStates.offShort")}
                                     </span>
                                 </div>
 
@@ -175,7 +177,7 @@ export const SwitchDevice: React.FC<DeviceCardProps> = ({ device }) => {
 
                         <div className="switch-card-action">
                             <span className="action-label">
-                                Последнее действие
+                                {t("devices.lastAction")}
                             </span>
 
                             <Typography

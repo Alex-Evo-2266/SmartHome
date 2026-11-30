@@ -6,6 +6,7 @@ import {
 } from "alex-evo-sh-ui-kit";
 
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import { FieldHistory } from "../../../../entites/devices/models/history";
 import { DeviceDetailProps } from "../../models/props";
@@ -29,6 +30,7 @@ export const CurtainsDetail: React.FC<CurtainsDetailProps> = ({
     onEdit,
     history = []
 }) => {
+    const { t } = useTranslation();
     const {
         fieldValue: stateValue,
         field: stateField,
@@ -74,7 +76,7 @@ export const CurtainsDetail: React.FC<CurtainsDetailProps> = ({
                     <CurtainsVisual position={positionValue} />
 
                     <Typography type="body">
-                        Положение штор
+                        {t("devices.curtainPosition")}
                     </Typography>
 
                     <Typography type="heading">
@@ -84,7 +86,7 @@ export const CurtainsDetail: React.FC<CurtainsDetailProps> = ({
             }
             rightPanel={
                 otherFields.length > 0 ? (
-                    <ContentBox label="other">
+                    <ContentBox label={t("devices.other")}>
                         {otherFields.map(item => (
                                                     <DeviceField
                                                         deviceName={device.system_name}
@@ -97,16 +99,16 @@ export const CurtainsDetail: React.FC<CurtainsDetailProps> = ({
             }
         >
             <div className="curtains-detail__controls">
-                <ContentBox label="Управление">
+                <ContentBox label={t("devices.control")}>
                     <div className="curtains-detail__control">
                         <Typography type="body">
-                            Состояние
+                            {t("devices.state")}
                         </Typography>
 
                         <SegmentedButton
                             items={enumValues}
                             value={stateValue ?? undefined}
-                            onChange={values => {
+                            onChange={(values: string[]) => {
                                 if (values.length > 0) {
                                     updateState(values[0]);
                                 }
@@ -120,7 +122,7 @@ export const CurtainsDetail: React.FC<CurtainsDetailProps> = ({
                         <div className="curtains-detail__control">
                             <div className="curtains-detail__control-header">
                                 <Typography type="body">
-                                    Положение
+                                    {t("deviceFields.position")}
                                 </Typography>
 
                                 <Typography type="body">
@@ -145,7 +147,7 @@ export const CurtainsDetail: React.FC<CurtainsDetailProps> = ({
                     {movingField && (
                         <div className="curtains-detail__control">
                             <Typography type="body">
-                                Движение
+                                {t("deviceFields.moving")}
                             </Typography>
 
                             <Typography type="body">

@@ -1,4 +1,6 @@
 
+import { useTranslation } from "react-i18next"
+
 import styles from "./ExpressionAddButton.module.scss"
 
 interface ExpressionAddButtonProps {
@@ -10,12 +12,13 @@ export const ExpressionAddButton = ({
     onClick,
     label = "+"
 }: ExpressionAddButtonProps) => {
+    const { t } = useTranslation()
     return (
         <button
             type="button"
             className={styles.addButton}
             onClick={onClick}
-            title="Добавить элемент выражения"
+            title={t("automation.expression.addElement")}
         >
             {label}
         </button>

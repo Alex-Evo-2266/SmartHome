@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { AutomationStep } from "@src/entites/automation_v4";
 import { JsonContainer } from "alex-evo-sh-ui-kit";
 
@@ -15,6 +16,7 @@ export function StepJsonEditor({
   onChange,
   onDelete,
 }: StepJsonEditorProps) {
+  const { t } = useTranslation();
   const [draft] = useState(() =>
     JSON.stringify(step, null, 2),
   );
@@ -29,14 +31,14 @@ export function StepJsonEditor({
         value === null ||
         Array.isArray(value)
       ) {
-        throw new Error("Ожидался JSON-объект.");
+        throw new Error(t("automation.jsonEditor.expectedObject"));
       }
 
       const candidate = value as AutomationStep;
 
       if (candidate.type !== step.type) {
         throw new Error(
-          "Нельзя менять тип шага через JSON-редактор.",
+          t("automation.jsonEditor.typeChangeForbidden"),
         );
       }
 
@@ -46,7 +48,7 @@ export function StepJsonEditor({
       setError(
         cause instanceof Error
           ? cause.message
-          : "Не удалось разобрать JSON.",
+          : t("automation.jsonEditor.parseError"),
       );
     }
   }
@@ -55,14 +57,13 @@ export function StepJsonEditor({
     <div className="automation-settings">
       <div className="automation-settings__header">
         <span className="automation-editor__eyebrow">
-          НАСТРОЙКИ ШАГА
+          {t("automation.stepSettings")}
         </span>
 
         <h2>{title}</h2>
 
         <p>
-          Временная форма редактирования. Позже она будет заменена
-          на типизированные поля этого шага.
+          {t("automation.jsonEditor.temporaryForm")}
         </p>
       </div>
 
@@ -81,7 +82,7 @@ export function StepJsonEditor({
           className="automation-button automation-button--primary"
           onClick={applyChanges}
         >
-          Применить изменения
+          {t("automation.jsonEditor.apply")}
         </button>
       </section>
 
@@ -91,7 +92,7 @@ export function StepJsonEditor({
           className="automation-button automation-button--danger"
           onClick={onDelete}
         >
-          Удалить шаг
+          {t("automation.deleteStep")}
         </button>
       </div>
     </div>

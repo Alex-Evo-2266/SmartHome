@@ -19,6 +19,8 @@ import {
     getUnaryAllowedTypes
 } from "../../settings/steps/ActionStepEditor/utils/getAllowedValueTypes"
 
+import { useTranslation } from "react-i18next"
+
 import styles from "./RefBlock.module.scss"
 
 interface RefBlockProps {
@@ -30,6 +32,7 @@ export const RefBlock = ({
     id,
     onClear
 }: RefBlockProps) => {
+    const { t } = useTranslation()
 
     const {
         expressions,
@@ -127,14 +130,14 @@ export const RefBlock = ({
     if (!expression) {
         return (
             <div className={styles.missingExpression}>
-                <span>Выражение не найдено</span>
+                <span>{t("automation.preview.expressionNotFound")}</span>
 
                 <button
                     type="button"
                     className={styles.clearButton}
                     onClick={onClear}
                 >
-                    Очистить
+                    {t("automation.expression.clear")}
                 </button>
             </div>
         )
@@ -169,7 +172,7 @@ export const RefBlock = ({
                     </span>
 
                     <span className={styles.argumentCount}>
-                        1 аргумент
+                        {t("automation.expression.argsCount", { count: 1 })}
                     </span>
                 </div>
 
@@ -219,7 +222,7 @@ export const RefBlock = ({
                     </span>
 
                     <span className={styles.argumentCount}>
-                        {expression.items.length} арг.
+                        {t("automation.expression.argsShort", { count: expression.items.length })}
                     </span>
                 </div>
 
@@ -284,7 +287,7 @@ export const RefBlock = ({
                     {expression.args.length}
                     {functionDefinition?.max_args != null
                         ? ` / ${functionDefinition.max_args}`
-                        : " арг."
+                        : ` ${t("automation.expression.argsSuffix")}`
                     }
                 </span>
             </div>

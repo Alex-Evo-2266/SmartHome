@@ -4,6 +4,7 @@ import { capitalizeFirst } from "@src/shared";
 import { Card, Typography } from "alex-evo-sh-ui-kit"
 import { useCallback } from "react";
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from 'react-router-dom';
 
 import './RoomPage.scss'
@@ -14,6 +15,8 @@ export interface RoomCardProps{
 }
 
 export const RoomCard:React.FC<RoomCardProps> = ({children, room}) => {
+
+    const { t } = useTranslation()
     const navigate = useNavigate();
     const {click: clickLight, value: light_val} = useBoolRoom("LIGHT", "power", room)
     const {click: clickDecoLight, value: deco_light_val} = useBoolRoom("LIGHT_DECO", "power", room)
@@ -38,7 +41,7 @@ export const RoomCard:React.FC<RoomCardProps> = ({children, room}) => {
                     light_val !== undefined &&
                     <div className="room-card-bool-indicator-container">
                         <div onClick={clickLightHandler} className={`room-card-bool-indicator ${light_val? "active": ""}`}>
-                            <Typography type="title-1">light</Typography>
+                            <Typography type="title-1">{t("deviceTypes.LIGHT")}</Typography>
                         </div>
                     </div>
                 }
@@ -46,7 +49,7 @@ export const RoomCard:React.FC<RoomCardProps> = ({children, room}) => {
                     deco_light_val !== undefined &&
                     <div className="room-card-bool-indicator-container">
                         <div onClick={clickDecoLightHandler} className={`room-card-bool-indicator ${deco_light_val? "active": ""}`}>
-                            <Typography type="title-1">light deco</Typography>
+                            <Typography type="title-1">{t("deviceTypes.LIGHT_DECO")}</Typography>
                         </div>
                     </div>
                 }

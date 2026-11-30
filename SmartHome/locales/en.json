@@ -1,0 +1,518 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "empty": "empty",
+    "save": "Save",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "yes": "Yes",
+    "no": "No",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "changes": "Changes"
+  },
+  "navigation": {
+    "home": "Home",
+    "devices": "Devices",
+    "rooms": "Rooms",
+    "automation": "Automation",
+    "settings": "Settings",
+    "dashboards": "Dashboards",
+    "logout": "Log out"
+  },
+  "home": {
+    "emptyDashboard": "Dashboard"
+  },
+  "devices": {
+    "online": "Online",
+    "offline": "Offline",
+    "openDevice": "Open device {{name}}",
+    "channel": "Channel {{number}}",
+    "toggleChannel": "Toggle channel {{number}}",
+    "activeChannels": "Active channels",
+    "lastAction": "Last action",
+    "batteryLevel": "Battery level",
+    "lampOn": "Lamp is on",
+    "lampOff": "Lamp is off",
+    "turnOnLamp": "Turn on lamp",
+    "turnOffLamp": "Turn off lamp",
+    "state": "State",
+    "value": "Value",
+    "time": "Time",
+    "noData": "No data to display",
+    "zoomHint": "Mouse wheel — zoom",
+    "zoomPanHint": "Mouse wheel — zoom · Drag — pan",
+    "resetZoom": "Reset zoom",
+    "fieldHistory": "Field history: {{name}} ({{type}})",
+    "range": "Range: [{{low}} - {{high}}]",
+    "fieldsNotLoaded": "Device fields are not loaded",
+    "other": "Other",
+    "control": "Control",
+    "curtainPosition": "Curtain position",
+    "currentTemperature": "Current temperature",
+    "targetTemperature": "Target temperature",
+    "mainData": "Main data",
+    "editMainData": "Edit main data",
+    "addField": "Add field",
+    "editField": "Edit field",
+    "typeDialogHeader": "Type",
+    "fieldName": "Name",
+    "fieldSystemName": "System name",
+    "fieldAddress": "Address",
+    "fieldToken": "Token",
+    "fieldTypeGetData": "Data retrieval method",
+    "fieldType": "Type",
+    "fieldLow": "Minimum",
+    "fieldHigh": "Maximum",
+    "fieldUnit": "Unit",
+    "fieldVirtual": "Virtual field",
+    "fieldReadOnly": "Read only",
+    "filterGroups": {
+      "type_mask": "Device type",
+      "class_device": "Device class",
+      "status": "Status"
+    },
+    "validation": {
+      "fillName": "fill in the name",
+      "shortName": "name is too short",
+      "fillAddress": "fill in the address",
+      "fillToken": "fill in the token"
+    }
+  },
+  "deviceTypes": {
+    "LIGHT": "Light",
+    "LIGHT_DECO": "Decorative lighting",
+    "SWITCH": "Switch",
+    "CLIMATE": "Climate",
+    "ILLUMINANCE": "Illuminance sensor",
+    "WINDOW_ILLUMINANCE": "Illuminance sensor",
+    "SCENARIO_BUTTON": "Scenario button",
+    "BUTTON": "Button",
+    "CURTAINS": "Curtains",
+    "WINDOW": "Window",
+    "DOOR": "Door",
+    "MOTION": "Motion sensor",
+    "SENSOR": "Sensor"
+  },
+  "deviceFields": {
+    "power": "Power",
+    "brightness": "Brightness",
+    "temperature": "Temperature",
+    "temp": "Temperature",
+    "illuminance": "Illuminance",
+    "lum": "Illuminance",
+    "position": "Position",
+    "moving": "Moving",
+    "mode": "Operation mode",
+    "cool": "Cooling",
+    "heat": "Heating",
+    "state": "State",
+    "action": "Action",
+    "battery": "Battery level"
+  },
+  "deviceStates": {
+    "on": "On",
+    "off": "Off",
+    "onShort": "On",
+    "offShort": "Off",
+    "offAbbr": "Off",
+    "mixed": "Mixed state",
+    "unavailable": "State unavailable",
+    "online": "Online",
+    "offline": "Offline",
+    "unlink": "Unlinked",
+    "unknown": "Unknown"
+  },
+  "rooms": {
+    "addTitle": "Add room",
+    "enterName": "Enter room name",
+    "backToList": "Back to room list",
+    "notFound": "Room not found",
+    "empty": "There are no devices in this room yet.",
+    "noControls": "No controls available.",
+    "deleteTitle": "Delete room",
+    "deleteConfirm": "Delete room \"{{name}}\"?",
+    "controlDevicesError": "Failed to control devices: {{devices}}",
+    "devicesCount_one": "{{count}} device",
+    "devicesCount_other": "{{count}} devices"
+  },
+  "automation": {
+    "title": "Automations",
+    "create": "Create scenario",
+    "scenarioCreated": "Scenario created",
+    "scenarioSaved": "Scenario saved",
+    "loadingScenario": "Loading scenario…",
+    "scenarioStart": "Scenario start",
+    "step": "step",
+    "stepSettings": "STEP SETTINGS",
+    "deleteStep": "Delete step",
+    "addStep": "Add step",
+    "addFirstStep": "+ Add first step",
+    "addStepAfter": "Add step after step {{index}}",
+    "addStepToStart": "Add step to the beginning of the sequence",
+    "addStepToBranchStart": "Add step to the beginning of the branch",
+    "sequence": "Sequence",
+    "branch": "Branch: {{label}}",
+    "branchLabel": "Branch \"{{label}}\"",
+    "branchNavigation": "Branch navigation",
+    "switchBranch": "Switch branch",
+    "parentCondition": "Parent condition: {{label}}",
+    "selectStepHint": "Select a step to open its settings",
+    "detachedSteps": "Disconnected steps",
+    "emptyBranch": "This branch has no steps yet.",
+    "conditionWithPreview": "Condition: {{preview}}",
+    "valueNotSet": "Value is not set",
+    "stepsCount_one": "{{count}} step",
+    "stepsCount_other": "{{count}} steps",
+    "steps": {
+      "action": "Device action",
+      "newAction": "New action",
+      "delay": "Delay",
+      "condition": "Condition",
+      "await": "Wait for event",
+      "script": "Call scenario"
+    },
+    "startModes": {
+      "template": "Template start",
+      "triggers": "Trigger-based start",
+      "functionWithArgs": "Function with arguments",
+      "functionNoArgs": "Function without arguments"
+    },
+    "start": {
+      "title": "START SETTINGS",
+      "description": "Configure launch conditions and scenario arguments."
+    },
+    "editor": {
+      "title": "AUTOMATION EDITOR",
+      "newScenario": "NEW SCENARIO",
+      "newScenarioDefaultName": "New scenario",
+      "namePlaceholder": "Scenario name",
+      "startOver": "Start over",
+      "deleteScenario": "Delete scenario",
+      "creating": "Creating…",
+      "saving": "Saving…",
+      "unsavedChanges": "Unsaved changes",
+      "unsavedChangesText": "Current unsaved changes will be lost. Continue?",
+      "stay": "Stay",
+      "discardAndCreate": "Discard and create"
+    },
+    "filters": {
+      "isEnabled": "Activity",
+      "enabled": "Enabled",
+      "disabled": "Disabled"
+    },
+    "triggers": {
+      "title": "Launch triggers",
+      "empty": "No triggers added",
+      "emptyHint": "Add a device event, room event or schedule.",
+      "device": "Device trigger",
+      "room": "Room trigger",
+      "time": "Time trigger",
+      "add": "Add trigger",
+      "delete": "Delete trigger",
+      "conditionError": "Trigger condition must be a reference to a boolean expression.",
+      "pickDateTime": "Pick date and time",
+      "kinds": {
+        "device": "device",
+        "room": "device in room",
+        "time": "time",
+        "deviceEvent": "Device event",
+        "roomEvent": "Room event",
+        "timeEvent": "Time event"
+      },
+      "schedule": {
+        "weekly": "By days of week",
+        "once": "Once",
+        "monthly": "By days of month",
+        "interval": "By interval"
+      },
+      "units": {
+        "seconds": "Seconds",
+        "minutes": "Minutes",
+        "hours": "Hours",
+        "days": "Days"
+      }
+    },
+    "condition": {
+      "title": "Trigger condition",
+      "configured": "Configured",
+      "add": "Add condition",
+      "edit": "Edit condition",
+      "editShort": "Edit",
+      "configure": "Configure",
+      "delete": "Delete condition",
+      "settingsTitle": "CONDITION SETTINGS"
+    },
+    "expression": {
+      "label": "EXPRESSION",
+      "configure": "VALUE CONFIGURATION",
+      "selectPath": "Select path",
+      "selectValue": "Select value",
+      "clear": "Clear",
+      "argsCount_one": "{{count}} argument",
+      "argsCount_other": "{{count}} arguments",
+      "argsShort_one": "{{count}} arg.",
+      "argsShort_other": "{{count}} args.",
+      "argsSuffix": "args.",
+      "deleteValue": "Delete value",
+      "deletePath": "Delete path",
+      "deleteExpression": "Delete expression",
+      "addElement": "Add expression element",
+      "enterValue": "Enter value",
+      "numberPlaceholder": "Number"
+    },
+    "delay": {
+      "duration": "Duration",
+      "hint": "The value is specified in seconds. The expression result must be a number."
+    },
+    "await": {
+      "settingsTitle": "AWAIT SETTINGS",
+      "event": "Event",
+      "timeout": "Timeout",
+      "noTimeout": "No time limit",
+      "limitTimeout": "Limit waiting time",
+      "timeoutValue": "WAITING TIME"
+    },
+    "arguments": {
+      "title": "Function arguments",
+      "empty": "No arguments added",
+      "emptyHint": "Add an argument to pass values to the scenario function.",
+      "argument": "Argument: {{name}}",
+      "name": "Name",
+      "description": "Description",
+      "type": "Type",
+      "required": "Required",
+      "requiredYes": "Required",
+      "requiredNo": "Optional",
+      "add": "Add argument",
+      "deleteTitle": "Delete argument",
+      "deleteConfirm": "Are you sure you want to delete the argument?",
+      "callErrorsTitle": "Changing arguments will make existing calls invalid:",
+      "callErrorsHint": "Saving will be rejected until the incompatibility is resolved."
+    },
+    "argumentTypes": {
+      "string": "String",
+      "number": "Number",
+      "boolean": "Boolean",
+      "time": "Time",
+      "path": "Path"
+    },
+    "jsonEditor": {
+      "temporaryForm": "Temporary editing form. It will later be replaced with typed fields for this step.",
+      "apply": "Apply changes",
+      "expectedObject": "Expected a JSON object.",
+      "typeChangeForbidden": "You cannot change the step type via the JSON editor.",
+      "parseError": "Failed to parse JSON."
+    },
+    "errors": {
+      "deleteEntryCondition": "You cannot delete a condition that is the scenario entry. Add a step before it first.",
+      "nameRequired": "Enter the scenario name",
+      "idUndefined": "Failed to determine the scenario identifier",
+      "saveTargetUndefined": "Failed to determine the scenario to save",
+      "noIdFromServer": "Scenario was created, but the server did not return its identifier",
+      "loadScenario": "Failed to load the scenario. Check the connection and try again.",
+      "loadBlocks": "Failed to load the block list",
+      "stepNotFound": "Step not found",
+      "selectAnotherStep": "Select another step.",
+      "unknownStepType": "Unknown step type: {{type}}",
+      "argIdInvalid": "Argument identifier must be non-empty and unique",
+      "argWillBeRemoved": "{{name}}, step {{step}}: argument '{{arg}}' will be removed",
+      "requiredArgMissing": "{{name}}, step {{step}}: required argument '{{arg}}' is not set",
+      "argTypeMismatch": "{{name}}, step {{step}}: argument '{{arg}}' has an incompatible type"
+    },
+    "blockModal": {
+      "header": "Select expression block",
+      "loadingBlocks": "Loading blocks...",
+      "retry": "Retry",
+      "categoriesTitle": "Categories",
+      "searchPlaceholder": "Search block...",
+      "notFound": "No blocks found",
+      "resultLabel": "Result",
+      "literalResult": "Value is set on input",
+      "pathResult": "Value from the selected path",
+      "argCountLabel": "Argument count",
+      "evaluationLabel": "Evaluation",
+      "argumentsTitle": "Arguments",
+      "noArguments": "No arguments",
+      "validationTitle": "Evaluation rules",
+      "literalSettingsTitle": "Value settings",
+      "literalSettingsText": "After adding the block you can set a specific value and its type.",
+      "pathSettingsTitle": "Path settings",
+      "pathSettingsText": "After adding the block you can select a device, device field or script variable.",
+      "placeholder": "Select a block to see its description",
+      "literalName": "Value",
+      "literalDescription": "Constant value: number, string, boolean, etc.",
+      "pathName": "Path",
+      "pathDescription": "Reference to a device, device field or script argument.",
+      "categories": {
+        "literal": {
+          "name": "Values",
+          "description": "Simple constant values"
+        },
+        "path": {
+          "name": "Paths",
+          "description": "References to devices and variables"
+        },
+        "binary": {
+          "name": "Binary operations",
+          "description": "Operations with two arguments"
+        },
+        "unary": {
+          "name": "Unary operations",
+          "description": "Operations with one argument"
+        },
+        "group": {
+          "name": "Group operations",
+          "description": "Operations with any number of arguments"
+        },
+        "functions": {
+          "name": "Functions",
+          "description": "Built-in Expression Engine functions"
+        }
+      }
+    },
+    "preview": {
+      "notSet": "Not set",
+      "emptyString": "Empty string",
+      "operation": "Operation",
+      "function": "Function",
+      "expression": "Expression",
+      "pathNotSelected": "Path not selected",
+      "expressionNotFound": "Expression not found",
+      "emptyGroup": "Empty group",
+      "conditionMissing": "Condition is missing",
+      "conditionMissingHint": "Click to add a trigger condition",
+      "constant": "Constant",
+      "constantDescription": "Constant boolean value",
+      "path": "Path",
+      "pathDescription": "Value from a system object",
+      "compoundExpression": "Compound expression",
+      "expressionNotSelected": "Expression not selected",
+      "selectExpressionHint": "You need to select an expression",
+      "unknownValue": "Unknown value",
+      "configureConditionHint": "Click to configure the condition"
+    },
+    "scriptStep": {
+      "loadError": "Failed to load the scenario list",
+      "callLabel": "Call scenario: {{name}}",
+      "cycleError": "The selected call creates a circular dependency",
+      "missingTarget": "Scenario '{{id}}' was deleted or is unavailable",
+      "title": "SCENARIO CALL",
+      "defaultName": "Call scenario",
+      "selectPlaceholder": "Select scenario",
+      "loading": "Loading scenarios...",
+      "noArguments": "The called scenario has no input arguments."
+    },
+    "actionStep": {
+      "title": "ACTION SETTINGS",
+      "selectCommand": "Select command",
+      "loadingCommands": "Loading commands..."
+    },
+    "valueTypes": {
+      "number": "Number",
+      "string": "String",
+      "boolean": "Boolean",
+      "time": "Time",
+      "any": "Any type",
+      "path": "Path",
+      "for_path": "For path",
+      "enum": "Enum"
+    },
+    "refField": {
+      "link": "Link: {{ref}}",
+      "notCreated": "Expression not created",
+      "edit": "Edit expression",
+      "create": "Create expression"
+    }
+  },
+  "dashboards": {
+    "active": "Active dashboards",
+    "other": "Other dashboards",
+    "createTitle": "Create dashboard",
+    "table": {
+      "name": "Name",
+      "control": "Control"
+    },
+    "validation": {
+      "invalidTitle": "invalid title"
+    },
+    "fields": {
+      "title": "Title",
+      "titleDefault": "Title",
+      "value": "Value",
+      "subtitle": "Subtitle",
+      "subtitleDefault": "Subtitle",
+      "size": "Size",
+      "device": "Device",
+      "devices": "Devices",
+      "room": "Room",
+      "field": "Field"
+    },
+    "widgets": {
+      "progress": "progress bar",
+      "status": "status",
+      "cardBase": {
+        "name": "base card",
+        "description": "card"
+      },
+      "metric": {
+        "name": "metric",
+        "description": "metric"
+      },
+      "metricRoom": {
+        "name": "room metric",
+        "description": "room metric"
+      },
+      "lightCompact": {
+        "name": "Light · compact",
+        "description": "Compact light control card",
+        "titleDefault": "Light"
+      },
+      "lightControl": {
+        "name": "Light · control",
+        "description": "Light card with brightness",
+        "titleDefault": "Main light"
+      },
+      "lightColor": {
+        "name": "Light · color",
+        "description": "RGB card with color picker",
+        "titleDefault": "RGB lamp"
+      }
+    },
+    "autocomplete": {
+      "bindingPlaceholder": "Enter binding path...",
+      "bindingHelper": "Enter property path (e.g.: device.properties.temperature)",
+      "expressionPlaceholder": "Enter expression...",
+      "expressionHelper": "Enter expression with autocomplete",
+      "result": "Result",
+      "searchAll": "Search all properties...",
+      "valuePlaceholder": "Enter value..."
+    }
+  },
+  "settings": {
+    "serverSettings": "Server settings",
+    "managerSettings": "Manager settings"
+  },
+  "errors": {
+    "somethingWentWrong": "something went wrong",
+    "authUnavailable": "Authorization is unavailable",
+    "invalidDate": "Invalid date: {{value}}",
+    "invalidTime": "Invalid time: {{value}}",
+    "baseFieldNotFound": "Base field '{{name}}' not found for installation"
+  },
+  "manager": {
+    "stop": "stop",
+    "rebuild": "rebuild",
+    "update": "update",
+    "run": "run",
+    "delete": "delete",
+    "moduleNotFound": "module not found",
+    "install": "Install",
+    "containerName": "Container name",
+    "status": "status",
+    "actions": "actions",
+    "start": "start",
+    "stopAction": "stop"
+  }
+}

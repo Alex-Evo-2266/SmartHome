@@ -1,9 +1,10 @@
-import { FAB, FilterGroup, GridLayout, GridLayoutItem, Plus, SearchAndFilter, SelectedFilters } from "alex-evo-sh-ui-kit"
+import { FAB, GridLayout, GridLayoutItem, Plus, SearchAndFilter, SelectedFilters } from "alex-evo-sh-ui-kit"
 import { useMemo, useState } from "react"
 
 import { DeviceSchema } from "../../../entites/devices"
 import { TypeDevice } from "../../../entites/devices/models/type"
 import { DialogPortal } from "../../../shared"
+import { useLocalizedDeviceFilters } from "../../../shared/lib/hooks/localizedFilters.hook"
 import { useAppSelector } from "../../../shared/lib/hooks/redux"
 import { AddDeviceDialog } from "../../../widgets/AddDevice"
 import { DeviceCard } from "../../../widgets/DeviceCard"
@@ -109,23 +110,26 @@ export const DevicePage = () => {
     const [searchQuery, setSearchQuery] = useState("")
     const [selectedFilters, setSelectedFilters] = useState<SelectedFilters>({})
 
+    const rawFilters = useMemo<{ name: string; options: string[] }[]>(()=>{
+        const keys_val = extractUniqueValues(devicesData, ['type_mask', 'class_device', 'status'])
+        return objectToArray(keys_val) as { name: string; options: string[] }[]
+    },[devicesData])
+
+    const { filters, displayedSelectedFilters, handleChangeFilter } =
+        useLocalizedDeviceFilters(rawFilters, selectedFilters, setSelectedFilters)
+
     // Фильтрация и сортировка устройств по имени
     const filteredDevices = useMemo(()=>devicesData
     .filter(device => device.name.toLowerCase().includes(searchQuery.toLowerCase()))
     .filter(device => matchesFilterFromSelected(device, selectedFilters))
     .sort((a, b) => a.name.localeCompare(b.name)),[devicesData, searchQuery, selectedFilters]) 
 
-    const filters = useMemo<FilterGroup[]>(()=>{
-        const keys_val = extractUniqueValues(devicesData, ['type_mask', 'class_device', 'status'])
-        return objectToArray(keys_val)
-    },[devicesData])
-
     return(
         <div className="device-page container-page">
             <SearchAndFilter 
                 filters={filters} 
-                onChangeFilter={setSelectedFilters} 
-                selectedFilters={selectedFilters} 
+                onChangeFilter={handleChangeFilter} 
+                selectedFilters={displayedSelectedFilters} 
                 onSearch={data => setSearchQuery(data)}
             />
             <GridLayout className="device-container" itemMaxWith="300px" itemMinWith="200px">

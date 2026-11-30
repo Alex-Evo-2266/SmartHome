@@ -1,5 +1,8 @@
 import { Form, FormRef, FullScreenTemplateDialog } from "alex-evo-sh-ui-kit"
 import { useCallback, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
+
+import i18n from "@src/shared/lib/i18n"
 
 import { MODAL_ROOT_ID } from "../../../const"
 import { DeviceClassOptions, TypeDeviceField } from "../../../entites/devices"
@@ -24,6 +27,7 @@ function getOption() {
 
 export const EditField:React.FC<FieldDataProps> = ({onHide, onSave, option, data}) => {
 
+    const { t } = useTranslation()
     const [errors, setErrors] = useState<{[key:string]:string}>({})
     const form = useRef<FormRef<FieldData>>(null)
 
@@ -53,15 +57,15 @@ export const EditField:React.FC<FieldDataProps> = ({onHide, onSave, option, data
 
         if(field.name.length === 1)
         {
-            errors.name = 'short name'
+            errors.name = i18n.t("devices.validation.shortName")
         }
         if(field.name.length === 0)
         {
-            errors.name = 'заполните имя'
+            errors.name = i18n.t("devices.validation.fillName")
         }
         if(option.fields_change.address && field.address.length === 0)
         {
-            errors.address = 'заполните адрес'
+            errors.address = i18n.t("devices.validation.fillAddress")
         }
 
         return errors
@@ -81,23 +85,23 @@ export const EditField:React.FC<FieldDataProps> = ({onHide, onSave, option, data
     },[])
 
     return(
-        <FullScreenTemplateDialog header="add field" onHide={onHide} onSave={save}>
+        <FullScreenTemplateDialog header={t("devices.editField")} onHide={onHide} onSave={save}>
             <div style={{marginInline: '16px'}}>
                 <Form<FieldData> ref={form} value={data} onChangeValue={change} onFinish={finishHandler} errors={errors}>
-                    {option.fields_change.name && <Form.TextInput border name="name" placeholder="name"/>}
-                    {option.fields_change.address && <Form.TextInput border name="address" placeholder="address"/>}
-                    {option.fields_change.type && <Form.SelectInput container={document.getElementById(MODAL_ROOT_ID)} border name="type" items={getOption()} placeholder="type"/>}
+                    {option.fields_change.name && <Form.TextInput border name="name" placeholder={t("devices.fieldName")}/>}
+                    {option.fields_change.address && <Form.TextInput border name="address" placeholder={t("devices.fieldAddress")}/>}
+                    {option.fields_change.type && <Form.SelectInput container={document.getElementById(MODAL_ROOT_ID)} border name="type" items={getOption()} placeholder={t("devices.fieldType")}/>}
                     {
                     (form.current?.getValues().type === TypeDeviceField.BINARY || form.current?.getValues().type === TypeDeviceField.NUMBER)?
                     <>
-                        {option.fields_change.low && <Form.TextInput border name="low" placeholder="low"/>}
-                        {option.fields_change.high && <Form.TextInput border name="high" placeholder="high"/>}
+                        {option.fields_change.low && <Form.TextInput border name="low" placeholder={t("devices.fieldLow")}/>}
+                        {option.fields_change.high && <Form.TextInput border name="high" placeholder={t("devices.fieldHigh")}/>}
                     </>
                     :null
                     }
-                    {option.fields_change.unit && <Form.TextInput border name="unit" placeholder="unit"/>}
-                    {option.fields_change.virtual_field && <Form.SwitchButtonField name="virtual_field" placeholder="virtual"/>}
-                    {option.fields_change.read_only && <Form.SwitchButtonField name="read_only" placeholder="read only"/>}
+                    {option.fields_change.unit && <Form.TextInput border name="unit" placeholder={t("devices.fieldUnit")}/>}
+                    {option.fields_change.virtual_field && <Form.SwitchButtonField name="virtual_field" placeholder={t("devices.fieldVirtual")}/>}
+                    {option.fields_change.read_only && <Form.SwitchButtonField name="read_only" placeholder={t("devices.fieldReadOnly")}/>}
                 </Form>
             </div>
         </FullScreenTemplateDialog>

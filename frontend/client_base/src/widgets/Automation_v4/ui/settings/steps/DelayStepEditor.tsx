@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import type {
   Automation,
@@ -45,6 +46,7 @@ export function DelayStepEditor({
   onDelete,
   onExpressionChange,
 }: Props) {
+  const { t } = useTranslation();
   const [isExpressionOpen, setIsExpressionOpen] = useState(false);
 
   const { capabilities } = useActionCommands();
@@ -70,16 +72,16 @@ export function DelayStepEditor({
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <div>
             <Typography type="small" className={styles.eyebrow}>
-              НАСТРОЙКИ ШАГА
+              {t("automation.stepSettings")}
             </Typography>
 
             <Typography type="title-2">
-              Задержка
+              {t("automation.steps.delay")}
             </Typography>
           </div>
 
           <Button type="button" onClick={onDelete}>
-            Удалить
+            {t("common.delete")}
           </Button>
         </div>
       </header>
@@ -93,7 +95,7 @@ export function DelayStepEditor({
       >
         <div>
           <Typography type="small">
-            Продолжительность
+            {t("automation.delay.duration")}
           </Typography>
 
           <button
@@ -119,12 +121,12 @@ export function DelayStepEditor({
             </span>
 
             <span>
-              Изменить
+              {t("common.edit")}
             </span>
           </button>
 
           <Typography type="small">
-            Значение указывается в секундах. Результат выражения должен быть числом.
+            {t("automation.delay.hint")}
           </Typography>
         </div>
       </div>

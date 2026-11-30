@@ -2,6 +2,7 @@ import { Dashboard, useDashboardAPI } from "@src/entites/dashboard"
 import { DialogPortal } from "@src/shared"
 import { ArrowUp, FAB, IColumn, IconButton, IDataItem, Plus, ScreenSize, Search, Table, TextDialog, ToolsIcon, Trash, Typography } from "alex-evo-sh-ui-kit"
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useNavigate } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -19,6 +20,7 @@ function sortDeshboard(dashboards: Dashboard[], activeDashboards: {id:string, ti
 
 export const DashboardsPage = () => {
 
+    const { t } = useTranslation()
     const {getDashboardsAll, createDashboard, getActiveDashboardsCard, activateDashboardCard, deactivateDashboardsCard} = useDashboardAPI()
     const [search, setSearchQuery] = useState("")
     const [addDeviceDialogVisible, setAddDeviceDialogVisible] = useState(false)
@@ -29,7 +31,7 @@ export const DashboardsPage = () => {
         return [
             {
                 __all__:{
-                    content: <Typography type="heading">Active dashboards</Typography>
+                    content: <Typography type="heading">{t("dashboards.active")}</Typography>
                 }
             },
             ...dsortDashboards[0].filter(item=>item.title.startsWith(search)).map(item=>({
@@ -39,7 +41,7 @@ export const DashboardsPage = () => {
             })),
             {
                 __all__:{
-                    content: <Typography type="heading">Other dashboards</Typography>
+                    content: <Typography type="heading">{t("dashboards.other")}</Typography>
                 }
             },
             ...dsortDashboards[1].filter(item=>item.title.startsWith(search) && !activeDashboards.map(i=>i.id).includes(item.id)).map(item=>({
@@ -47,7 +49,7 @@ export const DashboardsPage = () => {
                 id: item.id,
                 included: activeDashboards.map(i=>i.id).includes(item.id)?"true":"false"
             }))]
-    },[dashboards, activeDashboards, search])
+    },[dashboards, activeDashboards, search, t])
 
     const navigate = useNavigate()
 
@@ -108,11 +110,11 @@ export const DashboardsPage = () => {
 
     const columns:IColumn[] = [
         {
-            title: "name",
+            title: t("dashboards.table.name"),
             field: "title"
         },
         {
-            title: "control",
+            title: t("dashboards.table.control"),
             field: "control",
             template: (_, data)=>(
                 <div>
@@ -139,7 +141,7 @@ export const DashboardsPage = () => {
             {
                 addDeviceDialogVisible &&
                 <DialogPortal>
-                    <TextDialog header="create dashboard" onHide={hideAddDeviceDialog} onSuccess={addDashboard}/>
+                    <TextDialog header={t("dashboards.createTitle")} onHide={hideAddDeviceDialog} onSuccess={addDashboard}/>
                 </DialogPortal>
             }
         </div>

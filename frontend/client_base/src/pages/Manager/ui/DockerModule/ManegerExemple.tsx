@@ -4,12 +4,14 @@ import { Loading } from '@src/shared/ui/Loading';
 import { Button, IColumn, Table, Typography } from 'alex-evo-sh-ui-kit';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export const DockerExemplePage:React.FC = () => {
 
     const {stopModule, runModule, getModule, loading} = useModulesAPI()
     const [module, setModule] = useState<{module: ModuleData, exempl?: Exemple} | null>(null)
     const { module_name, module_exempl } = useParams<{module_name: string, module_exempl: string}>();
+    const { t } = useTranslation();
 
     const load = useCallback(async()=>{
         if(!module_name) return
@@ -31,15 +33,15 @@ export const DockerExemplePage:React.FC = () => {
 
     const tableCol: IColumn[] = [
             {
-                title: "Название контейнера",
+                title: t("manager.containerName"),
                 field: "name"
             },
             {
-                title: "статус",
+                title: t("manager.status"),
                 field: "status"
             },
             {
-                title: "действия",
+                title: t("manager.actions"),
                 field: "active",
                 template(_, data) {
                     if(!module_exempl)
@@ -48,14 +50,14 @@ export const DockerExemplePage:React.FC = () => {
                     {
                         return(
                             <>
-                            <Button onClick={click(runModule, module_exempl, data.name as string)}>старт</Button>
+                            <Button onClick={click(runModule, module_exempl, data.name as string)}>{t("manager.start")}</Button>
                             </>
                         )
                     }
                     else{
                         return(
                             <>
-                            <Button onClick={click(stopModule, module_exempl, data.name as string)}>стоп</Button>
+                            <Button onClick={click(stopModule, module_exempl, data.name as string)}>{t("manager.stopAction")}</Button>
                             </>
                         )
                     }
@@ -77,7 +79,7 @@ export const DockerExemplePage:React.FC = () => {
         return(
             <>
             <Typography type="title">{module_name}</Typography>
-            <Typography type="body">модуль не найден</Typography>
+            <Typography type="body">{t("manager.moduleNotFound")}</Typography>
             </>
         )
     }

@@ -8,6 +8,7 @@ import {
     Switch,
 } from 'alex-evo-sh-ui-kit'
 import { useCallback, useContext } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import './Light.scss'
@@ -20,6 +21,7 @@ import { cardSizeStyle } from '../../models/sizeDeviceCard'
 
 export const LightDevice: React.FC<DeviceCardProps> = ({ device }) => {
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const { screen } = useContext<{ screen: ScreenSize }>(SizeContext)
 
     const {
@@ -64,7 +66,7 @@ export const LightDevice: React.FC<DeviceCardProps> = ({ device }) => {
                 onKeyDown={handleHeaderKeyDown}
                 role="button"
                 tabIndex={0}
-                aria-label={`Открыть устройство ${device.name}`}
+                aria-label={t("devices.openDevice", { name: device.name })}
             >
                 <div className="light-card-title">
                     <RunningLine
@@ -83,7 +85,7 @@ export const LightDevice: React.FC<DeviceCardProps> = ({ device }) => {
                         />
 
                         <span>
-                            {isOnline ? 'В сети' : 'Не в сети'}
+                            {isOnline ? t("devices.online") : t("devices.offline")}
                         </span>
                     </div>
                 </div>
@@ -91,7 +93,7 @@ export const LightDevice: React.FC<DeviceCardProps> = ({ device }) => {
                 <div className="light-card-image">
                     <img
                         src={isOn ? img2 : img1}
-                        alt="Лампа"
+                        alt={t("deviceTypes.LIGHT")}
                         loading="lazy"
                     />
                 </div>
@@ -105,11 +107,11 @@ export const LightDevice: React.FC<DeviceCardProps> = ({ device }) => {
                 >
                     <div className="light-card-power-info">
                         <span className="power-label">
-                            Питание
+                            {t("deviceFields.power")}
                         </span>
 
                         <span className="power-value">
-                            {isOn ? 'Включено' : 'Выключено'}
+                            {isOn ? t("deviceStates.on") : t("deviceStates.off")}
                         </span>
                     </div>
 
@@ -136,7 +138,7 @@ export const LightDevice: React.FC<DeviceCardProps> = ({ device }) => {
 
                                 <div className="light-metric-info">
                                     <span className="light-metric-label">
-                                        Яркость
+                                        {t("deviceFields.brightness")}
                                     </span>
 
                                     <span className="light-metric-value">
@@ -154,7 +156,7 @@ export const LightDevice: React.FC<DeviceCardProps> = ({ device }) => {
 
                                 <div className="light-metric-info">
                                     <span className="light-metric-label">
-                                        Температура
+                                        {t("deviceFields.temperature")}
                                     </span>
 
                                     <span className="light-metric-value">

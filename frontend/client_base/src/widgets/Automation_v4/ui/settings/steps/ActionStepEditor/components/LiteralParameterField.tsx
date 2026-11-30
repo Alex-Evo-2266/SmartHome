@@ -9,6 +9,7 @@ import {
   NumberField,
   TextField,
 } from "alex-evo-sh-ui-kit";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   parameter: DeviceCommandParameter;
@@ -21,6 +22,7 @@ export function LiteralParameterField({
   value,
   onChange,
 }: Props) {
+  const { t } = useTranslation();
   const literalValue =
     value?.type === "literal"
       ? value.value
@@ -32,8 +34,8 @@ export function LiteralParameterField({
         border
         placeholder={parameter.title || parameter.name}
         items={[
-          { value: "true", title: "Да" },
-          { value: "false", title: "Нет" },
+          { value: "true", title: t("common.yes") },
+          { value: "false", title: t("common.no") },
         ]}
         value={
           literalValue === true

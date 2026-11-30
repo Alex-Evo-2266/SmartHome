@@ -2,6 +2,8 @@ import { ColorProvider, SizeProvider } from "alex-evo-sh-ui-kit";
 import { BrowserRouter } from 'react-router-dom';
 import { RoutesComponent } from "./routs"
 import '../shared/ui/index.scss'
+import '../shared/lib/i18n'
+import { I18nProvider } from "../shared/lib/i18n/I18nProvider"
 import {AuthManager, AuthProvider} from 'alex-evo-sh-auth'
 import { authConfig } from "./config";
 
@@ -15,11 +17,13 @@ function App() {
     <>
       <BrowserRouter>
         <AuthProvider authManager={manager}>
-          <ColorProvider>
-            <SizeProvider>
-              <RoutesComponent/>
-            </SizeProvider>
-          </ColorProvider>
+          <I18nProvider>
+            <ColorProvider>
+              <SizeProvider>
+                <RoutesComponent/>
+              </SizeProvider>
+            </ColorProvider>
+          </I18nProvider>
         </AuthProvider>
       </BrowserRouter>
     </>

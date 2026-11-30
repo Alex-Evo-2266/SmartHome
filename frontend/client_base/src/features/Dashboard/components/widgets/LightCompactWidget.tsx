@@ -15,12 +15,16 @@ import {
     WidgetProps,
 } from 'alex-evo-web-constructor';
 import { useLightData } from '../../hooks/useLightData';
+import { useTranslation } from 'react-i18next';
+import i18n from "@src/shared/lib/i18n";
 import '../style.scss'
 
 
 export function LightCompactWidget({
     widget,
 }: WidgetProps) {
+
+    const { t } = useTranslation();
 
     const title =
         useResolvedData(widget.data?.title)
@@ -50,7 +54,7 @@ export function LightCompactWidget({
                         <div className="light-compact__value">
                             {powerValue
                                 ? `${Math.round(brightnessValue)}%`
-                                : "Выкл."
+                                : t("deviceStates.offAbbr")
                             }
                         </div>
                     </div>
@@ -78,10 +82,9 @@ export const LightCompactWidgetData: WidgetStoreItem = {
 
     component: LightCompactWidget,
 
-    name: "Свет · компакт",
+    get name() { return i18n.t("dashboards.widgets.lightCompact.name") },
 
-    description:
-        "Компактная карточка управления светом",
+    get description() { return i18n.t("dashboards.widgets.lightCompact.description") },
 
     settings: [
 
@@ -90,8 +93,8 @@ export const LightCompactWidgetData: WidgetStoreItem = {
             type: TypeFieldWidget.TEXT,
             sourse: "manula",
             readonly: true,
-            lable: "Название",
-            default: "Свет",
+            get lable() { return i18n.t("dashboards.fields.title") },
+            get default() { return i18n.t("dashboards.widgets.lightCompact.titleDefault") },
         },
 
         {
@@ -100,7 +103,7 @@ export const LightCompactWidgetData: WidgetStoreItem = {
             sourse: "device",
             device_type: "light",
             readonly: true,
-            lable: "Устройство",
+            get lable() { return i18n.t("dashboards.fields.device") },
         },
 
     ],

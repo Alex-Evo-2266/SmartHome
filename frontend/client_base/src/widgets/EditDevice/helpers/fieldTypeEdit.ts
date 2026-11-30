@@ -1,3 +1,5 @@
+import i18n from "@src/shared/lib/i18n";
+
 import { getFieldType } from "./filterFields";
 import { DeviceType, TypeFieldEditData } from "../models/type";
 
@@ -27,7 +29,7 @@ export function editField(
     const baseField = getFieldType(types, typeName).find(item => item.name_field_type === name);
     
     if (!baseField) {
-      throw new Error(`Базовое поле '${name}' не найдено для установки`);
+      throw new Error(i18n.t("errors.baseFieldNotFound", { name }));
     }
   
     // Случай 1: Поле с таким именем не существует в fields

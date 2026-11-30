@@ -6,6 +6,7 @@ import type {
 } from "@src/entites/automation_v4";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import {
   Button,
@@ -43,6 +44,7 @@ export function ConditionStepEditor({
   onDelete,
   onExpressionChange,
 }: Props) {
+  const { t } = useTranslation();
   const { capabilities } = useActionCommands();
 
   const variables = useAutomationVariables(parameters);
@@ -64,7 +66,7 @@ export function ConditionStepEditor({
 
   const preview = hasCondition
     ? getExpressionPreview(step.condition, expressions, capabilities, formatPath)
-    : "Значение не задано";
+    : t("automation.valueNotSet");
 
   return (
     <>
@@ -79,16 +81,16 @@ export function ConditionStepEditor({
         >
           <div>
             <Typography type="small" className={styles.eyebrow}>
-              НАСТРОЙКИ УСЛОВИЯ
+              {t("automation.condition.settingsTitle")}
             </Typography>
 
             <Typography type="title-2">
-              Условие
+              {t("automation.steps.condition")}
             </Typography>
           </div>
 
           <Button type="button" onClick={onDelete}>
-            Удалить
+            {t("common.delete")}
           </Button>
         </div>
       </header>
@@ -103,7 +105,7 @@ export function ConditionStepEditor({
         >
           <span className={styles2.expressionContent}>
             <span className={styles2.expressionLabel}>
-              {hasCondition ? "ВЫРАЖЕНИЕ" : "НАСТРОЙКА ЗНАЧЕНИЯ"}
+              {hasCondition ? t("automation.expression.label") : t("automation.expression.configure")}
             </span>
 
             <span className={styles2.expressionPreview}>

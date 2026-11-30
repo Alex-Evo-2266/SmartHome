@@ -8,6 +8,7 @@ import * as React from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export const DockerModule:React.FC = () => {
 
@@ -16,6 +17,7 @@ export const DockerModule:React.FC = () => {
     const { module_name } = useParams<{module_name: string}>();
     const navigate = useNavigate()
     const dispatch = useAppDispatch()
+    const { t } = useTranslation()
 
     const load = useCallback(async()=>{
         if(!module_name) return
@@ -48,15 +50,15 @@ export const DockerModule:React.FC = () => {
     const getMenuItems = (status: string, name: string) => {
         if(status === "true")
             return [
-                    {title: "остановка", onClick: click(stopModule, name)},
-                    {title: "пересборка", onClick: click(rebuildModule, name)},
-                    {title: "обновить", onClick: click(updateModule, name)}
+                    {title: t("manager.stop"), onClick: click(stopModule, name)},
+                    {title: t("manager.rebuild"), onClick: click(rebuildModule, name)},
+                    {title: t("manager.update"), onClick: click(updateModule, name)}
                 ]
         return[
-            {title: "запуск", onClick: click(runModule, name)},
-            {title: "удалить", onClick: click(deleteModule, name)},
-            {title: "пересборка", onClick: click(rebuildModule, name)},
-            {title: "обновить", onClick: click(updateModule, name)}
+            {title: t("manager.run"), onClick: click(runModule, name)},
+            {title: t("manager.delete"), onClick: click(deleteModule, name)},
+            {title: t("manager.rebuild"), onClick: click(rebuildModule, name)},
+            {title: t("manager.update"), onClick: click(updateModule, name)}
         ]
     }
 
@@ -76,7 +78,7 @@ export const DockerModule:React.FC = () => {
                 <Panel>
                     <IconButton icon={<ArrowLeft/>} onClick={()=>navigate(-1)}/>
                     <Typography type="title">{module_name}</Typography>
-                    <Typography type="body">модуль не найден</Typography>
+                    <Typography type="body">{t("manager.moduleNotFound")}</Typography>
                 </Panel>
             </div>
         )
@@ -86,7 +88,7 @@ export const DockerModule:React.FC = () => {
         <>
         <div style={{display: "flex", justifyContent: "space-between", alignItems: "center"}}>
             <Typography type="title">{module_name}</Typography>
-            <Button onClick={install}>Установка</Button>
+            <Button onClick={install}>{t("manager.install")}</Button>
         </div>
         <ListContainer>
         {

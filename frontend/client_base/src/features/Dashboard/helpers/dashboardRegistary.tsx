@@ -1,4 +1,6 @@
 import { DataStore, EventBus, LayoutRegistry, ModalManager, WidgetRegistry } from "alex-evo-web-constructor";
+
+import i18n from "@src/shared/lib/i18n";
 import { FlexLayout } from "../components/layouts/FlexLayout";
 import { MasonryLayout } from "../components/layouts/MasonryLayout";
 import { DashboardLayout } from "../components/layouts/DashboardLayout";
@@ -30,12 +32,12 @@ function widgetRegistry(widgetsStore: WidgetStore){
     widgetsStore.register({ 
         id: "progress", 
         component: ProgressWidget,
-        name: "прогрессбар",
+        name: i18n.t("dashboards.widgets.progress"),
     })
     widgetsStore.register({ 
         id: "status", 
         component: StatusWidget,
-        name: "статус",
+        name: i18n.t("dashboards.widgets.status"),
     })
     
 

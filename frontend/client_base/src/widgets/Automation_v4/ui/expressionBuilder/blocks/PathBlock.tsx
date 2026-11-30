@@ -22,6 +22,7 @@ import { usePathDisplayLabel } from "../../shared/usePathDisplayLabel"
 
 import styles from "./PathBlock.module.scss"
 import { BaseDialog } from "alex-evo-sh-ui-kit"
+import { useTranslation } from "react-i18next"
 
 type PathBlockProps = {
     value?: PathArg
@@ -37,6 +38,7 @@ export const PathBlock = ({
 
     const [dialogVisible, setDialogVisible] = useState(false)
 
+    const { t } = useTranslation()
     const getDisplayLabel = usePathDisplayLabel()
 
     const displayPath = value?.path
@@ -51,14 +53,14 @@ export const PathBlock = ({
                     value?.path ? styles.selected : styles.empty
                 }`}
                 onClick={() => setDialogVisible(true)}
-                title={displayPath || "Выбрать путь"}
+                title={displayPath || t("automation.expression.selectPath")}
             >
                 <span className={styles.pathLabel}>
                     PATH
                 </span>
 
                 <span className={styles.pathValue}>
-                    {displayPath || "Выберите значение"}
+                    {displayPath || t("automation.expression.selectValue")}
                 </span>
 
                 <span className={styles.editIcon}>

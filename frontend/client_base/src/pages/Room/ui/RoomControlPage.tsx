@@ -3,6 +3,7 @@ import { useAppSelector } from "@src/shared/lib/hooks/redux"
 import { Loading } from "@src/shared/ui/Loading"
 import { ArrowLeft, GridLayout, GridLayoutItem, IconButton, Panel, Typography } from "alex-evo-sh-ui-kit"
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useNavigate, useParams } from "react-router-dom"
 
 import { DeviceTypeControlCard } from "./DeviceTypeControlCard"
@@ -11,6 +12,7 @@ import "./RoomControlPage.scss"
 export const RoomControlPage: React.FC = () => {
     const { name } = useParams<{ name: string }>()
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const { getRoom } = useRoomAPI()
     const { devicesData } = useAppSelector(state => state.devices)
     const [room, setRoom] = useState<Awaited<ReturnType<typeof getRoom>> | null>(null)
@@ -60,12 +62,12 @@ export const RoomControlPage: React.FC = () => {
             <main className="room-control-page container-page">
                 <Panel className="room-control-header" borderRadius={24}>
                     <IconButton
-                        aria-label="Вернуться к списку комнат"
+                        aria-label={t("rooms.backToList")}
                         icon={<ArrowLeft />}
                         onClick={() => navigate("/room")}
                         transparent
                     />
-                    <Typography type="heading">Комната не найдена</Typography>
+                    <Typography type="heading">{t("rooms.notFound")}</Typography>
                 </Panel>
             </main>
         )
@@ -75,7 +77,7 @@ export const RoomControlPage: React.FC = () => {
         <main className="room-control-page container-page">
             <Panel className="room-control-header" borderRadius={24}>
                 <IconButton
-                    aria-label="Вернуться к списку комнат"
+                    aria-label={t("rooms.backToList")}
                     icon={<ArrowLeft />}
                     onClick={() => navigate("/room")}
                     transparent
@@ -93,7 +95,7 @@ export const RoomControlPage: React.FC = () => {
                 </GridLayout>
             ) : (
                 <Panel className="room-control-empty" borderRadius={24}>
-                    <Typography type="body">В этой комнате пока нет устройств.</Typography>
+                    <Typography type="body">{t("rooms.empty")}</Typography>
                 </Panel>
             )}
         </main>

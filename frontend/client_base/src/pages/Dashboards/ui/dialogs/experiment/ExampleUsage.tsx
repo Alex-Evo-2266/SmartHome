@@ -1,5 +1,6 @@
 // ExampleUsage.tsx
 import { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AutocompleteField } from './AutocompleteField';
 
 // Интерфейс для объекта с данными
@@ -34,6 +35,7 @@ interface IBindingContext {
 
 // Компонент для работы с binding
 const BindingEditor: React.FC = () => {
+    const { t } = useTranslation();
   const [binding, setBinding] = useState('');
   const [expression, setExpression] = useState('');
 
@@ -172,9 +174,9 @@ const BindingEditor: React.FC = () => {
         <AutocompleteField
           value={binding}
           onChange={setBinding}
-          placeholder="Введите путь для binding..."
+          placeholder={t("dashboards.autocomplete.bindingPlaceholder")}
           options={getBindingSuggestions}
-          helperText="Введите путь к свойству (например: device.properties.temperature)"
+          helperText={t("dashboards.autocomplete.bindingHelper")}
           className="binding-editor__field"
         />
       </div>
@@ -184,15 +186,15 @@ const BindingEditor: React.FC = () => {
         <AutocompleteField
           value={expression}
           onChange={setExpression}
-          placeholder="Введите выражение..."
+          placeholder={t("dashboards.autocomplete.expressionPlaceholder")}
           options={getExpressionSuggestions}
-          helperText="Введите выражение с автодополнением"
+          helperText={t("dashboards.autocomplete.expressionHelper")}
           className="binding-editor__field"
         />
       </div>
 
       <div className="preview">
-        <h4>Результат:</h4>
+        <h4>{t("dashboards.autocomplete.result")}:</h4>
         <pre>
           {binding && `Binding: ${binding}`}
           {expression && `\nExpression: ${expression}`}

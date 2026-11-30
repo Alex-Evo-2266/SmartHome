@@ -1,4 +1,5 @@
 import type { AutomationStep } from "@src/entites/automation_v4";
+import i18n from "@src/shared/lib/i18n";
 
 export type EditorSelection =
   | { type: "start" }
@@ -11,13 +12,16 @@ export type StepEditorKind =
   | "await"
   | "script";
 
-export const STEP_TITLES: Record<StepEditorKind, string> = {
-  action: "Действие устройства",
-  delay: "Задержка",
-  condition: "Условие",
-  await: "Ожидание события",
-  script: "Вызов сценария",
+export const STEP_TITLE_KEYS: Record<StepEditorKind, string> = {
+  action: "automation.steps.action",
+  delay: "automation.steps.delay",
+  condition: "automation.steps.condition",
+  await: "automation.steps.await",
+  script: "automation.steps.script",
 };
+
+export const getStepTypeTitle = (kind: StepEditorKind): string =>
+  i18n.t(STEP_TITLE_KEYS[kind]);
 
 export const STEP_ICONS: Record<StepEditorKind, string> = {
   action: "⚡",
@@ -45,7 +49,7 @@ export function getStepEditorKind(
 }
 
 export function getStepTitle(step: AutomationStep): string {
-  return step.label || STEP_TITLES[getStepEditorKind(step)];
+  return step.label || getStepTypeTitle(getStepEditorKind(step));
 }
 
 

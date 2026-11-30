@@ -1,4 +1,5 @@
 
+import { useTranslation } from "react-i18next"
 import "./ActionStatus.scss"
 
 interface ActionStatusProps {
@@ -6,6 +7,8 @@ interface ActionStatusProps {
 }
 
 export const ActionStatus: React.FC<ActionStatusProps> = ({ value }) => {
+    const { t } = useTranslation()
+
     if (value === undefined) {
         return null
     }
@@ -29,7 +32,7 @@ export const ActionStatus: React.FC<ActionStatusProps> = ({ value }) => {
 
             <div className="action-status__content">
                 <span className="action-status__label">
-                    Последнее действие
+                    {t("devices.lastAction")}
                 </span>
 
                 <span className="action-status__value">

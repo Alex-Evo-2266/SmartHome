@@ -1,5 +1,6 @@
 import { ArrowRight, Button, FullScreenTemplateDialog, TextField } from "alex-evo-sh-ui-kit"
 import { useCallback, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { DeviceClassOptions, DeviceSchema } from "../../../entites/devices"
 import { TypeDevice } from "../../../entites/devices/models/type"
@@ -32,6 +33,7 @@ interface WithoutType extends BaseProps {
 type TypeDataProps = WithType | WithoutType;
 
 export const EditTypeDialog:React.FC<TypeDataProps> = ({onHide, onSave, option, data, types, type, onHideAndLoad}) => {
+	const { t } = useTranslation()
 	const [typeMap, setTypeMap] = useState<DeviceTypeEditData | null>(getType(type))
 	const {setTypeMain} = useTypeDeviceAPI()
 
@@ -76,7 +78,7 @@ export const EditTypeDialog:React.FC<TypeDataProps> = ({onHide, onSave, option, 
 	},[onHideAndLoad, setTypeMain, data.system_name, type])
 
 	return(
-		<FullScreenTemplateDialog header="Type" onHide={onHide} onSave={save}>
+		<FullScreenTemplateDialog header={t("devices.typeDialogHeader")} onHide={onHide} onSave={save}>
 			<div style={{marginInline: '16px'}}>
 				<SelectField border items={getAvailableTypes(option, types)} value={typeMap?.name_type ?? ""} onChange={changeType}/>
 				{

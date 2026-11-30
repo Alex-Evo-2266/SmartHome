@@ -1,3 +1,4 @@
+import i18n from "@src/shared/lib/i18n";
 import type {
   AutomationStep,
 } from "@src/entites/automation_v4";
@@ -14,7 +15,7 @@ export function createAutomationStep(
         type: "action",
         command: "",
         params: {},
-        label: "Новое действие",
+        label: i18n.t("automation.steps.newAction"),
         next: null,
       };
 
@@ -26,7 +27,7 @@ export function createAutomationStep(
           value: 1,
           data_type: "number",
         },
-        label: "Задержка",
+        label: i18n.t("automation.steps.delay"),
         next: null,
       };
 
@@ -38,7 +39,7 @@ export function createAutomationStep(
           value: false,
           data_type: "boolean",
         },
-        label: "Условие",
+        label: i18n.t("automation.steps.condition"),
         on_true: null,
         on_false: null,
         next: null,
@@ -53,7 +54,7 @@ export function createAutomationStep(
           field: "",
           condition: null,
         },
-        label: "Ожидание события",
+        label: i18n.t("automation.steps.await"),
         timeout: null,
         on_timeout: null,
         next: null,
@@ -64,7 +65,7 @@ export function createAutomationStep(
         type: "script",
         script: "",
         params: {},
-        label: "Вызов сценария",
+        label: i18n.t("automation.steps.script"),
         next: null,
       };
   }

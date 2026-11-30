@@ -1,5 +1,6 @@
 // AdvancedAutocomplete.tsx - расширенная версия
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AutocompleteField } from './AutocompleteField';
 
 interface IAdvancedAutocompleteProps {
@@ -12,6 +13,7 @@ export const AdvancedAutocomplete: React.FC<IAdvancedAutocompleteProps> = ({
   data,
   onSelect,
 }) => {
+  const { t } = useTranslation();
   const [selectedPath, setSelectedPath] = useState('');
 
   // Функция для получения всех путей с типами
@@ -51,7 +53,7 @@ export const AdvancedAutocomplete: React.FC<IAdvancedAutocompleteProps> = ({
       <AutocompleteField
         value={selectedPath}
         onChange={setSelectedPath}
-        placeholder="Поиск по всем свойствам..."
+        placeholder={t("dashboards.autocomplete.searchAll")}
         options={getSuggestions}
         onSelect={(value) => {
           const cleanPath = value.replace(/\s*\(.*\)\s*$/, '');

@@ -1,5 +1,6 @@
 import { Automation } from "@src/entites/automation_v4";
 import { ListItem } from "alex-evo-sh-ui-kit";
+import { useTranslation } from "react-i18next";
 
 interface AutomationStartNodeProps {
   automation: Automation;
@@ -7,18 +8,18 @@ interface AutomationStartNodeProps {
   onSelect: () => void;
 }
 
-const modeLabes = (automation: Automation)=>{
+const modeLabes = (automation: Automation, t: (key: string)=>string)=>{
   if(automation.trigger.length > 0 && Object.keys(automation.parameters).length > 0){
-    return "Начало шаблона"
+    return t("automation.startModes.template")
   }
   else if(automation.trigger.length > 0){
-    return "Запуск по триггерам"
+    return t("automation.startModes.triggers")
   }
   else if(Object.keys(automation.parameters).length > 0){
-    return "Функция с аргументами"
+    return t("automation.startModes.functionWithArgs")
   }
   else{
-    return "Функция без аргументов"
+    return t("automation.startModes.functionNoArgs")
   }
 };
 
@@ -27,15 +28,16 @@ export function AutomationStartNode({
   onSelect,
   automation
 }: AutomationStartNodeProps) {
+  const { t } = useTranslation();
   return (
     <ListItem 
         active={selected}
         className="automation-editor_step"
-        header="Начало сценария"
+        header={t("automation.scenarioStart")}
         icon={
             "▶"
         }
-        title={modeLabes(automation)}
+        title={modeLabes(automation, t)}
         onClick={onSelect}
     />
   );

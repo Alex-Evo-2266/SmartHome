@@ -8,6 +8,7 @@ import { CoreModuleList } from "@src/pages/Manager/ui/ModuleCore/ModuleCoreList"
 import { useSocket } from "@src/shared/lib/hooks/webSocket.hook"
 import { CallbackPage, ProtectGate, useAuth } from "alex-evo-sh-auth"
 import { useEffect, useMemo } from "react"
+import { useTranslation } from "react-i18next"
 import { Navigate, Route, Routes } from "react-router-dom"
 
 import { AutomationPage } from "../pages/Automations"
@@ -24,6 +25,7 @@ import { SettingsPage } from "../pages/Settings"
 export const RoutesComponent = ()=>{
 
 	const { user, loading } = useAuth();
+	const { t } = useTranslation();
 
 	const {updateDevicedata, patchDeviceState} = useUpdateDeviceData()
 	const socketCallbacks = useMemo(() => [
@@ -44,14 +46,14 @@ export const RoutesComponent = ()=>{
 		return ()=>closeSocket()
 	},[listenSocket, closeSocket, isAuthenticated])
 
-	if (loading) return <p>Загрузка...</p>;
+	if (loading) return <p>{t("common.loading")}</p>;
 
 	return (
 		<Routes>
 			{
 				<Route path="/" element={<RootPage/>}>
 					<Route path="callback" element={<CallbackPage/>}/>
-					<Route element={<ProtectGate loadingPage={<div>Loading...</div>}/>}>
+					<Route element={<ProtectGate loadingPage={<div>{t("common.loading")}</div>}/>}>
 						<Route path="home" element={<HomePage/>}/>
 						<Route path="device" element={<DevicePage/>}/>
 						<Route path="device/:systemName" element={<DetailDevice/>}/>

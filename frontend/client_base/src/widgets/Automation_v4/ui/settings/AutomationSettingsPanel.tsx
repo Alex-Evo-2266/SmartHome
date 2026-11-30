@@ -11,6 +11,7 @@ import { ConditionStepEditor } from "./steps/ConditionStepEditor";
 import { DelayStepEditor } from "./steps/DelayStepEditor";
 import { ScriptActionStepEditor } from "./steps/ScriptActionStepEditor";
 import { getStepEditorKind } from "../../../../entites/automation_v4/helpers/editorTypes";
+import { useTranslation } from "react-i18next";
 import type {
   EditorSelection,
 } from "../../../../entites/automation_v4/helpers/editorTypes";
@@ -35,6 +36,8 @@ export function AutomationSettingsPanel({
   onStepDelete,
 }: AutomationSettingsPanelProps) {
 
+    const { t } = useTranslation();
+
     const {
       capabilities,
     } = useActionCommands();
@@ -58,8 +61,8 @@ export function AutomationSettingsPanel({
   if (!step) {
     return (
       <div className="automation-settings__empty">
-        <span>Шаг не найден</span>
-        <p>Выберите другой шаг.</p>
+        <span>{t("automation.errors.stepNotFound")}</span>
+        <p>{t("automation.errors.selectAnotherStep")}</p>
       </div>
     );
   }

@@ -2,6 +2,7 @@ import { DashboardPageContext, useDashboardAPI, useDashboardData } from "@src/en
 import { useRoom } from "@src/features/Room"
 import { Tabs } from "alex-evo-sh-ui-kit"
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import './Home.scss'
 import { useDashboardRuntimeData } from "@src/features/Dashboard"
 import { WidgetsStoreContext } from "@src/features/Dashboard/helpers/widgetsStore"
@@ -9,6 +10,7 @@ import { Dashboard, DashboardMainProvider } from "alex-evo-web-constructor"
 
 export const HomePage = () => {
 
+    const { t } = useTranslation()
     const {rooms} = useRoom()
     const {getActiveDashboardsCard} = useDashboardAPI()
     const [dashboards, setDashboards] = useState<{id:string, title:string}[]>([])
@@ -24,12 +26,12 @@ export const HomePage = () => {
         if(dataTabs.length === 0)
         {
             return {dataTabs:[{
-                label: "dashboard1",
-                content: <div>empty</div>
+                label: t("home.emptyDashboard"),
+                content: <div>{t("common.empty")}</div>
             }],data:[]}
         }
         return {data, dataTabs}
-    },[dashboards])
+    },[dashboards, t])
 
     const [activeDashboardIndex, setActiveDashboardIndex] = useState<number>(0)
 

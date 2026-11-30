@@ -7,6 +7,7 @@ import type {
 } from "chart.js"
 import { useContext, useMemo, useRef } from "react"
 import { Line } from "react-chartjs-2"
+import { useTranslation } from "react-i18next"
 
 import "./chartSetup"
 import { DiagramProps } from "./props"
@@ -19,6 +20,7 @@ export const BooleanTimelineChart: React.FC<DiagramProps> = ({
 }) => {
 
     const { colors } = useContext<IColorContext>(ColorContext)
+    const { t } = useTranslation()
 
     const chartRef = useRef<ChartJS<"line"> | null>(null)
 
@@ -45,7 +47,7 @@ export const BooleanTimelineChart: React.FC<DiagramProps> = ({
 
     const chartData = useMemo<ChartData<"line">>(() => ({
         datasets: [{
-            label: label ?? fieldHistory?.name ?? "Состояние",
+            label: label ?? fieldHistory?.name ?? t("devices.state"),
             data: values,
 
             borderColor: colors.Tertiary_color,
@@ -64,7 +66,7 @@ export const BooleanTimelineChart: React.FC<DiagramProps> = ({
             parsing: false,
             normalized: true
         }]
-    }), [values, colors, label, fieldHistory?.name])
+    }), [values, colors, label, fieldHistory?.name, t])
 
     const options = useMemo<ChartOptions<"line">>(() => ({
         responsive: true,
@@ -184,7 +186,7 @@ export const BooleanTimelineChart: React.FC<DiagramProps> = ({
     if (!fieldHistory || !values.length) {
         return (
             <div className="diagramm-min diagramm-empty">
-                Нет данных для отображения
+                {t("devices.noData")}
             </div>
         )
     }
@@ -193,7 +195,7 @@ export const BooleanTimelineChart: React.FC<DiagramProps> = ({
         <div className="diagramm-min diagramm-chart">
             <div className="diagramm-toolbar">
                 <span className="diagramm-toolbar__hint">
-                    Колесо мыши — масштабирование
+                    {t("devices.zoomHint")}
                 </span>
 
                 <button
@@ -201,7 +203,7 @@ export const BooleanTimelineChart: React.FC<DiagramProps> = ({
                     className="diagramm-toolbar__reset"
                     onClick={() => chartRef.current?.resetZoom()}
                 >
-                    Сбросить масштаб
+                    {t("devices.resetZoom")}
                 </button>
             </div>
 

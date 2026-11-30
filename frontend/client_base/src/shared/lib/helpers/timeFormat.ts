@@ -1,3 +1,5 @@
+import i18n from "@src/shared/lib/i18n";
+
 export function getCurrentDateTime(date:Date): string {
     
     const year = date.getFullYear();
@@ -40,7 +42,7 @@ export function updateDateTimeLocal(
   const date = new Date(datetime);
 
   if (Number.isNaN(date.getTime())) {
-    throw new Error(`Некорректная дата: ${datetime}`);
+    throw new Error(i18n.t("errors.invalidDate", { value: datetime }));
   }
 
   let year = date.getFullYear();
@@ -53,7 +55,7 @@ export function updateDateTimeLocal(
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);
 
     if (!match) {
-      throw new Error(`Некорректная дата: ${data}`);
+      throw new Error(i18n.t("errors.invalidDate", { value: data }));
     }
 
     [, year, month, day] = match.map(Number) as [
@@ -66,7 +68,7 @@ export function updateDateTimeLocal(
     const match = /^(\d{2}):(\d{2})$/.exec(data);
 
     if (!match) {
-      throw new Error(`Некорректное время: ${data}`);
+      throw new Error(i18n.t("errors.invalidTime", { value: data }));
     }
 
     hours = Number(match[1]);

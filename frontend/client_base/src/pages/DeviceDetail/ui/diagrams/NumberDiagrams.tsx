@@ -7,6 +7,7 @@ import type {
 } from "chart.js"
 import { useContext, useMemo, useRef } from "react"
 import { Line } from "react-chartjs-2"
+import { useTranslation } from "react-i18next"
 
 import "./chartSetup"
 import { DiagramProps } from "./props"
@@ -20,6 +21,7 @@ export const NumberDiagram: React.FC<DiagramProps> = ({
 }) => {
 
     const { colors } = useContext<IColorContext>(ColorContext)
+    const { t, i18n } = useTranslation()
 
     const chartRef = useRef<ChartJS<"line"> | null>(null)
 
@@ -43,7 +45,7 @@ export const NumberDiagram: React.FC<DiagramProps> = ({
 
     const chartData = useMemo<ChartData<"line">>(() => ({
         datasets: [{
-            label: label ?? fieldHistory?.name ?? "Значение",
+            label: label ?? fieldHistory?.name ?? t("devices.value"),
             data: values,
 
             borderColor: colors.Tertiary_color,
@@ -108,7 +110,7 @@ export const NumberDiagram: React.FC<DiagramProps> = ({
 
                 title: {
                     display: true,
-                    text: "Время"
+                    text: t("devices.time")
                 }
             },
 
@@ -125,7 +127,7 @@ export const NumberDiagram: React.FC<DiagramProps> = ({
 
                 title: {
                     display: true,
-                    text: "Значение"
+                    text: t("devices.value")
                 }
             }
         },
@@ -154,7 +156,7 @@ export const NumberDiagram: React.FC<DiagramProps> = ({
 
                         if (timestamp === null) return ""
 
-                        return new Date(timestamp).toLocaleString("ru-RU")
+                        return new Date(timestamp).toLocaleString(i18n.language)
                     },
 
                     label: (ctx) => {
@@ -195,12 +197,12 @@ export const NumberDiagram: React.FC<DiagramProps> = ({
                 }
             }
         }
-    }), [colors, historyStart, now])
+    }), [colors, historyStart, now, t, i18n.language])
 
     if (!fieldHistory || !values.length) {
         return (
             <div className="diagramm-min diagramm-empty">
-                Нет данных для отображения
+                {t("devices.noData")}
             </div>
         )
     }
@@ -209,7 +211,7 @@ export const NumberDiagram: React.FC<DiagramProps> = ({
         <div className="diagramm-min diagramm-chart">
             <div className="diagramm-toolbar">
                 <span className="diagramm-toolbar__hint">
-                    Колесо мыши — масштабирование · Перетаскивание — перемещение
+                    {t("devices.zoomPanHint")}
                 </span>
 
                 <button
@@ -217,7 +219,7 @@ export const NumberDiagram: React.FC<DiagramProps> = ({
                     className="diagramm-toolbar__reset"
                     onClick={() => chartRef.current?.resetZoom()}
                 >
-                    Сбросить масштаб
+                    {t("devices.resetZoom")}
                 </button>
             </div>
 

@@ -5,6 +5,7 @@ import { useRoom } from "@src/features/Room"
 import { SelectField } from "@src/shared"
 import { ContentBox, Typography } from "alex-evo-sh-ui-kit"
 import { useCallback, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 export interface RoomSelectProps{
     onChange:(value: any, name?: string | undefined)=>void,
@@ -85,6 +86,7 @@ function checkFields(room:Room, device_name: string, types:TypeDeviceField[], re
 }
 
 export const RoomObjectSelectField = (props: RoomSelectProps) => {
+    const { t } = useTranslation()
 
     const {rooms} = useRoom()
     const baseValue = parseBinding(props.value)
@@ -130,7 +132,7 @@ export const RoomObjectSelectField = (props: RoomSelectProps) => {
             <Typography type="small">select device field</Typography>
             <SelectField 
                 border 
-                placeholder="room"
+                placeholder={t("dashboards.fields.room")}
                 items={rooms.map(item=>({title:item.name_room, value:item.name_room}))}
                 onChange={roomHandler}
                 value={selectRoom ?? ""}
@@ -139,7 +141,7 @@ export const RoomObjectSelectField = (props: RoomSelectProps) => {
                 selectRoom && 
                 <SelectField 
                     border
-                    placeholder="device"
+                    placeholder={t("dashboards.fields.device")}
                     items={filterDevice}
                     onChange={deviceRoomHandler}
                     value={selectRoomDevice ?? ""}
@@ -149,7 +151,7 @@ export const RoomObjectSelectField = (props: RoomSelectProps) => {
                 selectRoomDevice && 
                 <SelectField 
                     border 
-                    placeholder="field"
+                    placeholder={t("dashboards.fields.field")}
                     items={filterField}
                     onChange={deviceRoomFieldHandler}
                     value={selectRoomDeviceField ?? ""}

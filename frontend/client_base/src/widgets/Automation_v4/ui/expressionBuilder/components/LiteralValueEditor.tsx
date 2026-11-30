@@ -4,6 +4,8 @@ import {
     ExpressionValueType
 } from "@src/entites/automation_v4"
 
+import { useTranslation } from "react-i18next"
+
 import styles from "./LiteralValueEditor.module.scss"
 
 type LiteralArg = Extract<ExpressionArg, { type: "literal" }>
@@ -23,6 +25,8 @@ export const LiteralValueEditor = ({
     enum_values,
     onChange
 }: LiteralValueEditorProps) => {
+
+    const { t } = useTranslation()
 
     const types = allowedValueTypes ?? []
 
@@ -45,7 +49,7 @@ export const LiteralValueEditor = ({
                 onChange={event => updateValue(event.target.value)}
             >
                 <option value="" disabled>
-                    Выберите значение
+                    {t("automation.expression.selectValue")}
                 </option>
 
                 {enum_values.map(item => (
@@ -65,7 +69,7 @@ export const LiteralValueEditor = ({
                 type="text"
                 value={value != null ? String(value) : ""}
                 onChange={event => updateValue(event.target.value)}
-                placeholder="Введите значение"
+                placeholder={t("automation.expression.enterValue")}
             />
         )
     }
@@ -88,7 +92,7 @@ export const LiteralValueEditor = ({
                         "number"
                     )
                 }}
-                placeholder="Число"
+                placeholder={t("automation.expression.numberPlaceholder")}
             />
         )
     }
@@ -105,7 +109,7 @@ export const LiteralValueEditor = ({
                 }}
             >
                 <option value="" disabled>
-                    Выберите значение
+                    {t("automation.expression.selectValue")}
                 </option>
                 <option value="true">true</option>
                 <option value="false">false</option>
@@ -147,7 +151,7 @@ export const LiteralValueEditor = ({
             type="text"
             value={value != null ? String(value) : ""}
             onChange={event => updateValue(event.target.value)}
-            placeholder="Введите значение"
+            placeholder={t("automation.expression.enterValue")}
         />
     )
 }

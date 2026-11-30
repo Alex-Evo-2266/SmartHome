@@ -18,6 +18,8 @@ import { useLightData } from '../../hooks/useLightData';
 import '../style.scss'
 import ColorWheel from '@src/shared/ui/Color/Palitra';
 import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from "@src/shared/lib/i18n";
 import { hsvToHex } from '@src/shared/lib/helpers/colorHelper';
 // import { RGBtoHEX } from 'alex-evo-sh-ui-kit/dist/lib/helpers/color/colorConvert';
 
@@ -41,6 +43,8 @@ import { hsvToHex } from '@src/shared/lib/helpers/colorHelper';
 export function LightColorWidget({
     widget,
 }: WidgetProps) {
+
+    const { t } = useTranslation();
 
     const title =
         useResolvedData(widget.data?.title)
@@ -78,8 +82,8 @@ export function LightColorWidget({
 
                         <div className="light-color__status">
                             RGB · {powerValue
-                                ? "Включена"
-                                : "Выключена"
+                                ? t("deviceStates.on")
+                                : t("deviceStates.off")
                             }
                         </div>
                     </div>
@@ -149,7 +153,7 @@ export function LightColorWidget({
 
                     <div className="light-color__slider-header">
                         <span>
-                            Яркость
+                            {t("deviceFields.brightness")}
                         </span>
 
                         <b>
@@ -184,10 +188,9 @@ export const LightColorWidgetData: WidgetStoreItem = {
 
     component: LightColorWidget,
 
-    name: "Свет · цвет",
+    get name() { return i18n.t("dashboards.widgets.lightColor.name") },
 
-    description:
-        "RGB-карточка с выбором цвета",
+    get description() { return i18n.t("dashboards.widgets.lightColor.description") },
 
     settings: [
 
@@ -196,8 +199,8 @@ export const LightColorWidgetData: WidgetStoreItem = {
             type: TypeFieldWidget.TEXT,
             sourse: "manula",
             readonly: true,
-            lable: "Название",
-            default: "RGB лампа",
+            get lable() { return i18n.t("dashboards.fields.title") },
+            get default() { return i18n.t("dashboards.widgets.lightColor.titleDefault") },
         },
 
         {
@@ -206,7 +209,7 @@ export const LightColorWidgetData: WidgetStoreItem = {
             sourse: "device",
             device_type: "light",
             readonly: true,
-            lable: "Устройство",
+            get lable() { return i18n.t("dashboards.fields.device") },
         },
 
     ],

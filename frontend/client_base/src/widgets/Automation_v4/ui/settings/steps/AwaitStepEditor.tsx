@@ -6,6 +6,7 @@ import type {
 } from "@src/entites/automation_v4";
 import { Button, Typography } from "alex-evo-sh-ui-kit";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import type { ExpressionBuilderModalProps } from "../../expressionBuilder/StartBlock";
 import { ExpressionBuilderModal } from "../../expressionBuilder/StartBlock";
@@ -45,6 +46,7 @@ export function AwaitStepEditor({
   onDelete,
   onExpressionChange,
 }: Props) {
+  const { t } = useTranslation();
   const variables = useAutomationVariables(parameters);
   const formatPath = usePathDisplayLabel();
   const [isTimeoutEditorOpen, setIsTimeoutEditorOpen] = useState(false);
@@ -60,7 +62,7 @@ export function AwaitStepEditor({
 
   const timeoutPreview = hasTimeout
     ? getExpressionPreview(step.timeout, expressions, capabilities, formatPath)
-    : "Без ограничения времени";
+    : t("automation.await.noTimeout");
 
   return (
     <>
@@ -75,23 +77,23 @@ export function AwaitStepEditor({
         >
           <div>
             <Typography type="small" className={styles.eyebrow}>
-              НАСТРОЙКИ ОЖИДАНИЯ
+              {t("automation.await.settingsTitle")}
             </Typography>
-            <Typography type="title-2">Ожидание события</Typography>
+            <Typography type="title-2">{t("automation.steps.await")}</Typography>
           </div>
 
           <Button type="button" onClick={onDelete}>
-            Удалить
+            {t("common.delete")}
           </Button>
         </div>
       </header>
 
       <div style={{ display: "grid", gap: 16, padding: "12px 0" }}>
         <section
-          aria-label="Событие"
+          aria-label={t("automation.await.event")}
           style={{ display: "grid", gap: 10 }}
         >
-          <Typography type="body">Событие</Typography>
+          <Typography type="body">{t("automation.await.event")}</Typography>
           <TriggerFields
             trigger={step.trigger}
             onChange={updateTrigger}
@@ -104,10 +106,10 @@ export function AwaitStepEditor({
         </section>
 
         <section
-          aria-label="Тайм-аут"
+          aria-label={t("automation.await.timeout")}
           style={{ display: "grid", gap: 10 }}
         >
-          <Typography type="body">Тайм-аут</Typography>
+          <Typography type="body">{t("automation.await.timeout")}</Typography>
           <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <input
               type="checkbox"
@@ -121,7 +123,7 @@ export function AwaitStepEditor({
                 }
               }}
             />
-            Ограничить время ожидания
+            {t("automation.await.limitTimeout")}
           </label>
 
           {hasTimeout && (
@@ -132,7 +134,7 @@ export function AwaitStepEditor({
             >
               <span className={expressionStyles.expressionContent}>
                 <span className={expressionStyles.expressionLabel}>
-                  ВРЕМЯ ОЖИДАНИЯ · NUMBER
+                  {t("automation.await.timeoutValue")} · NUMBER
                 </span>
                 <span className={expressionStyles.expressionPreview}>
                   {timeoutPreview}

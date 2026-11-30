@@ -1,6 +1,7 @@
 
 import { ContentBox, Range } from "alex-evo-sh-ui-kit"
 import { useCallback, useMemo } from "react"
+import { useTranslation } from "react-i18next"
 
 import { DetailDeviceTemplate } from "./Temlate.DetailPage"
 import { FieldHistory } from "../../../../entites/devices/models/history"
@@ -141,6 +142,8 @@ export const DetailDeviceLight: React.FC<DeviceDetailProps> = ({
     onEdit
 }) => {
 
+    const { t } = useTranslation()
+
     const {
         fieldValue: powerValue,
         updateFieldState: updateFieldPower,
@@ -241,7 +244,7 @@ export const DetailDeviceLight: React.FC<DeviceDetailProps> = ({
             diagrams={historyFields}
             rightPanel={notUsedField.length > 0 && (
                 <ContentBox
-                    label="other"
+                    label={t("devices.other")}
                     collapsible
                     defaultVisible
                 >
@@ -260,7 +263,7 @@ export const DetailDeviceLight: React.FC<DeviceDetailProps> = ({
                         type="button"
                         className="light-visual__button"
                         onClick={() => updateFieldPower(!powerValue)}
-                        aria-label={powerValue ? "Выключить лампу" : "Включить лампу"}
+                        aria-label={powerValue ? t("devices.turnOffLamp") : t("devices.turnOnLamp")}
                     >
                         <LightBulb status={!!powerValue} lightColor={lightColor}/>
                     </button>
@@ -275,7 +278,7 @@ export const DetailDeviceLight: React.FC<DeviceDetailProps> = ({
                 }
 
                     <span className="light-visual__description">
-                        {powerValue ? "Лампа включена" : "Лампа выключена"}
+                        {powerValue ? t("devices.lampOn") : t("devices.lampOff")}
                     </span>
                 </div>
             }

@@ -9,6 +9,7 @@ import {
     Typography,
 } from 'alex-evo-sh-ui-kit'
 import { useCallback, useContext } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import { DeviceCardProps } from '../../models/props'
@@ -21,6 +22,7 @@ import './DeviceCardTemplate.scss'
 
 export const IlluminanceDevice: React.FC<DeviceCardProps> = ({ device }) => {
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const { screen } = useContext<{ screen: ScreenSize }>(SizeContext)
 
     const { fieldValue: luxValue } = useGetNumberField(device, 'lum')
@@ -55,7 +57,7 @@ export const IlluminanceDevice: React.FC<DeviceCardProps> = ({ device }) => {
                 onKeyDown={handleHeaderKeyDown}
                 role='button'
                 tabIndex={0}
-                aria-label={`Открыть устройство ${device.name}`}
+                aria-label={t("devices.openDevice", { name: device.name })}
             >
                 <div className='illuminance-card-title'>
                     <RunningLine
@@ -67,7 +69,7 @@ export const IlluminanceDevice: React.FC<DeviceCardProps> = ({ device }) => {
                     />
                     <div className={`illuminance-card-status ${isOnline ? 'online' : 'offline'}`}>
                         <Typography type='small'>
-                            {isOnline ? 'В сети' : 'Не в сети'}
+                            {isOnline ? t("devices.online") : t("devices.offline")}
                         </Typography>
                     </div>
                 </div>
@@ -75,7 +77,7 @@ export const IlluminanceDevice: React.FC<DeviceCardProps> = ({ device }) => {
                 <img
                     className='illuminance-card-image'
                     src={illuminanceImg}
-                    alt='Датчик освещённости'
+                    alt={t("deviceTypes.ILLUMINANCE")}
                     loading='lazy'
                 />
             </div>
@@ -85,7 +87,7 @@ export const IlluminanceDevice: React.FC<DeviceCardProps> = ({ device }) => {
 
                 <div className='illuminance-card-lux'>
                     <Typography type='small' className='illuminance-card-label'>
-                        Освещённость
+                        {t("deviceFields.illuminance")}
                     </Typography>
 
                     <div className='illuminance-card-lux-value'>
@@ -100,7 +102,7 @@ export const IlluminanceDevice: React.FC<DeviceCardProps> = ({ device }) => {
                     <div className='illuminance-card-battery'>
                         <div className='illuminance-card-battery-header'>
                             <Typography type='small'>
-                                Заряд батареи
+                                {t("devices.batteryLevel")}
                             </Typography>
 
                             <Typography type='small' weight='bold'>

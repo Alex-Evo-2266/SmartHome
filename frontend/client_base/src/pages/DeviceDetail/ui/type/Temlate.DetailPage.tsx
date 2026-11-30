@@ -1,4 +1,4 @@
-import { ArrowLeft, ContentBox, IconButton, ScreenSize, SizeContext, Typography } from "alex-evo-sh-ui-kit";
+import { ArrowLeft, IconButton, ScreenSize, SizeContext, Typography } from "alex-evo-sh-ui-kit";
 import { useContext } from "react";
 import { useNavigate } from 'react-router-dom';
 

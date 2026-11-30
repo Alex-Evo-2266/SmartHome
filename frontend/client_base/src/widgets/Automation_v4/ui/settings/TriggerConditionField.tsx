@@ -1,6 +1,7 @@
 
 import type { ExpressionArgWithNull } from "@src/entites/automation_v4";
 import { Typography } from "alex-evo-sh-ui-kit";
+import { useTranslation } from "react-i18next";
 import { getConditionLabel } from "../shared/expressionPreview";
 import { usePathDisplayLabel } from "../shared/usePathDisplayLabel";
 import "./TriggerConditionField.scss";
@@ -16,6 +17,7 @@ export function TriggerConditionField({
   onEdit,
   onRemove,
 }: TriggerConditionFieldProps) {
+  const { t } = useTranslation();
   const formatPath = usePathDisplayLabel();
   const preview = getConditionLabel(value, formatPath);
 
@@ -24,7 +26,7 @@ export function TriggerConditionField({
       <div className="trigger-condition__header">
         <div className="trigger-condition__heading">
           <Typography type="small">
-            Условие срабатывания
+            {t("automation.condition.title")}
           </Typography>
 
           <span className="trigger-condition__type">BOOLEAN</span>
@@ -32,7 +34,7 @@ export function TriggerConditionField({
 
         {value && (
           <span className="trigger-condition__status">
-            Настроено
+            {t("automation.condition.configured")}
           </span>
         )}
       </div>
@@ -75,7 +77,7 @@ export function TriggerConditionField({
               type="button"
               className="trigger-condition__action trigger-condition__action--remove"
               onClick={onRemove}
-              title="Удалить условие"
+              title={t("automation.condition.delete")}
             >
               ×
             </button>
@@ -85,9 +87,9 @@ export function TriggerConditionField({
             type="button"
             className="trigger-condition__action trigger-condition__action--edit"
             onClick={onEdit}
-            title={value ? "Изменить условие" : "Добавить условие"}
+            title={value ? t("automation.condition.edit") : t("automation.condition.add")}
           >
-            {value ? "Изменить" : "Настроить"}
+            {value ? t("automation.condition.editShort") : t("automation.condition.configure")}
           </button>
         </div>
       </div>

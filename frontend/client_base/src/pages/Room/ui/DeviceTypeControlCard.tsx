@@ -4,6 +4,9 @@ import { getOutData } from "@src/features/Device/helpers/fieldUtils"
 import { useSnackbar } from "@src/shared/lib/hooks/snackbar.hook"
 import { Card, ConditionerIcon, LampIcon, Slider, Switch, SwitchIcon, Typography } from "alex-evo-sh-ui-kit"
 import { useCallback, useMemo } from "react"
+import { useTranslation } from "react-i18next"
+
+import i18n from "@src/shared/lib/i18n"
 
 import { SelectField, useDebounce } from "../../../shared"
 
@@ -16,13 +19,6 @@ type DeviceField = {
 interface DeviceTypeControlCardProps {
     type: string
     devices: DeviceSchema[]
-}
-
-const typeLabels: Record<string, string> = {
-    LIGHT: "Освещение",
-    LIGHT_DECO: "Декоративное освещение",
-    SWITCH: "Выключатели",
-    CLIMATE: "Климат",
 }
 
 const getFields = (devices: DeviceSchema[]): DeviceField[] => devices.flatMap(device =>
@@ -59,7 +55,13 @@ const getAggregateBoolean = (fields: DeviceField[]) => {
     return {
         checked: status === "on",
         nextValue: status !== "on",
-        label: status === "on" ? "Включено" : status === "off" ? "Выключено" : status === "mixed" ? "Смешанное состояние" : "Состояние недоступно",
+        label: status === "on"
+            ? i18n.t("deviceStates.on")
+            : status === "off"
+                ? i18n.t("deviceStates.off")
+                : status === "mixed"
+                    ? i18n.t("deviceStates.mixed")
+                    : i18n.t("deviceStates.unavailable"),
     }
 }
 
@@ -95,6 +97,7 @@ const typeIcon: Record<string, React.ReactNode> = {
 }
 
 export const DeviceTypeControlCard: React.FC<DeviceTypeControlCardProps> = ({ type, devices }) => {
+    const { t } = useTranslation()
     const fields = useMemo(() => getFields(devices), [devices])
     const { sendValue } = useSendValue()
     const { showSnackbar } = useSnackbar()
@@ -108,9 +111,9 @@ export const DeviceTypeControlCard: React.FC<DeviceTypeControlCardProps> = ({ ty
             result.status === "rejected" ? [writableTargets[index].device.name] : []
         )
         if (failed.length) {
-            showSnackbar(`Не удалось управлять устройствами: ${failed.join(", ")}`, {}, 10000)
+            showSnackbar(t("rooms.controlDevicesError", { devices: failed.join(", ") }), {}, 10000)
         }
-    }, [sendValue, showSnackbar])
+    }, [sendValue, showSnackbar, t])
 
     const commandBoolean = useCallback((targets: DeviceField[], value: boolean) => {
         void setFieldValue(targets, ({ field }) => getOutData(field.high, field.low, value))
@@ -124,7 +127,8 @@ export const DeviceTypeControlCard: React.FC<DeviceTypeControlCardProps> = ({ ty
         })
     }, [setFieldValue])
 
-    const typeName = typeLabels[type] ?? type.toLowerCase().replace(/_/g, " ").replace(/^\w/, firstLetter => firstLetter.toUpperCase())
+    const typeFallback = type.toLowerCase().replace(/_/g, " ").replace(/^\w/, firstLetter => firstLetter.toUpperCase())
+    const typeName = t(`deviceTypes.${type}`, { defaultValue: typeFallback })
     const controls = type === "LIGHT" || type === "LIGHT_DECO"
         ? <LightControls fields={fields} commandBoolean={commandBoolean} commandNumber={commandNumber} />
         : type === "SWITCH"
@@ -139,7 +143,7 @@ export const DeviceTypeControlCard: React.FC<DeviceTypeControlCardProps> = ({ ty
                 <span className="room-type-card__icon" aria-hidden="true">{typeIcon[type] ?? "•"}</span>
                 <div>
                     <Typography type="title-2">{typeName}</Typography>
-                    <Typography type="small">{devices.length} {getDeviceWord(devices.length)}</Typography>
+                    <Typography type="small">{t("rooms.devicesCount", { count: devices.length })}</Typography>
                 </div>
             </div>
             {controls}
@@ -157,6 +161,7 @@ interface LightControlsProps extends GroupControlProps {
 }
 
 const LightControls: React.FC<LightControlsProps> = ({ fields, commandBoolean, commandNumber }) => {
+    const { t } = useTranslation()
     const powerFields = fields.filter(({ name }) => name === "power" && isBooleanField(fields, name))
     const brightnessFields = fields.filter(({ name }) => name === "brightness" && !isReadOnly(fields, name))
     const power = getAggregateBoolean(powerFields)
@@ -171,7 +176,7 @@ const LightControls: React.FC<LightControlsProps> = ({ fields, commandBoolean, c
             {powerFields.length > 0 && (
                 <div className="room-type-card__control-row">
                     <div>
-                        <Typography type="body">Питание</Typography>
+                        <Typography type="body">{t("deviceFields.power")}</Typography>
                         <Typography type="small">{power.label}</Typography>
                     </div>
                     <Switch checked={power.checked} onChange={() => commandBoolean(powerFields, power.nextValue)} />
@@ -180,7 +185,7 @@ const LightControls: React.FC<LightControlsProps> = ({ fields, commandBoolean, c
             {brightnessFields.length > 0 && brightnessRange.min <= brightnessRange.max && (
                 <div className="room-type-card__slider">
                     <div className="room-type-card__control-row">
-                        <Typography type="body">Яркость</Typography>
+                        <Typography type="body">{t("deviceFields.brightness")}</Typography>
                         <Typography type="small">{brightnessValue == null ? "—" : `${Math.round(brightnessValue)}%`}</Typography>
                     </div>
                     <Slider min={brightnessRange.min} max={brightnessRange.max} value={brightnessValue} onChange={sendBrightness} />
@@ -192,6 +197,7 @@ const LightControls: React.FC<LightControlsProps> = ({ fields, commandBoolean, c
 }
 
 const SwitchControls: React.FC<GroupControlProps> = ({ fields, commandBoolean }) => {
+    const { t } = useTranslation()
     const names = Array.from(new Set(fields
         .filter(({ field, name }) => field.type === "binary" && !field.read_only && name !== "action")
         .map(({ name }) => name)))
@@ -205,7 +211,7 @@ const SwitchControls: React.FC<GroupControlProps> = ({ fields, commandBoolean })
                 return (
                     <div className="room-type-card__control-row" key={name}>
                         <div>
-                            <Typography type="body">{name.startsWith("state") ? `Канал ${name.slice(5)}` : name}</Typography>
+                            <Typography type="body">{name.startsWith("state") ? t("devices.channel", { number: name.slice(5) }) : t(`deviceFields.${name}`, { defaultValue: name })}</Typography>
                             <Typography type="small">{aggregate.label}</Typography>
                         </div>
                         <Switch checked={aggregate.checked} onChange={() => commandBoolean(targets, aggregate.nextValue)} />
@@ -221,6 +227,7 @@ interface ClimateControlsProps extends LightControlsProps {
 }
 
 const ClimateControls: React.FC<ClimateControlsProps> = ({ fields, commandBoolean, commandNumber, setFieldValue }) => {
+    const { t } = useTranslation()
     const currentTempFields = fields.filter(({ name }) => name === "temp")
     const targetTempFields = fields.filter(({ name, field }) => isTemperatureTarget(name) && field.type === "number" && !field.read_only)
     const booleanNames = Array.from(new Set(fields
@@ -239,14 +246,14 @@ const ClimateControls: React.FC<ClimateControlsProps> = ({ fields, commandBoolea
         <div className="room-type-card__controls">
             {currentTempFields.length > 0 && (
                 <div className="room-type-card__metric">
-                    <Typography type="small">Текущая температура</Typography>
+                    <Typography type="small">{t("devices.currentTemperature")}</Typography>
                     <Typography type="title-2">{formatAverage(getAggregateNumber(currentTempFields), currentTempFields)} </Typography>
                 </div>
             )}
             {targetTempFields.length > 0 && targetRange.min <= targetRange.max && (
                 <div className="room-type-card__slider">
                     <div className="room-type-card__control-row">
-                        <Typography type="body">Целевая температура</Typography>
+                        <Typography type="body">{t("devices.targetTemperature")}</Typography>
                         <Typography type="small">{targetValue == null ? "—" : `${targetValue.toFixed(1)}${targetTempFields[0].field.unit ?? "°"}`}</Typography>
                     </div>
                     <Slider min={targetRange.min} max={targetRange.max} value={targetValue} onChange={sendTargetTemp} />
@@ -258,7 +265,7 @@ const ClimateControls: React.FC<ClimateControlsProps> = ({ fields, commandBoolea
                 return (
                     <div className="room-type-card__control-row" key={name}>
                         <div>
-                            <Typography type="body">{name === "cool" ? "Охлаждение" : "Обогрев"}</Typography>
+                            <Typography type="body">{t(`deviceFields.${name}`, { defaultValue: name })}</Typography>
                             <Typography type="small">{aggregate.label}</Typography>
                         </div>
                         <Switch checked={aggregate.checked} onChange={() => commandBoolean(targets, aggregate.nextValue)} />
@@ -274,7 +281,7 @@ const ClimateControls: React.FC<ClimateControlsProps> = ({ fields, commandBoolea
                 const value = targets.map(readValue).find((item): item is string => item !== undefined)
                 return commonOptions.length > 0 && (
                     <div className="room-type-card__mode" key={name}>
-                        <Typography type="body">Режим работы</Typography>
+                        <Typography type="body">{t("deviceFields.mode")}</Typography>
                         <SelectField
                             border
                             value={value}
@@ -308,11 +315,14 @@ const GenericFields: React.FC<{ fields: DeviceField[] }> = ({ fields }) => {
     )
 }
 
-const UnsupportedControls = () => (
-    <div className="room-type-card__controls">
-        <Typography type="small">Нет доступных элементов управления.</Typography>
-    </div>
-)
+const UnsupportedControls = () => {
+    const { t } = useTranslation()
+    return (
+        <div className="room-type-card__controls">
+            <Typography type="small">{t("rooms.noControls")}</Typography>
+        </div>
+    )
+}
 
 const isBooleanField = (fields: DeviceField[], name: string) =>
     fields.some(item => item.name === name && item.field.type === "binary" && !item.field.read_only)
@@ -326,11 +336,4 @@ const formatAverage = (value: number | undefined, fields: DeviceField[]) => {
     return `${value.toFixed(1)}${unit ? ` ${unit}` : "°"}`
 }
 
-const getDeviceWord = (count: number) => {
-    const lastTwoDigits = count % 100
-    const lastDigit = count % 10
-    if (lastTwoDigits >= 11 && lastTwoDigits <= 14) return "устройств"
-    if (lastDigit === 1) return "устройство"
-    if (lastDigit >= 2 && lastDigit <= 4) return "устройства"
-    return "устройств"
-}
+

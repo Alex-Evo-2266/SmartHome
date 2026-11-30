@@ -5,6 +5,8 @@ import type {
   ExpressionArg,
 } from "@src/entites/automation_v4";
 
+import { useTranslation } from "react-i18next";
+
 import styles from "./ActionParameter.module.scss";
 import { getExpressionPreview } from "../../../../shared/expressionPreview";
 import { usePathDisplayLabel } from "../../../../shared/usePathDisplayLabel";
@@ -17,20 +19,7 @@ interface Props {
   onOpenExpression: () => void;
 }
 
-function getValueTypeLabel(type: string): string {
-  const labels: Record<string, string> = {
-    number: "Число",
-    string: "Строка",
-    boolean: "Логическое",
-    time: "Время",
-    any: "Любой тип",
-    path: "Путь",
-    for_path: "Для пути",
-    enum: "Перечисление",
-  };
 
-  return labels[type] ?? type;
-}
 
 export function ActionParameter({
   parameter,
@@ -38,12 +27,13 @@ export function ActionParameter({
   expressions,
   onOpenExpression,
 }: Props) {
+  const { t } = useTranslation();
   const hasValue = value !== undefined && value !== null;
     const { capabilities } = useActionCommands();
     const formatPath = usePathDisplayLabel();
   const preview = hasValue
     ? getExpressionPreview(value, expressions, capabilities, formatPath)
-    : "Значение не задано";
+    : t("automation.valueNotSet");
 
   return (
     <section className={styles.parameter}>
@@ -54,7 +44,7 @@ export function ActionParameter({
           </span>
 
           <span className={styles.type}>
-            {getValueTypeLabel(parameter.data_type)}
+            {t(`automation.valueTypes.${parameter.data_type}`, { defaultValue: parameter.data_type })}
           </span>
         </div>
       </div>
@@ -74,7 +64,7 @@ export function ActionParameter({
       >
         <span className={styles.expressionContent}>
           <span className={styles.expressionLabel}>
-            {hasValue ? "ВЫРАЖЕНИЕ" : "НАСТРОЙКА ЗНАЧЕНИЯ"}
+            {hasValue ? t("automation.expression.label") : t("automation.expression.configure")}
           </span>
 
           <span className={styles.expressionPreview}>

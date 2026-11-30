@@ -3,6 +3,7 @@ import { TypeFieldWidget, WidgetStoreItem } from '@src/entites/dashboard/types/t
 import { Panel, Typography } from 'alex-evo-sh-ui-kit';
 import { useResolvedData, WidgetProps } from 'alex-evo-web-constructor';
 import { ReactNode } from 'react';
+import i18n from "@src/shared/lib/i18n";
 
 export interface CardWidgetProps {
     title?: string;
@@ -46,15 +47,15 @@ export function CardWidget({ widget, children }: WidgetProps) {
 export const CardWidgetData: WidgetStoreItem = { 
     id: "cardBase", 
     component: CardWidget,
-    name: "базовая карточка",
-    description: "карточка",
+    get name() { return i18n.t("dashboards.widgets.cardBase.name") },
+    get description() { return i18n.t("dashboards.widgets.cardBase.description") },
     children: true,
     settings:[{
         data_name: "title",
         type: TypeFieldWidget.TEXT,
         readonly: true,
-        lable: "title",
+        get lable() { return i18n.t("dashboards.fields.title") },
         sourse: "manula",
-        default: "test_title"
+        get default() { return i18n.t("dashboards.fields.titleDefault") }
     }]
 }

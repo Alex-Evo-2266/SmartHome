@@ -1,6 +1,7 @@
 
 import { ContentBox } from "alex-evo-sh-ui-kit"
 import { useMemo } from "react"
+import { useTranslation } from "react-i18next"
 
 import { DetailDeviceTemplate } from "./Temlate.DetailPage"
 import { FieldHistory } from "../../../../entites/devices/models/history"
@@ -28,6 +29,7 @@ const historyStartDate = new Date(HISTORY_START)
 const SwitchVisual: React.FC<{
     btns: SwitchBtnProps[]
 }> = ({ btns }) => {
+    const { t } = useTranslation()
     const count = btns.length
 
     const panelX = 19
@@ -77,7 +79,7 @@ const SwitchVisual: React.FC<{
                         className="switch-visual-icon__key"
                         role="button"
                         tabIndex={0}
-                        aria-label={`Переключить канал ${index + 1}`}
+                        aria-label={t("devices.toggleChannel", { number: index + 1 })}
                         aria-pressed={btn.value}
                         onClick={() => btn.onChange(!btn.value)}
                         onKeyDown={event => {
@@ -156,6 +158,8 @@ export const DetailDeviceSwitch: React.FC<DeviceDetailProps> = ({
     device,
     onEdit
 }) => {
+
+    const { t } = useTranslation()
 
     const {
         fieldValue: state1Value,
@@ -269,14 +273,14 @@ export const DetailDeviceSwitch: React.FC<DeviceDetailProps> = ({
                     </div>
 
                     <span className="switch-visual__description">
-                        Активные каналы
+                        {t("devices.activeChannels")}
                     </span>
                 </div>
             }
             rightPanel={
                 notUsedField.length > 0 && (
                     <ContentBox
-                        label="other"
+                        label={t("devices.other")}
                         collapsible
                         defaultVisible
                     >

@@ -10,6 +10,7 @@ import { useAutomationAPI } from "@src/entites/automation_v4";
 import { SelectField } from "@src/shared";
 import { Button, Typography } from "alex-evo-sh-ui-kit";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import styles from "./StepSettingsHeader.module.scss";
 import { ExpressionBuilderModal } from "../../expressionBuilder/StartBlock";
@@ -151,6 +152,7 @@ export function ScriptActionStepEditor({
   onExpressionChange,
 }: Props) {
   const { getAutomationAll } = useAutomationAPI();
+  const { t } = useTranslation();
   const { capabilities } = useActionCommands();
   const [automations, setAutomations] = useState<Automation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -171,7 +173,7 @@ export function ScriptActionStepEditor({
         setLoadError(null);
       })
       .catch(() => {
-        if (current) setLoadError("Не удалось загрузить список сценариев");
+        if (current) setLoadError(t("automation.scriptStep.loadError"));
       })
       .finally(() => {
         if (current) setLoading(false);
@@ -179,7 +181,7 @@ export function ScriptActionStepEditor({
     return () => {
       current = false;
     };
-  }, [getAutomationAll]);
+  }, [getAutomationAll, t]);
 
   const selectedTarget = useMemo(
     () => automations.find(item => item.id === scriptStep?.script) ?? null,
@@ -208,7 +210,7 @@ export function ScriptActionStepEditor({
     onChange({
       ...scriptStep,
       script: target.id,
-      label: `Вызвать сценарий: ${target.name}`,
+      label: t("automation.scriptStep.callLabel", { name: target.name }),
       params: buildParams(target, scriptStep.params),
     });
   }, [automation, automations, onChange, scriptStep]);
@@ -217,10 +219,10 @@ export function ScriptActionStepEditor({
 
   const targetRestriction = scriptStep.script
     && createsCycle(automation, scriptStep.script, automations)
-    ? "Выбранный вызов создаёт циклическую зависимость"
+    ? t("automation.scriptStep.cycleError")
     : null;
   const missingTarget = scriptStep.script && !loading && !selectedTarget
-    ? `Сценарий '${scriptStep.script}' удалён или недоступен`
+    ? t("automation.scriptStep.missingTarget", { id: scriptStep.script })
     : null;
 
   const argumentParameters = Object.entries(selectedTarget?.parameters ?? {})
@@ -235,20 +237,20 @@ export function ScriptActionStepEditor({
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <div>
             <Typography type="small" className={styles.eyebrow}>
-              ВЫЗОВ СЦЕНАРИЯ
+              {t("automation.scriptStep.title")}
             </Typography>
             <Typography type="title-2">
-              {selectedTarget?.name ?? "Вызвать сценарий"}
+              {selectedTarget?.name ?? t("automation.scriptStep.defaultName")}
             </Typography>
           </div>
-          <Button type="button" onClick={onDelete}>Удалить</Button>
+          <Button type="button" onClick={onDelete}>{t("common.delete")}</Button>
         </div>
       </header>
 
       <div style={{ display: "grid", gap: 12, padding: "12px 0" }}>
         <SelectField
           border
-          placeholder="Выберите сценарий"
+          placeholder={t("automation.scriptStep.selectPlaceholder")}
           items={availableTargets.map(target => ({
             value: target.id,
             title: target.name,
@@ -256,7 +258,7 @@ export function ScriptActionStepEditor({
           value={scriptStep.script}
           onChange={selectTarget}
         />
-        {loading && <div>Загрузка сценариев...</div>}
+        {loading && <div>{t("automation.scriptStep.loading")}</div>}
         {(loadError || missingTarget || targetRestriction) && (
           <div role="alert">
             {loadError || missingTarget || targetRestriction}
@@ -265,7 +267,7 @@ export function ScriptActionStepEditor({
         {selectedTarget?.description && <div>{selectedTarget.description}</div>}
 
         {selectedTarget && argumentParameters.length === 0 && (
-          <div>У вызываемого сценария нет входных аргументов.</div>
+          <div>{t("automation.scriptStep.noArguments")}</div>
         )}
 
         {argumentParameters.map(parameter => (

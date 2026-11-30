@@ -3,7 +3,10 @@ import { normalizeAutomation } from "@src/entites/automation_v4/helpers/normaliz
 import { useSnackbar } from "@src/shared/lib/hooks/snackbar.hook";
 import { AutomationEditor } from "@src/widgets/Automation_v4/ui/AutomationEditor";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+
+import i18n from "@src/shared/lib/i18n";
 import { v4 as uuidv4 } from "uuid";
 
 type EditorMode = "create" | "edit";
@@ -12,7 +15,7 @@ function createEmptyAutomation(): Automation {
     return {
         schema_version: "1.0",
         id: uuidv4(),
-        name: "Новый сценарий",
+        name: i18n.t("automation.editor.newScenarioDefaultName"),
         description: null,
         trigger: [],
         parameters: {},
@@ -33,6 +36,7 @@ export function AutomationEditorPage({ isCreateRoute = false }: AutomationEditor
     const navigate = useNavigate();
     const {getAutomation, addAutomation, editAutomation, deleteAutomation} = useAutomationAPI();
     const {showSnackbar} = useSnackbar();
+    const { t } = useTranslation();
     const [automation, setAutomation] = useState<null | Automation>(null)
     const [mode, setMode] = useState<EditorMode>(isCreateRoute ? "create" : "edit");
     const [editingId, setEditingId] = useState<string | null>(isCreateRoute ? null : id ?? null);
@@ -101,11 +105,11 @@ export function AutomationEditorPage({ isCreateRoute = false }: AutomationEditor
         const currentAutomation = automationRef.current;
         if (!currentAutomation) return;
         if (!currentAutomation.name.trim()) {
-            showSnackbar("Укажите название сценария");
+            showSnackbar(t("automation.errors.nameRequired"));
             return;
         }
         if (!currentAutomation.id.trim()) {
-            showSnackbar("Не удалось определить идентификатор сценария");
+            showSnackbar(t("automation.errors.idUndefined"));
             return;
         }
 
@@ -120,7 +124,7 @@ export function AutomationEditorPage({ isCreateRoute = false }: AutomationEditor
         } else {
             if (!editingId || editingId !== snapshot.id) {
                 requestInProgress.current = false;
-                showSnackbar("Не удалось определить сценарий для сохранения");
+                showSnackbar(t("automation.errors.saveTargetUndefined"));
                 return;
             }
             setSaving(true);
@@ -131,7 +135,7 @@ export function AutomationEditorPage({ isCreateRoute = false }: AutomationEditor
                 const createdAutomation = await addAutomation(snapshot);
                 const createdId = createdAutomation?.id?.trim();
                 if (!createdId) {
-                    showSnackbar("Сценарий создан, но сервер не вернул его идентификатор");
+                    showSnackbar(t("automation.errors.noIdFromServer"));
                     return;
                 }
 
@@ -146,7 +150,7 @@ export function AutomationEditorPage({ isCreateRoute = false }: AutomationEditor
                 setEditingId(createdId);
                 setMode("edit");
                 skipLoadId.current = createdId;
-                showSnackbar("Сценарий создан");
+                showSnackbar(t("automation.scenarioCreated"));
                 navigate(`/automation/${encodeURIComponent(createdId)}`, {replace: true});
             } else {
                 const updatedAutomation = await editAutomation(snapshot.id, snapshot);
@@ -160,7 +164,7 @@ export function AutomationEditorPage({ isCreateRoute = false }: AutomationEditor
                     savedSnapshot.current = JSON.stringify(updatedAutomation);
                 }
 
-                showSnackbar("Сценарий сохранён");
+                showSnackbar(t("automation.scenarioSaved"));
             }
         } catch {
             // useAutomationAPI reports request failures through the existing snackbar.
@@ -169,7 +173,7 @@ export function AutomationEditorPage({ isCreateRoute = false }: AutomationEditor
             setSaving(false);
             setCreating(false);
         }
-    }, [addAutomation, editAutomation, editingId, mode, navigate, showSnackbar]);
+    }, [addAutomation, editAutomation, editingId, mode, navigate, showSnackbar, t]);
 
     const createNew = useCallback(() => {
         navigate("/automation/new");
@@ -179,13 +183,13 @@ export function AutomationEditorPage({ isCreateRoute = false }: AutomationEditor
         deleteAutomation(automation.id)
     },[deleteAutomation])
 
-    if (!routeReady) return <p>Загрузка сценария…</p>;
+    if (!routeReady) return <p>{t("automation.loadingScenario")}</p>;
 
     if (loadError) {
-        return <p>Не удалось загрузить сценарий. Проверьте подключение и повторите попытку.</p>;
+        return <p>{t("automation.errors.loadScenario")}</p>;
     }
 
-    if (!automation) return <p>Загрузка сценария…</p>;
+    if (!automation) return <p>{t("automation.loadingScenario")}</p>;
 
     return(
         <AutomationEditor

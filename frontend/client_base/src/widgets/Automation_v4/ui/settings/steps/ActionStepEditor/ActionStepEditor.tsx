@@ -10,6 +10,7 @@ import type {
 import { SelectField } from "@src/shared";
 import type { ObjectMap, ObjectNode } from "@src/shared/lib/object-map/types";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import styles from '../StepSettingsHeader.module.scss'
 
@@ -146,6 +147,7 @@ export function ActionStepEditor({
     capabilities,
     loading,
   } = useActionCommands();
+  const { t } = useTranslation();
 
   const {
     actionStep,
@@ -197,13 +199,13 @@ export function ActionStepEditor({
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <div>
             <Typography type="small" className={styles.eyebrow}>
-              НАСТРОЙКИ ДЕЙСТВИЯ
+              {t("automation.actionStep.title")}
             </Typography>
-            <Typography type="title-2">Действие</Typography>
+            <Typography type="title-2">{t("automation.steps.action")}</Typography>
           </div>
 
           <Button type="button" onClick={onDelete}>
-            Удалить
+            {t("common.delete")}
           </Button>
         </div>
       </header>
@@ -217,7 +219,7 @@ export function ActionStepEditor({
       >
         <SelectField
           border
-          placeholder="Выберите команду"
+          placeholder={t("automation.actionStep.selectCommand")}
           items={commands.map(command => ({
             value: command.name,
             title: command.title || command.name,
@@ -226,7 +228,7 @@ export function ActionStepEditor({
           onChange={setCommand}
         />
 
-        {loading && <div>Загрузка команд...</div>}
+        {loading && <div>{t("automation.actionStep.loadingCommands")}</div>}
 
         {commandDefinition && (
           <>
