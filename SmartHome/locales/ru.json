@@ -61,6 +61,7 @@
     "fieldSystemName": "Системное имя",
     "fieldAddress": "Адрес",
     "fieldToken": "Токен",
+    "connectionConfig": "Параметры подключения",
     "fieldTypeGetData": "Способ получения данных",
     "fieldType": "Тип",
     "fieldLow": "Минимум",
@@ -77,7 +78,9 @@
       "fillName": "заполните имя",
       "shortName": "слишком короткое имя",
       "fillAddress": "заполните адрес",
-      "fillToken": "заполните токен"
+      "fillToken": "заполните токен",
+      "fillRequired": "заполните обязательное поле",
+      "invalidNumber": "значение должно быть числом"
     }
   },
   "deviceTypes": {

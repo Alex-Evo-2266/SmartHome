@@ -654,6 +654,14 @@ containers:
 
 Устройство должно быть реализовано как класс, наследующий `BaseDevice`.
 
+Изображение класса устройства (для диалога выбора типа) задаётся через
+`ConfigSchema(class_img="<имя файла>")`. Файл должен лежать в папке `img/`
+модуля: при загрузке модуля он автоматически копируется в
+`media/modules/<папка_модуля>/`, а backend формирует URL
+`/media/modules/<папка_модуля>/<имя файла>`. Подпапка модуля определяется
+автоматически по пакету модуля, поэтому в `class_img` достаточно имени файла
+(указанный вручную префикс папки игнорируется).
+
 Типичный шаблон:
 
 ```python
@@ -667,6 +675,37 @@ class MyDevice(BaseDevice):
         await super().set_value(field_id, value, script=script, save_status=save_status)
         ...
 ```
+
+#### Параметры подключения (connection_config)
+
+Если устройству нужны индивидуальные параметры подключения (идентификаторы,
+ключи, версии протокола и т.п.), они объявляются в `device_config` через
+`connection_fields`:
+
+```python
+from app.schemas.device.config import ConfigSchema, ConnectionConfigField
+
+class MyDevice(BaseDevice):
+    device_config = ConfigSchema(
+        connection_fields=[
+            ConnectionConfigField(name="device_id", required=True, label="ID устройства"),
+            ConnectionConfigField(name="local_key", type="password", required=True),
+            ConnectionConfigField(name="protocol_version", type="select",
+                                  options=["3.3", "3.4"], default="3.3"),
+        ]
+    )
+
+    async def async_init(self):
+        device_id = self.data.connection_config["device_id"]
+        ...
+```
+
+Поддерживаемые типы полей: `text`, `password`, `number`, `boolean`, `select`.
+Общая система передаёт описание полей клиенту (GET `/api-devices/devices/options`),
+строит по нему форму, проверяет обязательность и типы при создании/редактировании
+и сохраняет значения в БД в виде JSON-строки `connection_config`. Значения
+доступны классу устройства через `self.data.connection_config` (dict).
+Смысл параметров полностью определяется самим классом устройства.
 
 Если устройство создаётся динамически (как в Zigbee), код создаёт `AddDeviceSchema`, затем добавляет объект в очередь `__queue__.add("add", object=device)`.
 

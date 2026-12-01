@@ -1,4 +1,4 @@
-import { TypeDeviceField } from "../../../entites/devices"
+import { ConnectionConfig, TypeDeviceField } from "../../../entites/devices"
 
 
 export type FieldData = {
@@ -18,7 +18,7 @@ export type EditDeviceData = {
     name: string
     system_name: string
     address?: string
-    token?: string
+    connection_config?: ConnectionConfig
     type_get_data?: 'pull' | 'push'
     type_command?: string
     fields: FieldData[]
@@ -29,7 +29,7 @@ export type EditDeviceDataSendSchema = {
     name: string
     system_name: string
     address?: string
-    token?: string
+    connection_config?: ConnectionConfig
     type_get_data?: 'pull' | 'push'
     type_command?: string
     fields: FieldData[]

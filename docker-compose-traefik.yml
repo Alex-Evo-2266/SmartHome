@@ -138,6 +138,16 @@ services:
       - "traefik.http.routers.device_locales_https.tls=true"
       - "traefik.http.routers.device_locales_https.service=device"
       - "traefik.http.routers.device_locales_https.priority=100"
+      # статика модулей (изображения классов устройств) — публичный доступ
+      - "traefik.http.routers.device_media_http.rule=PathPrefix(`/media/modules/`)"
+      - "traefik.http.routers.device_media_http.entrypoints=web"
+      - "traefik.http.routers.device_media_http.service=device"
+      - "traefik.http.routers.device_media_http.priority=100"
+      - "traefik.http.routers.device_media_https.rule=PathPrefix(`/media/modules/`)"
+      - "traefik.http.routers.device_media_https.entrypoints=websecure"
+      - "traefik.http.routers.device_media_https.tls=true"
+      - "traefik.http.routers.device_media_https.service=device"
+      - "traefik.http.routers.device_media_https.priority=100"
       # websocket
       - "traefik.http.routers.device_ws.rule=PathPrefix(`/ws/base`)"
       - "traefik.http.routers.device_ws.service=device_ws"

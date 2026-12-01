@@ -7,7 +7,8 @@ import i18n from "@src/shared/lib/i18n"
 import { EditType } from "./editType"
 import { FieldList } from "./fieldList"
 import { MODAL_ROOT_ID } from "../../../const"
-import { DeviceClassOptions, DeviceSchema, DeviceSerializeFieldSchema } from "../../../entites/devices"
+import { ConnectionConfig, DeviceClassOptions, DeviceSchema, DeviceSerializeFieldSchema } from "../../../entites/devices"
+import { ConnectionConfigFields, getInitConnectionConfig, validateConnectionConfig } from "../../../features/Device"
 import { SelectRoom } from "../../../features/Room"
 import { useEditDevice } from "../api/editDevice"
 import { EditDeviceData, FieldData } from "../models/editDeviceSchema"
@@ -39,7 +40,6 @@ function getInitData(data:DeviceSchema):EditDeviceData{
         name: data.name,
         system_name: data.system_name,
         address: data.address,
-        token: data.token,
         type_get_data: data.type_get_data,
         fields: data.fields?.map(serializeField) ?? [],
         room: data.room
@@ -61,10 +61,6 @@ const validDevice = (data:EditDeviceData, option:DeviceClassOptions) => {
     {
         errors.address = i18n.t("devices.validation.fillAddress")
     }
-    if(option.token && data.token && data.token.length === 0)
-    {
-        errors.token = i18n.t("devices.validation.fillToken")
-    }
     return errors
 }
 
@@ -72,14 +68,19 @@ export const DeviceEditDialog:React.FC<DeviceDataProps> = ({data, onHide, option
     const { t } = useTranslation()
 
     const [fields, setFields] = useState<FieldData[]>(getInitData(data).fields)
+    const [connectionConfig, setConnectionConfig] = useState<ConnectionConfig>(
+        getInitConnectionConfig(option.connection_fields, data.connection_config)
+    )
     const [errors, setErrors] = useState<{[key:string]:string}>({})
+    const [connectionErrors, setConnectionErrors] = useState<Record<string, string>>({})
     const {editDevice} = useEditDevice()
     const form = useRef<FormRef<EditDeviceData>>(null)
 
     useEffect(() => {
         const initData = getInitData(data)
         setFields(initData.fields)
-    }, [data])
+        setConnectionConfig(getInitConnectionConfig(option.connection_fields, data.connection_config))
+    }, [data, option])
 
     const changeRoom = (roomName: string) => {
         if(roomName == "")
@@ -90,17 +91,24 @@ export const DeviceEditDialog:React.FC<DeviceDataProps> = ({data, onHide, option
 
     const finishHandler = useCallback(async(value: EditDeviceData)=>{
         const errors = validDevice({...value, fields}, option)
+        const connectionError = validateConnectionConfig(
+            option.connection_fields,
+            connectionConfig,
+            i18n.t("devices.validation.fillRequired"),
+            i18n.t("devices.validation.invalidNumber")
+        )
         setErrors(errors)
-        if(Object.keys(errors).length === 0)
+        setConnectionErrors(connectionError)
+        if(Object.keys(errors).length === 0 && Object.keys(connectionError).length === 0)
         {
-            const saved = await editDevice({...value, class_device: data.class_device, type: data.type, fields: fields}, data.system_name)
+            const saved = await editDevice({...value, connection_config: connectionConfig, class_device: data.class_device, type: data.type, fields: fields}, data.system_name)
             if(!saved)
                 return
 
             await loadData()
             onHide()
         }
-    },[option, data, onHide, editDevice, fields, loadData])
+    },[option, data, onHide, editDevice, fields, connectionConfig, loadData])
 
     const save = useCallback(() => {
         form.current?.submit()
@@ -113,7 +121,6 @@ export const DeviceEditDialog:React.FC<DeviceDataProps> = ({data, onHide, option
                     <Form.TextInput name="name" border placeholder={t("devices.fieldName")}/>
                     <Form.TextInput name="system_name" border placeholder={t("devices.fieldSystemName")}/>
                     {option.address? <Form.TextInput name="address" border placeholder={t("devices.fieldAddress")}/>:<TextField readOnly border placeholder={t("devices.fieldAddress")} name="address" value={data.address}/>}
-                    {option.token? <Form.TextInput name="token" border placeholder={t("devices.fieldToken")}/>:<TextField readOnly border placeholder={t("devices.fieldToken")} name="token" value={data.token}/>}
                     {option.type_get_data? <Form.SelectInput container={document.getElementById(MODAL_ROOT_ID)} items={['pull', 'push']} name="type_get_data" border placeholder={t("devices.fieldTypeGetData")}/>:<TextField readOnly border placeholder={t("devices.fieldTypeGetData")} name="type_get_data" value={data.type_get_data}/>}
                     <FieldList 
                         fields={fields} 
@@ -124,6 +131,18 @@ export const DeviceEditDialog:React.FC<DeviceDataProps> = ({data, onHide, option
                     <SelectRoom value={form.current?.getValues().room ?? ""} onChange={changeRoom}/>
                 </Form>
             </ContentBox>
+            {
+                option.connection_fields && option.connection_fields.length > 0 &&
+                <ContentBox label={t("devices.connectionConfig")}>
+                    <ConnectionConfigFields
+                        fields={option.connection_fields}
+                        value={connectionConfig}
+                        onChange={setConnectionConfig}
+                        errors={connectionErrors}
+                        container={document.getElementById(MODAL_ROOT_ID)}
+                    />
+                </ContentBox>
+            }
         </FullScreenTemplateDialog>
     )
 }

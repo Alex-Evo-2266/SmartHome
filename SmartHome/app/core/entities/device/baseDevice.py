@@ -106,7 +106,7 @@ class BaseDevice(IDevice, metaclass=DeviceMeta, use=False):
 			self.data.status,
 			self.data.type_command,
 			self.data.type_get_data,
-			self.data.token,
+			self.data.connection_config,
 			self.data.address,
 			init_device=False
 			)

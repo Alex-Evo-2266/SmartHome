@@ -43,7 +43,7 @@ export enum StatusDevice {
     class_device: string;
     type: string;
     address?: string;
-    token?: string;
+    connection_config?: Record<string, unknown> | null;
     type_command: ReceivedDataFormat;
     type_get_data: DeviceGetData;
     status: StatusDevice;

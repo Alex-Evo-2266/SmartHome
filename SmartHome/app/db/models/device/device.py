@@ -13,7 +13,7 @@ class Device(ormar.Model):
 	class_device: str = ormar.String(max_length=200)
 	type: Optional[str] = ormar.String(max_length=200, nullable=True)
 	address: Optional[str] = ormar.String(max_length=200, nullable=True)
-	token: Optional[str] = ormar.String(max_length=200, nullable=True)
+	connection_config: Optional[str] = ormar.String(max_length=2000, nullable=True)
 	type_command: ReceivedDataFormat = ormar.String(max_length=200, default=ReceivedDataFormat.JSON)
 	type_get_data: DeviceGetData = ormar.String(max_length=200, default=DeviceGetData.PUSH)
 	status: DeviceStatusField = ormar.String(max_length=200, default=DeviceStatusField.LINK)

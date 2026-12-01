@@ -1,5 +1,19 @@
 
 
+export type ConnectionConfigFieldType = 'text' | 'password' | 'number' | 'boolean' | 'select'
+
+export type ConnectionConfigField = {
+    name: string
+    type: ConnectionConfigFieldType
+    label?: string | null
+    description?: string | null
+    required: boolean
+    default?: unknown
+    options?: string[] | null
+}
+
+export type ConnectionConfig = Record<string, unknown>
+
 export type ChangeField = {
     creation:boolean
     deleted: boolean
@@ -21,7 +35,7 @@ export type ChangeField = {
 
 export type OptionSchema = {
     address: boolean
-	token: boolean
+	connection_fields?: ConnectionConfigField[]
 	type_get_data: boolean
 	fields_creation: boolean
 	fields_change: ChangeField

@@ -61,6 +61,7 @@
     "fieldSystemName": "System name",
     "fieldAddress": "Address",
     "fieldToken": "Token",
+    "connectionConfig": "Connection settings",
     "fieldTypeGetData": "Data retrieval method",
     "fieldType": "Type",
     "fieldLow": "Minimum",
@@ -77,7 +78,9 @@
       "fillName": "fill in the name",
       "shortName": "name is too short",
       "fillAddress": "fill in the address",
-      "fillToken": "fill in the token"
+      "fillToken": "fill in the token",
+      "fillRequired": "fill in the required field",
+      "invalidNumber": "value must be a number"
     }
   },
   "deviceTypes": {

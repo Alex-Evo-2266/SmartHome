@@ -16,7 +16,7 @@ MODULES_DIR = os.path.join(MEDIA_DIR, 'modules')
 AUTOMATION_DIR = os.path.join(CONFIG_DIR, 'automation')
 
 MODULS_DIR = os.path.join(BASE_DIR, "app","moduls","moduls")
-MODULES_URL = '/media/device/modules/'
+MODULES_URL = '/media/modules/'
 
 DEFAULT_SEND_INTERVAL = 6
 DEFAULT_SEND_SERVER_DATA_INTERVAL = 30

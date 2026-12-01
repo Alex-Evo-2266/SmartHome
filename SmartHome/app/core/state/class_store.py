@@ -39,7 +39,10 @@ class DeviceClasses:
 
     # Создание экземпляра устройства по имени класса и данным
     def get_device(self, class_name: str, data: DeviceSerializeSchema) -> IDevice:
-        logger.info(f"Creating device from class '{class_name}' with data: {data.dict()}")
+        safe_data = data.dict()
+        if safe_data.get("connection_config"):
+            safe_data["connection_config"] = "***"  # не логируем секреты подключения
+        logger.info(f"Creating device from class '{class_name}' with data: {safe_data}")
         device_class = self.get(class_name)  # Используем метод get для упрощения
         device = device_class(**data.dict())  # Преобразуем данные в параметры
         logger.info(f"Created device: {device}")

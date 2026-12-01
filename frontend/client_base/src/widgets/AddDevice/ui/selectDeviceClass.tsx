@@ -17,7 +17,7 @@ export const SelectDeviceDialog:React.FC<addDeviceDialogProps> = ({onHide, onCha
             {
                 options && options.map((item, index)=>{
                     return(
-                        <ListItem onClick={()=>onChange(item)} hovered icon={<img src={item.class_img} alt="device-icon"/>} header={item.class_name} key={`item-${index}`}></ListItem>
+                        <ListItem onClick={()=>onChange(item)} hovered icon={item.class_img?<img src={item.class_img} alt="device-icon"/>:undefined} header={item.class_name} key={`item-${index}`}></ListItem>
                     )
                 })
             }

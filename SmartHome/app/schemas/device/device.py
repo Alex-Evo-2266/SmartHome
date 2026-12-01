@@ -48,7 +48,7 @@ class DeviceSerializeSchema(BaseModel):
 	class_device: str
 	type: Optional[str] = None
 	address: Optional[str] = None
-	token: Optional[str] = None
+	connection_config: Dict[str, Any] = Field(default_factory=dict)
 	type_command: ReceivedDataFormat
 	type_get_data: DeviceGetData
 	status: StatusDevice = StatusDevice.UNKNOWN

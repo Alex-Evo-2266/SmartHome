@@ -1,3 +1,5 @@
+import json
+
 from app.db.models.device.device import Device, DeviceField
 from app.db.models.room.room import Room
 from app.schemas.device.device import DeviceSerializeSchema, DeviceSerializeFieldSchema
@@ -14,6 +16,23 @@ def get_room_name(room: Room | None):
     if room is None:
         return None
     return room.name
+
+def parse_connection_config(raw: str | None) -> dict:
+    """
+    Преобразует JSON-строку конфигурации подключения из БД в объект.
+    Возвращает пустой объект при отсутствии или повреждении данных.
+    """
+    if not raw:
+        return {}
+    try:
+        data = json.loads(raw)
+    except (ValueError, TypeError):
+        logger.warning("Failed to parse connection_config from database, using empty config.")
+        return {}
+    if not isinstance(data, dict):
+        logger.warning("connection_config in database is not an object, using empty config.")
+        return {}
+    return data
 
 async def serialize_device(device: Device | None, fields_include: bool = False) -> DeviceSerializeSchema | None:
     """
@@ -51,7 +70,7 @@ async def serialize_device(device: Device | None, fields_include: bool = False) 
         class_device=device.class_device,
         type=device.type,
         address=device.address,
-        token=device.token,
+        connection_config=parse_connection_config(device.connection_config),
         type_command=device.type_command,
         type_get_data=device.type_get_data,
         status=map_status(device.status),

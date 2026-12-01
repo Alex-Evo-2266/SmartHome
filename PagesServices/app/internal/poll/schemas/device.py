@@ -1,6 +1,6 @@
 from enum import Enum
 from pydantic import BaseModel
-from typing import Optional, List, Dict
+from typing import Optional, List, Dict, Any
 from .enums import ReceivedDataFormat, TypeDeviceField, StatusDevice, DeviceGetData, DeviceStatusField
 
 class DeviceInitFieldSchema(BaseModel):
@@ -37,7 +37,7 @@ class DeviceSerializeSchema(BaseModel):
 	class_device: str
 	type: str
 	address: Optional[str] = None
-	token: Optional[str] = None
+	connection_config: Dict[str, Any] = dict()
 	type_command: ReceivedDataFormat
 	type_get_data: DeviceGetData
 	status: StatusDevice = StatusDevice.UNKNOWN

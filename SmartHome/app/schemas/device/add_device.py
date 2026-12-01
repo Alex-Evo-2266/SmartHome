@@ -1,6 +1,6 @@
 from enum import Enum
-from pydantic import BaseModel
-from typing import Optional, List, Dict
+from pydantic import BaseModel, Field
+from typing import Optional, List, Dict, Any
 from app.schemas.device.enums import ReceivedDataFormat, TypeDeviceField, DeviceGetData, DeviceFieldCategory, FieldGetDataType
 
 class AddDeviceFieldSchema(BaseModel):
@@ -28,7 +28,7 @@ class AddDeviceSchema(BaseModel):
 	class_device: str
 	type: Optional[str] = None
 	address: Optional[str] = "virtual"
-	token: Optional[str] = None
+	connection_config: Dict[str, Any] = Field(default_factory=dict)
 	type_command: ReceivedDataFormat = ReceivedDataFormat.JSON
 	type_get_data: DeviceGetData = DeviceGetData.PUSH
 	fields: List[AddDeviceFieldSchema]
