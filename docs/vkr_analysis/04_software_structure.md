@@ -4,7 +4,7 @@
 
 ## 1. Общая структура проекта
 
-Проект — монорепозиторий из шести Python-сервисов (FastAPI), двух frontend-приложений (React) и модульной подсистемы:
+Проект — монорепозиторий из пяти Python-сервисов (FastAPI), двух frontend-приложений (React) и модульной подсистемы:
 
 ``` text
 SmartHome/
@@ -14,7 +14,6 @@ SmartHome/
 │   ├── EmailService/          # email_service — отправка писем по очереди RabbitMQ
 │   └── auth-service-frontend/ # client_auth — страница входа
 ├── PagesServices/             # page_service — страницы модулей, дашборды
-├── ScriptServices/            # script_service — узловые скрипты
 ├── ModuleManeger/server/      # modules_manager — управление docker-модулями
 ├── frontend/client_base/      # основное SPA
 ├── modules_core/              # Python-модули ядра (внутрипроцессные)
@@ -50,7 +49,6 @@ SmartHome/
 | `device_type.router` | `/api-devices/device-types` | CRUD типов устройств, `set_main` |
 | `history.router` | `/api-devices/stories` | история значений поля/устройства |
 | `room.router` | `/api-devices/rooms` | CRUD комнат, привязка устройств, групповое `set/value` |
-| `automation.router` | `/api-devices/automation` | (legacy) автоматизации БД-модели |
 | `automation_v4.router` | `/api-devices/automation-v4` | актуальные автоматизации (YAML), run/enable/call-targets/action_commands/expression-capabilities |
 | `locales.router` | `/api-devices/locales` | файлы локализации (публично) |
 | `router_config` | `/api-devices` (тег `device-config`) | конфигурация сервиса, генерируется `config_lib` |
@@ -98,7 +96,6 @@ SmartHome/
 | `device_action_handler`, `COMMANDS` | `core/entities/automation/device_action_handler.py` | реестр команд действий (`register_command`), обработчик `set_value_handler`, endpoint `action_commands` |
 | `automation_dependencies` | `core/entities/automation/automation_dependencies.py` | валидация графа вызовов сценариев (защита от циклов), `iter_script_calls`, `get_call_target_error` |
 | `AutomationStorage` | `db/repositories/automation_v4/automation_io.py` | YAML-хранилище сценариев (атомарная запись, fcntl-блокировка) |
-| (legacy) | `core/entities/automation/automation.py`, `run_automation.py`, `register.py` | старый движок автоматизаций БД-модели |
 
 ### 2.5. Слой runtime (`app/core/runtime`)
 
@@ -108,13 +105,13 @@ SmartHome/
 | `device_poll` | `core/runtime/device/polling_device.py` | периодический опрос pull-устройств (цикл `loop`, ключ `LOOP_DEVICE_POLLING`) |
 | `device_listener` | `core/runtime/device/listener.py` | обработчик очереди `deviceSetValue` → `__queue__.add("set_value", ...)` |
 | `send_device_data` / `send_device_patch_data` | `core/runtime/device/send.py` | WebSocket-рассылка (полный срез по интервалу `SEND_DEVICE_CONF` + патчи по подписке) |
-| `sender_device/room/service/script` | `core/runtime/*/send_rabbitmq.py` | FanoutSender-издатели в RabbitMQ (обменники device/room/service, очередь scriptData) |
+| `sender_device/room/service` | `core/runtime/*/send_rabbitmq.py` | FanoutSender-издатели в RabbitMQ (обменники device/room/service) |
 | `setDataService` | `core/runtime/module/listener.py` | обработчик очереди `deviceServerReturnData` → `IBaseService.on_load_data` |
 | `DeviceHistoryWriter` | `core/runtime/history/writer.py` | буферизированная запись истории в таблицу `values` |
 
 ### 2.6. Слой БД (`app/db`, `app/schemas`)
 
-- `app/db/models/` — ormar-модели (`Device`, `DeviceField`, `Value`, `Room`, `TypeDevice`, `FieldTypeDevice`, legacy-автоматизации).
+- `app/db/models/` — ormar-модели (`Device`, `DeviceField`, `Value`, `Room`, `TypeDevice`, `FieldTypeDevice`).
 - `app/db/repositories/` — функции репозиториев по операциям (`create.py`, `read.py`, `update.py`, `delete.py`, `value.py` и т.п.) — тонкий слой над ormar без единого класса-репозитория.
 - `app/db/mappers/`, `app/db/cache/` — преобразования моделей в схемы, кэширование.
 - `app/schemas/` — pydantic-схемы API и доменных объектов (`DeviceSchema`, `DeviceSerializeSchema`, `AutomationSchema` и др.) + enum'ы (`app/schemas/device/enums.py`).
@@ -168,22 +165,14 @@ SmartHome/
 - `pkg/email` — отправка задач в очередь `email` для EmailService; `pkg/rabitmq`, `pkg/ormar`.
 - `configuration/initialization/` — инициализация привилегий, базовых ролей и admin-пользователя (`initPriviege`, `ADMIN_BASE_LOGIN/ADMIN_BASE_PASSWORD`).
 
-### 4.2. script_service (`ScriptServices/app`)
-
-- `internal/script/` — модели (`Script`, `ScriptNode`, `ScriptEdge`), роуты `/api-scripts/scripts`, схемы, сериализация.
-- `internal/expression_parser/` — собственный интерпретатор выражений: `grammar.py`, `tokens.py`, `ast.py`, `evaluator.py`, `context.py`.
-- `internal/run_script/` — исполнение: `run.py`, `run_script.py`, `context_build.py`, `context_store.py`, `methods/`.
-- `internal/listener/` — слушатели RabbitMQ (`listener.py`, `device.py`, `room.py`, `script.py`, `handlers/`) — очередь `scriptData` и события устройств/комнат для триггеров скриптов.
-- `internal/device/` — представление устройств, `internal/sender/` — отправка команд, `configuration/{loop, queue, routes}`.
-
-### 4.3. page_service (`PagesServices/app`)
+### 4.2. page_service (`PagesServices/app`)
 
 - `internal/pages/` — страницы модулей: `classes/BaseModules.py`, `ModulesMeta`, `logic/{get_page, get_menu, get_navigation, get_router, get_dialog, modulesArray}.py`, `serialize/` (форматирование web-конструктора), роуты `/api-pages/pages`.
 - `internal/dashboard/` — актуальные дашборды: `models/dashboard.py` (`UserDashboard`), `schemas/dashboard.py` (дерево компонентов, actions, data-bindings), `storage/dashboard_storage.py` (YAML, global/users, перекрытие глобальных), роуты `/api-pages/dashboard`.
-- `internal/dashboard/old/` — предыдущая версия дашбордов (legacy).
+- `internal/dashboard/old/` — предыдущая версия дашбордов: каталог присутствует в коде, но его роуты не зарегистрированы (`PagesServices/app/configuration/routes/__init__.py` подключает только `pages`, `dashboard` и роуты модулей) — неиспользуемый остаточный код.
 - `internal/listener/`, `internal/poll/`, `internal/senderPoll/` — приём событий устройств по RabbitMQ для отображения на дашбордах.
 
-### 4.4. modules_manager (`ModuleManeger/server/app`)
+### 4.3. modules_manager (`ModuleManeger/server/app`)
 
 - `internal/module/routes/{modules, modules_core, core}.py` — API управления.
 - `internal/module/{run_module, delete, install_module_core, active_modules, restart, get_by_label}.py` — логика docker compose, реестр активных модулей, кэши модулей.
@@ -196,16 +185,16 @@ SmartHome/
 | Слой | Содержимое | Назначение |
 |---|---|---|
 | `app` | `App.tsx`, `main.tsx`, `routs.tsx`, `store/` | инициализация, маршрутизация (React Router), Redux store, WS-подписки |
-| `pages` | `Home`, `Device`, `DeviceDetail`, `Automations`, `AutomationEditor`, `Room`, `Scripts`, `Dashboards`, `Manager`, `Settings`, `modules`, `Root` | страницы приложения |
-| `widgets` | `DeviceCard`, `AutomationCard`, `Automation_v4`, `AddDevice`, `EditDevice`, `Navigation`, `Dashboard`, `ServerConfig`, `ScriptCard` | композиционные блоки UI |
+| `pages` | `Home`, `Device`, `DeviceDetail`, `Automations`, `AutomationEditor`, `Room`, `Dashboards`, `Manager`, `Settings`, `modules`, `Root` | страницы приложения |
+| `widgets` | `DeviceCard`, `Automation_v4`, `AddDevice`, `EditDevice`, `Navigation`, `Dashboard`, `ServerConfig` | композиционные блоки UI |
 | `features` | `Dashboard`, `Device`, `Room` | действия пользователя (feature-компоненты) |
-| `entites` | `devices`, `rooms`, `automation`, `automation_v4`, `dashboard`, `script`, `moduleManager`, `modulePages`, `navigation` | модели, API-клиенты, Redux-reducers, хуки (`hooks/update_device_data`), селекторы |
+| `entites` | `devices`, `rooms`, `automation_v4`, `dashboard`, `moduleManager`, `modulePages`, `navigation` | модели, API-клиенты, Redux-reducers, хуки (`hooks/update_device_data`), селекторы |
 | `shared` | `api/baseAPI.ts`, `lib/hooks/webSocket.hook`, `ui`, `types`, `img` | базовый HTTP-клиент, WebSocket-хук (обработка `device-send`, `device-send-patch`), общие типы и UI |
 
 Особенности:
 
 - аутентификация через библиотеку `alex-evo-sh-auth` (`useAuth`, `ProtectGate`, `CallbackPage`) — OAuth-флоу с редиректом на `/auth-service`;
-- UI на собственном ките `alex-evo-sh-ui-kit`; дашборды — `alex-evo-web-constructor`; редактор скриптов — `@xyflow/react`; графики истории — chart.js; интернационализация — i18next;
+- UI на собственном ките `alex-evo-sh-ui-kit`; дашборды — `alex-evo-web-constructor`; графики истории — chart.js; интернационализация — i18next;
 - связанные npm-пакеты разрабатываются в соседних репозиториях `/home/alex/Project/alex-evo-sh-ui-kit` и `/home/alex/Project/alex-evo-sh-auth`.
 
 ## 6. Механизмы обработки событий и команд (сводка)
@@ -214,7 +203,7 @@ SmartHome/
 |---|---|
 | Событийная шина состояния (внутри процесса) | pub/sub в `DeviceStatusStore`/`RoomStateStore` (`subscribe_patch*`, `subscribe_snapshot*`) — события `DevicePatch`, `DeviceSnapshot`, `RoomDevicePatch` |
 | Рассылка клиентам | `WebSocketMenager.send_information(type, data)` по `/ws/base`; периодический срез + патчи (`core/runtime/device/send.py`) |
-| Межсервисные события | RabbitMQ fanout-обменники (`sender_device/room/service`), очереди (`sender_script`, listeners) |
+| Межсервисные события | RabbitMQ fanout-обменники (`sender_device/room/service`) и очереди-слушатели (`deviceSetValue`, `deviceServerReturnData`) |
 | Команды устройствам | REST `set_status` → `connect_store` → транспорт модуля; либо очередь `deviceSetValue` → `device_listener` → `__queue__` |
 | Фоновые задачи | `loop` (loop_lib) — периодические задачи (`device_poll`, `send_device_data`); APScheduler — датированные/интервальные задачи (автоматизации); `__queue__` — очередь команд |
 | Обработка событий устройств | MQTT-колбэки `MqttService` → `device_set_value` → `FieldBase.set` → `device_store.apply_patch` |
@@ -226,9 +215,9 @@ flowchart TB
     subgraph FE["Frontend: frontend/client_base (React SPA)"]
         direction TB
         FE_APP["app: routs.tsx, store (Redux)"]
-        FE_PAGES["pages: Device, Room, Automations, AutomationEditor, Scripts, Dashboards, Manager, Settings"]
-        FE_WIDGETS["widgets: DeviceCard, AddDevice, EditDevice, Navigation, ServerConfig"]
-        FE_ENT["entites: devices, rooms, automation_v4, dashboard, script, moduleManager"]
+        FE_PAGES["pages: Device, Room, Automations, AutomationEditor, Dashboards, Manager, Settings"]
+        FE_WIDGETS["widgets: DeviceCard, Automation_v4, AddDevice, EditDevice, Navigation, Dashboard, ServerConfig"]
+        FE_ENT["entites: devices, rooms, automation_v4, dashboard, moduleManager"]
         FE_SHARED["shared: baseAPI, webSocket.hook"]
         FE_APP --> FE_PAGES --> FE_WIDGETS --> FE_ENT --> FE_SHARED
     end
@@ -238,7 +227,7 @@ flowchart TB
         subgraph DEV_API["Слой API"]
             R_DEVICE["api/device, api/device_type, api/history"]
             R_ROOM["api/room"]
-            R_AUTO["api/automation_v4 (+ legacy api/automation)"]
+            R_AUTO["api/automation_v4"]
             R_CONF["pkg/config (config_lib)"]
             WS["api/websocket /ws/base → WebSocketMenager"]
         end
@@ -274,15 +263,6 @@ flowchart TB
         A_INIT["configuration/initialization: initPriviege, admin"]
     end
 
-    subgraph SCR["script_service: ScriptServices/app"]
-        S_SCRIPT["internal/script: Script, ScriptNode, ScriptEdge + API /api-scripts/scripts"]
-        S_PARSE["internal/expression_parser: grammar, ast, evaluator"]
-        S_RUN["internal/run_script: run, context_store, methods"]
-        S_LIST["internal/listener: script/device/room listeners (RabbitMQ)"]
-        S_SCRIPT --> S_PARSE --> S_RUN
-        S_LIST --> S_RUN
-    end
-
     subgraph PGS["page_service: PagesServices/app"]
         P_PAGES["internal/pages: pages/menu/navigation модулей (JSON)"]
         P_DASH["internal/dashboard: DashboardStorage (YAML), UserDashboard, API /api-pages/dashboard"]
@@ -304,7 +284,6 @@ flowchart TB
     FE -- "REST /api-*, WebSocket /ws/base" --> DEV
     FE -- "OAuth2 редиректы" --> AUTH
     DEV -- "fanout-события, команды" --> RMQ
-    SCR -- "очередь scriptData" --> RMQ
     RMQ -- "подписка: exchangeDeviceData, exchangeServiceData" --> PGS
     RMQ -- "подписка: exchangeServiceData" --> DMODS
     COREM -- "MQTT pub/sub" --> MQTTB
@@ -314,5 +293,5 @@ flowchart TB
 Пояснения к схеме:
 
 - Стрелки внутри `device_service` показывают зависимости слоёв: API зависит от ядра состояния, ядро — от слоя данных и модулей.
-- `script_service` и `page_service` получают данные устройств через RabbitMQ (события от `device_service`), не через прямые вызовы.
+- `page_service` получает данные устройств и сервисов модулей через RabbitMQ (fanout-обменники от `device_service`), не через прямые вызовы.
 - `auth_service` связан с остальными сервисами только через Traefik forwardauth (на схеме не показан для читаемости; см. `01_architecture.md`).

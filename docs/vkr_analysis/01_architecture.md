@@ -33,11 +33,9 @@ docker compose --env-file .env \
 | `auth_service` | `AuthService/SmartHomeAuth` (FastAPI) | 8004 | Аутентификация, OAuth2 (PKCE), SSO, пользователи, роли, привилегии; endpoint'ы проверки для forwardauth |
 | `email_service` | `AuthService/EmailService` (FastAPI) | 8005 | Отправка email по сообщениям из очереди RabbitMQ `email` |
 | `page_service` | `PagesServices/` (FastAPI) | 8007 | Страницы модулей, навигация, меню, дашборды (web-конструктор) |
-| `script_service` | `ScriptServices/` (FastAPI) | 8008 | Узловые скрипты (Script/ScriptNode/ScriptEdge), исполнение, слушает очередь `scriptData` |
 | `modules_manager` | `ModuleManeger/server` (FastAPI) | 8005 | Управление модулями: установка/запуск/остановка docker-модулей через Docker API (`/var/run/docker.sock`), данные по модулям ядра и контейнерам |
 | `sh_db` | образ `mariadb` | 3306 (внутр.) | БД `SmartHome` (device_service) |
 | `sh_auth_db` | образ `mariadb` | 3306 | БД `SmartHomeAuth` (auth_service) |
-| `sh_db_script` | образ `mariadb` | 3306 | БД `SmartHomeScript` (script_service) |
 | `sh_page_db` | образ `mariadb` | 3306 | БД `SmartHomePage` (page_service) |
 | `rabbitmq` | `rabbitmq:3-management` | 5672, 15600 (mgmt) | Брокер сообщений для межсервисного обмена |
 | `mosquitto` | `mosquitto/Dockerfile` | 1883 (наружу 1884) | MQTT-брокер для обмена с устройствами |
@@ -56,7 +54,6 @@ docker compose --env-file .env \
 | `/api-devices` | device_service | `device.py` (`/devices`), `device_type.py` (`/device-types`), `history.py` (`/stories`), `room.py` (`/rooms`), `automation.py` (`/automation`), `automation_v4.py` (`/automation-v4`), `locales` (`/locales`), конфиг-роутер (`config_lib`, тег `device-config`) |
 | `/api-auth` | auth_service | `login`, `sso`, `oauth`, `client`, `session`, `user`, `role`, `privilege`, `settings`, `locales` (`AuthService/SmartHomeAuth/app/configuration/routes/__init__.py`) |
 | `/api-pages` | page_service | `pages.py` (`/pages`), `dashboard.py` (`/dashboard`) |
-| `/api-scripts` | script_service | `script.py` (`/scripts`) |
 | `/api-modules-manager` | modules_manager | `modules.py` (`/modules`), `modules_core.py` (`/modules-core`), `core.py` (`/core`) |
 | `/api-email` | email_service | внутренние роуты EmailService |
 
@@ -64,7 +61,7 @@ docker compose --env-file .env \
 
 Механизм определён в `AuthService/docker-compose-auth.yml` (labels `auth_service`):
 
-- `auth_oauth` → `http://auth_service:8004/api-auth/oauth/check` — применяется к `/api-devices`, `/api-pages`, `/api-scripts`, `/api-email`, `/api-modules-manager`;
+- `auth_oauth` → `http://auth_service:8004/api-auth/oauth/check` — применяется к `/api-devices`, `/api-pages`, `/api-email`, `/api-modules-manager`;
 - `auth_sso` → `/api-auth/sso/check`;
 - `auth` → `/api-auth/api/check` (обычная проверка);
 - `moduleauth` → `/api-auth/oauth/module-service/check` — для iframe-модулей (передаёт Cookie, X-Original-Uri).
@@ -86,14 +83,13 @@ Frontend-подписка: `frontend/client_base/src/shared/lib/hooks/webSocket.
 
 Параметры в `.env`; подключение в `SmartHome/app/lifespan/start_senders.py`, слушатели в `SmartHome/app/lifespan/listener.py`, обёртки — `SmartHome/app/pkg/deps/rabitmq.py` (библиотека `shared_lib/common_libs/rabitmq`).
 
-Издатели device_service (все — fanout-обменники, кроме script):
+Издатели device_service (все — fanout-обменники):
 
 | Обменник/очередь | Переменная | Направление | Содержимое |
 |---|---|---|---|
 | `exchangeDeviceData` (`EXCHANGE_DEVICE_DATA`) | pub | device_service → подписчики (page_service, docker-модули) | полные данные устройств и патчи состояний (`sender_device`, `SmartHome/app/core/runtime/device/send_rabbitmq.py`) |
 | `exchangeRoomData` (`EXCHANGE_ROOM_DATA`) | pub | device_service → подписчики | данные комнат (`sender_room`) |
 | `exchangeServiceData` (`EXCHANGE_SERVICE_DATA`) | pub | device_service → подписчики | данные сервисов модулей (`sender_service`, подписка на `servicesDataPoll[SERVICE_DATA_POLL]`) |
-| очередь `scriptData` (`DATA_SCRIPT`) | pub | device_service → script_service | события для запуска скриптов (`sender_script`) |
 | очередь `deviceSetValue` (`DEVICE_VALUE_SEND`) | sub | внешние сервисы → device_service | команды установки значений полей устройств: `device_listener` → `__queue__.add("set_value", ...)` (`SmartHome/app/core/runtime/device/listener.py`) |
 | очередь `deviceServerReturnData` (`DATA_LISTEN_QUEUE`) | sub | модули/сервисы → device_service | загрузка данных сервисов: `setDataService` (`SmartHome/app/core/runtime/module/listener.py`) |
 | очередь `email` (`EMAIL_QUEUE`) | pub/sub | auth_service → email_service | задачи отправки email |
@@ -145,7 +141,7 @@ Frontend-подписка: `frontend/client_base/src/shared/lib/hooks/webSocket.
 ### 4.4. Автоматизация по триггеру устройства
 
 1. Патч состояния попадает в `AutomationManager_V4.on_device_patch`.
-2. Если триггер сработал, вызывается зарегистрированный колбэк `run_adapter` (`SmartHome/app/core/entities/automation/automation_v4.py`), исполняющий шаги сценария (action → команды устройствам через `device_action_handler`, delay/condition/await/script).
+2. Если триггер сработал, вызывается зарегистрированный колбэк `run_adapter` (`SmartHome/app/core/entities/automation/automation_v4.py`), исполняющий шаги сценария: `action` (команды устройствам через `device_action_handler`), `delay`, `condition`, `await`, а также `script` — внутренний шаг вызова другого сценария Automation v4 (не путать с удалённым отдельным сервисом скриптов).
 3. Таймерные триггеры обрабатывает APScheduler: задача `automation-v4-run-due` каждую минуту вызывает `run_due_automations` (`SmartHome/app/lifespan/automation_v4.py`).
 
 ### 4.5. Управление docker-модулем
@@ -164,7 +160,6 @@ Frontend-подписка: `frontend/client_base/src/shared/lib/hooks/webSocket.
 | Комнаты | `device_service` | таблица `rooms`; агрегированное состояние — in-memory `RoomStateStore` |
 | Автоматизации v4 | `device_service` (`AutomationManager_V4`, `run_adapter`) | YAML-файлы `config_files/automation/*.yaml` (том `Configurate/_devices_`) |
 | Пользователи, роли, сессии, OAuth | `auth_service` | MariaDB `SmartHomeAuth` |
-| Скрипты | `script_service` | MariaDB `SmartHomeScript` (таблицы `scripts`, `scriptnodes`, `scriptedges`) |
 | Дашборды | `page_service` | YAML (`Configurate/page_service/dashboards/`) + таблица `userdashboard` БД `SmartHomePage` |
 | Конфигурация сервисов (настройки) | каждый сервис (`config_lib`, `__config__`) | `service_config.yml` в соответствующих томах `Configurate/...` |
 | Задачи планировщика | `device_service` (APScheduler) | таблица `apscheduler_jobs` БД `SmartHome` (SQLAlchemyJobStore) |
@@ -198,20 +193,18 @@ flowchart LR
         AUTH["auth_service :8004\nAuthService/SmartHomeAuth\nOAuth2/SSO, роли, привилегии"]
         EMAIL["email_service :8005\nAuthService/EmailService"]
         PAGE["page_service :8007\nPagesServices/\nстраницы, дашборды"]
-        SCRIPT["script_service :8008\nScriptServices/\nскрипты"]
         MGR["modules_manager :8005\nModuleManeger/server\nуправление модулями"]
     end
 
     subgraph Data["Хранилища данных"]
         DB1[("MariaDB SmartHome")]
         DB2[("MariaDB SmartHomeAuth")]
-        DB3[("MariaDB SmartHomeScript")]
-        DB4[("MariaDB SmartHomePage")]
+        DB3[("MariaDB SmartHomePage")]
         FS["Файловое хранилище Configurate/\n(YAML: автоматизации, дашборды, конфиги)"]
     end
 
     subgraph Brokers["Брокеры сообщений"]
-        RMQ["RabbitMQ\nexchangeDeviceData / exchangeRoomData / exchangeServiceData\nочереди: deviceSetValue, deviceServerReturnData, scriptData, email"]
+        RMQ["RabbitMQ\nexchangeDeviceData / exchangeRoomData / exchangeServiceData\nочереди: deviceSetValue, deviceServerReturnData, email"]
         MQTT["Mosquitto\nMQTT-брокер :1883"]
     end
 
@@ -227,20 +220,17 @@ flowchart LR
     TR -- "/api-devices, /ws/base" --> DEV
     TR -- "/api-auth" --> AUTH
     TR -- "/api-pages" --> PAGE
-    TR -- "/api-scripts" --> SCRIPT
     TR -- "/api-modules-manager" --> MGR
     TR -- "/api-email" --> EMAIL
 
     DEV -- "SQL (ormar)" --> DB1
     AUTH -- "SQL" --> DB2
-    SCRIPT -- "SQL" --> DB3
-    PAGE -- "SQL" --> DB4
+    PAGE -- "SQL" --> DB3
     DEV -- "чтение/запись YAML" --> FS
     PAGE -- "чтение/запись YAML" --> FS
     MGR -- "чтение конфигов" --> FS
 
     DEV -- "fanout: события устройств/комнат/сервисов" --> RMQ
-    RMQ -- "очередь scriptData" --> SCRIPT
     RMQ -- "очередь deviceSetValue, deviceServerReturnData" --> DEV
     AUTH -- "очередь email" --> RMQ
     RMQ --> EMAIL

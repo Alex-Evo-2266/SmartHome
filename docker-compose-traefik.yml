@@ -44,26 +44,6 @@ services:
       timeout: 5s
       retries: 5
 
-  sh_db_script:
-    image: mariadb
-    restart: always
-    networks: 
-      - local_sh_network
-    ports:
-      - 3309:3306
-    volumes:
-      - bd_data_script:/var/lib/mysql
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_SCRIPT_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_SCRIPT_DATABASE}
-      MYSQL_USER: ${MYSQL_SCRIPT_USER}
-      MYSQL_PASSWORD: ${MYSQL_SCRIPT_PASSWORD}
-    healthcheck:
-      test: ["CMD", "bash", "-c", "cat < /dev/null > /dev/tcp/localhost/3306 || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   sh_page_db:
     image: mariadb
     restart: always
@@ -100,7 +80,6 @@ services:
       EMAIL_QUEUE: ${EMAIL_QUEUE}
       RABITMQ_HOST: ${RABITMQ_HOST}
       RABITMQ_PORT: ${RABITMQ_PORT}
-      DATA_SCRIPT: ${DATA_SCRIPT}
       SMARTHOME_BD_HOST: ${SMARTHOME_BD_HOST}
       SMARTHOME_BD_PORT: ${SMARTHOME_BD_PORT}
       SMARTHOME_BD_NAME: ${MYSQL_DATABASE}
@@ -226,51 +205,6 @@ services:
       sh_page_db:
         condition: service_healthy
 
-  script_service:
-    build: ./ScriptServices
-    restart: always
-    # command: bash -c "uvicorn app:create_app --reload --port=8008 --host='0.0.0.0'"
-    command: ["./command.sh"]
-    networks: 
-      - local_sh_network
-    environment:
-      RABITMQ_HOST: ${RABITMQ_HOST}
-      RABITMQ_PORT: ${RABITMQ_PORT}
-      DATA_DEVICE_QUEUE: ${DATA_DEVICE_QUEUE}
-      DEVICE_VALUE_SEND: ${DEVICE_VALUE_SEND}
-      DATA_SCRIPT: ${DATA_SCRIPT}
-      SMARTHOME_SCRIPT_BD_HOST: ${SMARTHOME_SCRIPT_BD_HOST}
-      SMARTHOME_SCRIPT_BD_PORT: ${SMARTHOME_SCRIPT_BD_PORT}
-      SMARTHOME_SCRIPT_BD_NAME: ${MYSQL_SCRIPT_DATABASE}
-      SMARTHOME_SCRIPT_BD_USER: ${MYSQL_SCRIPT_USER}
-      SMARTHOME_SCRIPT_BD_PASSWORD: ${MYSQL_SCRIPT_PASSWORD}
-      EXCHANGE_DEVICE_DATA: ${EXCHANGE_DEVICE_DATA}
-      EXCHANGE_ROOM_DATA: ${EXCHANGE_ROOM_DATA}
-    labels:
-      - "sh-core.core"
-      - "traefik.enable=true"
-      # http (без TLS)
-      - "traefik.http.routers.script_http.rule=PathPrefix(`/api-scripts`)"
-      - "traefik.http.routers.script_http.entrypoints=web"
-      - "traefik.http.routers.script_http.service=script"
-      - "traefik.http.routers.script_http.middlewares=auth_oauth@docker"
-      # https (с TLS)
-      - "traefik.http.routers.script_https.rule=PathPrefix(`/api-scripts`)"
-      - "traefik.http.routers.script_https.entrypoints=websecure"
-      - "traefik.http.routers.script_https.tls=true"
-      - "traefik.http.routers.script_https.service=script"
-      - "traefik.http.routers.script_https.middlewares=auth_oauth@docker"
-      # общий сервис
-      - "traefik.http.services.script.loadbalancer.server.port=8008"
-      - "traefik.http.routers.script.middlewares=auth_oauth@docker"
-    volumes:
-      - ./ScriptServices:/home/script_service/web
-    depends_on:
-      sh_db_script:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-
   rabbitmq:
     image: rabbitmq:3-management
     restart: always
@@ -371,4 +305,3 @@ volumes:
   bd_page_data2:
   bd_data:
   media_page_voluem:
-  bd_data_script:

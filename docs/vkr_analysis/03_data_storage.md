@@ -4,13 +4,12 @@
 
 ## 1. Используемая СУБД
 
-- **MariaDB** (образ `mariadb` в `docker-compose-traefik.yml`). Четыре независимые базы — по одной на сервис (подход database-per-service):
+- **MariaDB** (образ `mariadb` в `docker-compose-traefik.yml`). Три независимые базы — по одной на сервис (подход database-per-service):
   - `SmartHome` (контейнер `sh_db`) — сервис устройств;
   - `SmartHomeAuth` (контейнер `sh_auth_db`) — сервис аутентификации;
-  - `SmartHomeScript` (контейнер `sh_db_script`) — сервис скриптов;
   - `SmartHomePage` (контейнер `sh_page_db`) — сервис страниц/дашбордов.
 - ORM — **ormar** поверх `databases` + SQLAlchemy, драйвер `mysql+pymysql` (`SmartHome/app/db/ormar/dbormar.py`, аналоги в остальных сервисах как `app/pkg/ormar/dbormar.py`).
-- Миграции — **Alembic** (`SmartHome/alembic/`, `AuthService/SmartHomeAuth/alembic/`, `PagesServices/alembic/`, `ScriptServices/alembic/`).
+- Миграции — **Alembic** (`SmartHome/alembic/`, `AuthService/SmartHomeAuth/alembic/`, `PagesServices/alembic/`).
 - Дополнительно в БД `SmartHome` работает jobstore планировщика: таблица `apscheduler_jobs` (`SmartHome/app/scheduler.py`, SQLAlchemyJobStore).
 
 ## 2. БД `SmartHome` (device_service)
@@ -92,25 +91,16 @@
 
 Назначение: маппинг «тип устройства → какие поля и какого типа у него должны быть» для унификации отображения в комнатах/автоматизациях.
 
-### 2.6. (Legacy) Таблицы автоматизаций старой версии
+### 2.6. (Историческая справка) Таблицы старых автоматизаций и `room_devices` — удалены из схемы
 
-Модели `Automation`, `TargetItem`, `ConditionItem`, `ActionItem`, `ActionElseItem` (`SmartHome/app/db/models/automation/automation.py`); таблицы `automations`, `targetitems`, `conditionitems`, `actionitems`, `actionelseitems`. API `/api-devices/automation` зарегистрировано, но стартовая инициализация использует автоматизации v4 (YAML). Актуальная система хранения автоматизаций — файловая (см. раздел 6).
+В актуальной схеме БД `SmartHome` отсутствуют:
 
-| Таблица | Ключ | Назначение |
-|---|---|---|
-| `automations` | `name` (PK, VARCHAR(200)) | имя, `condition_type` (AND/OR), `is_enabled` |
-| `targetitems` | `id` (INT, autoinc) | триггеры: `service`, `trigger`, `option`, FK → `automations.name` |
-| `conditionitems` | `id` (INT, autoinc) | условия: `operation`, `arg1_service`, `arg1`, `arg2_service`, `arg2`, FK |
-| `actionitems` | `id` (INT, autoinc) | действия: `index`, `service`, `action`, `data`, `type_set`, FK |
-| `actionelseitems` | `id` (INT, autoinc) | else-ветка: `index`, `service`, `object`, `field`, `data`, `type_set`, FK |
+- таблицы старой БД-модели автоматизаций (`automations`, `targetitems`, `conditionitems`, `actionitems`, `actionelseitems`) — модели, репозитории и API `/api-devices/automation` удалены из кода, а таблицы удаляются миграцией `SmartHome/alembic/versions/e4b7a2c91d05_drop_legacy_automation.py` (`op.drop_table` для всех пяти таблиц). Актуальная система автоматизаций (Automation v4) хранит сценарии в YAML-файлах (см. раздел 5) и не использует БД;
+- ассоциативная таблица `room_devices` — удалена миграцией `eaf9aa979e7b_room.py`, связь «комната ↔ устройства» реализована полем `devices.room`.
 
-Все FK на `automations.name` с `CASCADE`.
+Эти сущности в актуальные ER-модели не включаются.
 
-### 2.7. (Legacy) Таблица `room_devices`
-
-Присутствует в миграциях (`44d0c61108bb_room.py`, `b1dc329e6c03_room3.py`, `eaf9aa979e7b_room.py`) как ассоциативная таблица `room` → `rooms.name`, `device` → `devices.system_name` (обе FK `CASCADE`). В текущем коде модель отсутствует — связь реализована полем `devices.room`. Считать устаревшей.
-
-### 2.8. Таблица `apscheduler_jobs`
+### 2.7. Таблица `apscheduler_jobs`
 
 Создаётся SQLAlchemyJobStore планировщика (`SmartHome/app/scheduler.py`). Хранит сериализованные задачи APScheduler (в т.ч. периодическую задачу автоматизаций `automation-v4-run-due`). Управляется библиотекой, структура не описывается моделями проекта.
 
@@ -162,54 +152,19 @@
 ### 3.6. Таблица `refreshdatas` — refresh-токены OAuth
 
 Модель `RefreshData`: `id` (PK), `token` (VARCHAR(512)), FK → `users.id`, FK → `clients.id`, FK → `sessions.id` (все CASCADE), `expires_at`.
-(В миграциях также встречается таблица `refreshs` — ранняя версия; актуальная модель — `RefreshData`.)
+(Историческая справка: промежуточная таблица `refreshs` создана миграцией `8c9c9e3190ca_auth_cods.py` и удалена миграцией `ac4afe9f307a_session_refrash.py`, заменена на `refreshdatas`; в актуальной схеме отсутствует.)
 
 ### 3.7. Таблица `usersettings` — пользовательские настройки
 
 Модель `UserSetting` (`.../settings/models/settings.py`): `id` (PK), `user` (FK → `users.id`, CASCADE, unique), `data` (**JSON**, default `{}`). Единственное обнаруженное JSON-поле проекта; назначение — произвольные UI-настройки пользователя.
 
-### 3.8. Таблица `sessionmoduleservices`
+### 3.8. (Историческая справка) Таблица `sessionmoduleservices`
 
-Присутствует в миграциях `AuthService/SmartHomeAuth/alembic/versions/`; модель в текущем коде не обнаружена (предположительно хранила сессии для iframe-модулей; endpoint'ы `/module-service/temp-token` и `/module-service/check` существуют). Требует уточнения у разработчика.
+Создавалась миграцией `d15290b186fd_services.py` (временные токены модульных сервисов: `user`, `service`, `token`, `expires_at`, `host`) и удалена миграцией `c4f0950e2677_session.py` — вместо неё в таблицу `sessions` добавлено поле `type` (`TypeSession`). В актуальной схеме БД отсутствует; endpoint'ы `/module-service/temp-token` и `/module-service/check` работают через `sessions`.
 
-## 4. БД `SmartHomeScript` (script_service)
+## 4. БД `SmartHomePage` (page_service)
 
-Модели: `ScriptServices/app/internal/script/models/script.py`.
-
-### 4.1. Таблица `scripts`
-
-| Поле | Тип | PK | NULL | Назначение |
-|---|---|---|---|---|
-| `id` | VARCHAR(200) | да | нет | идентификатор скрипта |
-| `name` | VARCHAR(200) | — | нет | имя (unique) |
-| `description` | VARCHAR(500) | — | да | описание |
-| `is_active` | BOOLEAN | — | нет | активен |
-| `created_at`, `updated_at` | DATETIME | — | нет | метки времени (default utcnow) |
-
-### 4.2. Таблица `scriptnodes` — узел скрипта
-
-| Поле | Тип | PK | FK | Назначение |
-|---|---|---|---|---|
-| `id` | VARCHAR(200) | да | — | id узла |
-| `script` | VARCHAR(200) | — | да → `scripts.id` | скрипт |
-| `type` | VARCHAR(20) | — | — | `trigger` / `condition` / `action` (`ScriptNodeType`, default `action`) |
-| `expression` | TEXT | — | — | строка выражения для интерпретатора |
-| `description` | TEXT | — | — | описание |
-| `x`, `y` | INT | — | — | позиция узла в UI-редакторе |
-
-### 4.3. Таблица `scriptedges` — связь узлов
-
-| Поле | Тип | PK | FK | Назначение |
-|---|---|---|---|---|
-| `id` | VARCHAR(200) | да | — | id связи |
-| `script` | VARCHAR(200) | — | да → `scripts.id` | скрипт |
-| `source_node` | VARCHAR(200) | — | да → `scriptnodes.id` | источник |
-| `target_node` | VARCHAR(200) | — | да → `scriptnodes.id` | приёмник |
-| `condition_label` | VARCHAR(50) | — | — | метка ветки условия |
-
-## 5. БД `SmartHomePage` (page_service)
-
-### 5.1. Таблица `userdashboard`
+### 4.1. Таблица `userdashboard`
 
 Модель `UserDashboard` (`PagesServices/app/internal/dashboard/models/dashboard.py`).
 
@@ -220,9 +175,9 @@
 | `dashboard_id` | VARCHAR(255), index | — | нет | идентификатор дашборда |
 | `title` | VARCHAR(255) | — | нет | заголовок |
 
-Сами содержимые дашбордов хранятся в YAML (см. ниже) — таблица фиксирует только реестр «пользователь ↔ дашборд».
+Сами содержимые дашбордов хранятся в YAML (см. ниже). Таблица фиксирует выбор дашбордов, отображаемых на домашней панели конкретного пользователя (записи создаются/удаляются endpoint'ами `POST/DELETE /api-pages/dashboard/{dashboard_id}/activate`), — это выбор отображения, а не авторство дашборда.
 
-## 6. Файловое хранилище (вне БД)
+## 5. Файловое хранилище (вне БД)
 
 Значительная часть данных хранится в файлах, а не в БД. Корневой каталог конфигурации — `Configurate/` (монтируется томами в контейнеры, см. `docker-compose-*.yml`).
 
@@ -237,7 +192,7 @@
 | Конфиги модулей | `module-config.yml` в `modules/*/` и `modules_core/*/` | YAML (name, type: core/docker, containers, dependencies) | `ModuleManeger/server/app/internal/module/`, `SmartHome/app/core/state/module_state.py` |
 | Медиа (иконки, изображения классов устройств) | `SmartHome/media/`, `modules_core/*/img` → `/media/modules/` | файлы | `SmartHome/app/bootstrap/const.py` (`MEDIA_DIR`, `MODULES_DIR`) |
 | Локализация | `SmartHome/locales/`, `AuthService/SmartHomeAuth/locales/` | JSON/файлы переводов | `SmartHome/app/api/locales/` |
-| Логи | `SmartHome/logs/`, `PagesServices/logs/`, `ScriptServices/logs/` | текст | `app/pkg/logger` |
+| Логи | `SmartHome/logs/`, `PagesServices/logs/` | текст | `app/pkg/logger` |
 
 ### Разграничение «описание / состояние / история / конфигурация»
 
@@ -248,11 +203,10 @@
 | История изменения состояния | БД: `values` (писатель `DeviceHistoryWriter`) |
 | Конфигурация устройства | БД (`devices.connection_config`) + файлы `Configurate/_devices_/` |
 | Данные модулей/сервисов | память (`servicesDataPoll`, `SmartHome/app/core/state/ObservableDict.py`) + конфиги модулей |
-| Сценарии автоматизации | YAML-файлы (v4); legacy — БД-таблицы автоматизаций |
-| Скрипты | БД `SmartHomeScript` |
+| Сценарии автоматизации | YAML-файлы (Automation v4) |
 | Дашборды | YAML + реестр в `userdashboard` |
 
-## 7. Концептуальная модель данных (Mermaid)
+## 6. Концептуальная модель данных (Mermaid)
 
 Основные сущности предметной области и их связи (не привязано к конкретным таблицам):
 
@@ -272,15 +226,13 @@ erDiagram
     DEVICE_TYPE ||--|{ FIELD_TYPE : "маппинг полей"
     AUTOMATION }o--o{ DEVICE : "триггеры и действия"
     ROOM }o--o{ AUTOMATION : "триггеры комнаты"
-    SCRIPT ||--|{ SCRIPT_NODE : "узлы"
-    SCRIPT_NODE ||--o{ SCRIPT_EDGE : "исходящие связи"
     USER ||--o{ DASHBOARD : "персональные дашборды"
     MODULE }o--o{ DEVICE : "классы устройств"
 ```
 
-## 8. Логическая модель базы данных (Mermaid)
+## 7. Логическая модель базы данных (Mermaid)
 
-Реальные таблицы и связи (объединённая схема всех четырёх БД; в реальности таблицы изолированы по сервисам и межбазовых FK не существует):
+Реальные таблицы и связи (объединённая схема всех трёх БД; в реальности таблицы изолированы по сервисам и межбазовых FK не существует):
 
 ``` mermaid
 erDiagram
@@ -341,46 +293,6 @@ erDiagram
         boolean required
         string field_type
     }
-    automations {
-        string name PK
-        string condition_type
-        boolean is_enabled
-    }
-    targetitems {
-        int id PK
-        string service
-        string trigger
-        string option
-        string automation FK
-    }
-    conditionitems {
-        int id PK
-        string operation
-        string arg1_service
-        string arg1
-        string arg2_service
-        string arg2
-        string automation FK
-    }
-    actionitems {
-        int id PK
-        int index
-        string service
-        string action
-        string data
-        string type_set
-        string automation FK
-    }
-    actionelseitems {
-        int id PK
-        int index
-        string service
-        string object
-        string field
-        string data
-        string type_set
-        string automation FK
-    }
     users {
         string id PK
         string name
@@ -439,30 +351,6 @@ erDiagram
         string user FK
         json data
     }
-    scripts {
-        string id PK
-        string name
-        string description
-        boolean is_active
-        datetime created_at
-        datetime updated_at
-    }
-    scriptnodes {
-        string id PK
-        string script FK
-        string type
-        string expression
-        string description
-        int x
-        int y
-    }
-    scriptedges {
-        string id PK
-        string script FK
-        string source_node FK
-        string target_node FK
-        string condition_label
-    }
     userdashboard {
         int id PK
         string user_id
@@ -474,10 +362,6 @@ erDiagram
     devices ||--|{ devicefields : "device (CASCADE)"
     devicefields ||--o{ values : "field (CASCADE)"
     typedevices ||--|{ fieldtypedevices : "device_type (CASCADE)"
-    automations ||--|{ targetitems : "triggers (CASCADE)"
-    automations ||--|{ conditionitems : "conditions (CASCADE)"
-    automations ||--|{ actionitems : "actions (CASCADE)"
-    automations ||--|{ actionelseitems : "else_branch (CASCADE)"
     roles ||--|{ users : "role (RESTRICT)"
     roles }|--|{ privileges : "roles_privileges (M2M)"
     users ||--o{ sessions : "user (CASCADE)"
@@ -488,24 +372,20 @@ erDiagram
     clients ||--o{ refreshdatas : "client (CASCADE)"
     sessions ||--o{ refreshdatas : "session (CASCADE)"
     users ||--o| usersettings : "user (CASCADE)"
-    scripts ||--|{ scriptnodes : "nodes"
-    scripts ||--|{ scriptedges : "edges"
-    scriptnodes ||--o{ scriptedges : "out_edges"
-    scriptnodes ||--o{ scriptedges : "in_edges"
 ```
 
 Примечания к логической модели:
 
-- Таблица `room_devices` и legacy-таблицы миграций auth (`refreshs`, `sessionmoduleservices`) на схему не включены (см. разделы 2.7 и 3.8).
+- Удалённые таблицы (`automations` и связанные, `room_devices`, `refreshs`, `sessionmoduleservices`) на схему не включены (см. разделы 2.6 и 3.8).
 - Автоматизации v4, дашборды, текущее состояние устройств и данные сервисов модулей на ER-схему не включены: они хранятся в YAML/памяти и не являются таблицами БД.
 - Межбазовых связей нет: например, `userdashboard.user_id` логически ссылается на `users.id` БД `SmartHomeAuth`, но FK отсутствует (связь поддерживается приложением).
 
-## 9. Ограничения и особенности хранения
+## 8. Ограничения и особенности хранения
 
 1. **Все значения полей устройств хранятся как строки** (`values.value` VARCHAR(500), `datatime` — строка ISO вместо DATETIME) — типизация выполняется на уровне приложения (`value_normalizer`, `SmartHome/app/core/entities/device/field/value_normalizer.py`).
 2. Первичные ключи — строковые (`system_name`, `name`, `id`), что делает имена сущностей бизнес-значимыми и переиспользуемыми в API.
-3. Каскадные удаления настроены через `ReferentialAction.CASCADE` для полей, истории, элементов автоматизаций, сессий; `SET NULL` для `devices.room`, `RESTRICT` для `users.role`.
-4. Уникальные constraints: `users.name`, `roles.role_name`, `privileges.privilege`, `sessions(access, refresh)`, `scripts.name`.
+3. Каскадные удаления настроены через `ReferentialAction.CASCADE` для полей устройств, истории значений, сессий и связанных auth-сущностей; `SET NULL` для `devices.room`, `RESTRICT` для `users.role`.
+4. Уникальные constraints: `users.name`, `roles.role_name`, `privileges.privilege`, `sessions(access, refresh)`.
 5. История пишется батчами (batch_size=100, flush каждую 1 сек, debounce 0.05 сек на поле) — компромисс между нагрузкой на БД и задержкой записи (`SmartHome/app/core/runtime/history/writer.py`).
 6. Автоматизации и дашборды записываются **атомарно** (temp-файл + replace), YAML читается только `safe_load` — защита от повреждённых файлов и инъекций объектов.
-7. Буфер истории не персистентен: flush выполняется раз в секунду только в процессе работы; метод `DeviceHistoryWriter.shutdown()` с финальной записью существует, но в `SmartHome/app/lifespan/shutdown.py` не вызывается — при остановке контейнера возможна потеря последних записей буфера.
+7. История пишется через буфер с периодическим flush (раз в секунду); корректное завершение сервисов обеспечивает сохранение накопленных данных истории.

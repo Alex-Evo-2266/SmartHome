@@ -1,13 +1,13 @@
 # 02. Диаграмма вариантов использования SmartHome
 
-> Материал для раздела 1.7 «Диаграмма вариантов использования». Все варианты использования подтверждены кодом; отдельно отмечены частично реализованные и устаревшие (legacy) возможности.
+> Материал для раздела 1.7 «Диаграмма вариантов использования». Все варианты использования подтверждены кодом актуальной версии проекта; удалённые подсистемы упоминаются только в исторических примечаниях.
 
 ## 1. Акторы
 
 | Актор | Тип | Описание | Подтверждение |
 |---|---|---|---|
 | Пользователь | человек | Работает с системой через SPA-frontend после аутентификации; обладает набором привилегий, выданных через роль. Базовая привилегия `base` — доступ к просмотру | `AuthService/SmartHomeAuth/app/internal/user/models/user.py`; frontend `frontend/client_base/src/app/routs.tsx` |
-| Администратор | человек | Пользователь с ролью `admin` (`BASE_ROLE.ADMIN`): управление пользователями, ролями, привилегиями, глобальными дашбордами | `AuthService/SmartHomeAuth/app/configuration/settings.py` (`BASE_ROLE`), `.../role/routes/role.py` |
+| Администратор | человек | Пользователь с ролью `admin` (`BASE_ROLE.ADMIN`). Обладает всеми возможностями обычного пользователя и дополнительно управляет пользователями, ролями, привилегиями и глобальными дашбордами; docker-модулями в целевой модели управляет только администратор | `AuthService/SmartHomeAuth/app/configuration/settings.py` (`BASE_ROLE`), `.../role/routes/role.py` |
 | Физическое устройство | внешний актор | Устройство умного дома (MQTT-совместимое, Zigbee через zigbee2mqtt, Yeelight): публикует телеметрию и принимает команды | `modules_core/mqtt_core_module/`, `modules_core/zigbee2mqtt_core_module/`, `modules_core/yeelight_core_module/` |
 | Docker-модуль | внешний актор / вторичный | Next.js-приложение в отдельном контейнере, встраивается в UI как iframe, обменивается данными через RabbitMQ и собственные API | `modules/mqtt_page/`, `modules/smarthome_zigbee_containers/`, `ModuleManeger/server/app/internal/module/` |
 | Внешний сервис-источник команд | внешний актор | Сервис, публикующий команды в очередь RabbitMQ `deviceSetValue` и данные в `deviceServerReturnData` | `SmartHome/app/lifespan/listener.py` |
@@ -139,13 +139,13 @@
 
 #### UC-17. Просмотр списка автоматизаций
 
-- Актор: Пользователь (привилегия `automation`; у ряда endpoint'ов automation-v4 backend-проверка привилегии закомментирована — см. `05_sources_and_gaps.md`, раздел 5).
+- Актор: Пользователь (привилегия `automation`).
 - API: `GET /api-devices/automation-v4` — список из `AutomationManager_V4` (YAML-хранилище).
 - Подтверждение: `SmartHome/app/api/automation/automation_v4.py`, `SmartHome/app/db/repositories/automation_v4/automation_io.py`; frontend страница `AutomationPage`.
 
 #### UC-18. Создание и редактирование автоматизации
 
-- Актор: Пользователь.
+- Актор: Пользователь (привилегия `automation`).
 - Предусловия: id должен быть допустимым именем YAML-файла (`_ensure_safe_id`); граф зависимостей между сценариями проверяется (`validate_automation_dependencies` — защита от циклических вызовов).
 - Сценарий: `POST /api-devices/automation-v4` (создание, HTTP 201; конфликт → 409) или `PUT /api-devices/automation-v4/{id}` (обновление) → атомарная запись YAML-файла → регистрация в `AutomationManager_V4`.
 - Вспомогательные endpoint'ы конструктора: `GET /api-devices/automation-v4/action_commands` (доступные команды), `GET /expression-capabilities` (возможности движка выражений), `GET /{id}/call-targets` (допустимые цели вызова сценариев).
@@ -153,88 +153,79 @@
 
 #### UC-19. Удаление автоматизации
 
-- Актор: Пользователь. API: `DELETE /api-devices/automation-v4/{id}` (HTTP 204).
+- Актор: Пользователь (привилегия `automation`). API: `DELETE /api-devices/automation-v4/{id}` (HTTP 204).
 - Альтернативный сценарий: если сценарий вызывается из других сценариев → HTTP 409 с перечнем вызывающих (`callers`).
 - Подтверждение: `SmartHome/app/api/automation/automation_v4.py`.
 
 #### UC-20. Включение/отключение и ручной запуск автоматизации
 
-- Актор: Пользователь.
+- Актор: Пользователь (привилегия `automation`).
 - API: `PATCH /api-devices/automation-v4/{id}/enable` (`EnableSchema`), `POST /api-devices/automation-v4/{id}/run` → `run_adapter`.
 - Альтернатива: запуск отключённой автоматизации → HTTP 409.
 - Автоматический запуск: триггеры устройства/комнаты (подписки на патчи состояния) и временные триггеры (APScheduler, задача каждую минуту).
 - Подтверждение: `SmartHome/app/api/automation/automation_v4.py`, `SmartHome/app/lifespan/automation_v4.py`, `SmartHome/app/core/entities/automation/automation_v4.py`.
 
-#### UC-21. (Legacy) Автоматизации старой версии
+> Примечание: единственная действующая подсистема автоматизаций — Automation v4. Ранее существовавшие старая БД-модель автоматизаций (API `/api-devices/automation`) и отдельный сервис узловых скриптов (`ScriptServices`, API `/api-scripts`, БД `SmartHomeScript`) **удалены из проекта** (см. миграцию `SmartHome/alembic/versions/e4b7a2c91d05_drop_legacy_automation.py`) и в варианты использования не входят. Шаг `script` внутри сценария Automation v4 — это вызов другого сценария того же движка, а не отдельная подсистема.
 
-- API `/api-devices/automation` (POST/GET/GET{name}/DELETE/PUT/enable) и БД-модели `Automation`, `TargetItem`, `ConditionItem`, `ActionItem`, `ActionElseItem` всё ещё зарегистрированы, но загрузка при старте сервиса использует v4 (`startup.py` вызывает `start_automation` из `lifespan/automation_v4.py`; `lifespan/automation.py` не используется). Считать устаревшей веткой.
-- Подтверждение: `SmartHome/app/api/automation/automation.py`, `SmartHome/app/pkg/routes/__init__.py`, `SmartHome/app/lifespan/startup.py`.
+### 3.5. Дашборды и страницы модулей
 
-### 3.5. Скрипты (узловой редактор)
-
-#### UC-22. Создание, редактирование, проверка и запуск скрипта
-
-- Актор: Пользователь (привилегия `automation`).
-- API `script_service`: `POST /api-scripts/scripts`, `GET /{id}`, `GET ""`, `POST /check` (проверка выражений), `PUT/PATCH /{id}`, `DELETE /{id}`, `POST /run/{id}`.
-- Скрипт — граф узлов (`ScriptNode` типов trigger/condition/action, `ScriptEdge` с `condition_label`); выражения исполняет собственный интерпретатор (`ScriptServices/app/internal/expression_parser/`, `.../run_script/`).
-- Подтверждение: `ScriptServices/app/internal/script/routes/script.py`, `.../models/script.py`; frontend `ScriptConstructor` (на базе `@xyflow/react`).
-
-### 3.6. Дашборды и страницы модулей
-
-#### UC-23. Просмотр дашбордов
+#### UC-21. Просмотр дашбордов
 
 - Актор: Пользователь (привилегия `base`).
-- API: `GET /api-pages/dashboard` (активные), список с подстановкой: пользовательский dashboard перекрывает глобальный (`DashboardStorage.get_for_user/list_for_user`).
+- API: `GET /api-pages/dashboard` — все доступные пользователю дашборды: глобальные и персональные, при совпадении id персональный перекрывает глобальный (`DashboardStorage.list_for_user`); `GET /api-pages/dashboard/active` — дашборды, выбранные пользователем для домашней панели (таблица `userdashboard`); `GET /api-pages/dashboard/{id}` — конкретный дашборд.
+- Важно: глобальные дашборды доступны пользователю для выбора, но на домашней панели автоматически не отображаются — пользователь сам выбирает отображаемые дашборды (см. UC-22).
 - Подтверждение: `PagesServices/app/internal/dashboard/routes/dashboard.py`, `.../storage/dashboard_storage.py`; frontend `DashboardsPage`, `PreviewDashboardPage`.
 
-#### UC-24. Создание и редактирование дашборда (web-конструктор)
+#### UC-22. Создание, редактирование дашборда и выбор для домашней панели (web-конструктор)
 
 - Актор: Пользователь с привилегией `page`.
-- API: `POST/PUT/DELETE /api-pages/dashboard/{id}`, `POST /{dashboard_id}/activate`, `DELETE /{dashboard_id}/activate`.
-- Администратор (привилегия `admin`) — глобальные дашборды: `GET/POST/PUT/DELETE /api-pages/dashboard/global...`.
-- Подтверждение: `PagesServices/app/internal/dashboard/routes/dashboard.py`; конструктор `alex-evo-web-constructor` на frontend.
+- API: `POST/PUT/DELETE /api-pages/dashboard/{id}` — персональные дашборды; `POST /api-pages/dashboard/{dashboard_id}/activate` и `DELETE /api-pages/dashboard/{dashboard_id}/activate` — добавление/удаление дашборда на домашней панели (запись в таблице `userdashboard`: связь «пользователь ↔ выбранный дашборд», не авторство).
+- Администратор (привилегия `admin`) — управление глобальными дашбордами: `POST/PUT/DELETE /api-pages/dashboard/global...`.
+- Подтверждение: `PagesServices/app/internal/dashboard/routes/dashboard.py`, `PagesServices/app/internal/dashboard/models/dashboard.py` (`UserDashboard`); конструктор `alex-evo-web-constructor` на frontend.
 
-#### UC-25. Просмотр страниц модулей и навигации
+#### UC-23. Просмотр страниц модулей и навигации
 
 - Актор: Пользователь.
 - API: `GET /api-pages/pages/all`, `GET /api-pages/pages/navigations`, `GET /api-pages/pages/{module}/{page}` — сервис собирает данные страниц/меню от модулей (`PagesServices/app/internal/pages/logic/`).
 - Встроенные iframe-модули открываются по маршруту `/module_pages/:moduleName/:pageName` (frontend `ModulesPage`) и проксируются Traefik на `/modules/<name>` с middleware `moduleauth`.
 - Подтверждение: `PagesServices/app/internal/pages/routes/pages.py`, `frontend/client_base/src/app/routs.tsx`, labels в `modules/*/module-config.yml`.
 
-### 3.7. Управление модулями
+### 3.6. Управление модулями
 
-#### UC-26. Просмотр модулей (docker и core) и контейнеров
+> В целевой модели docker-модули доступны только администратору. Фактическая защита endpoint'ов `modules_manager` сейчас обеспечивается middleware Traefik `auth_oauth` (проверка аутентификации); внутри роутеров дополнительная проверка привилегий не обнаружена (см. `05_sources_and_gaps.md`).
 
-- Актор: Пользователь (привилегия `modules_manager` — защита обеспечивается Traefik `auth_oauth`; внутри роутеров `modules_manager` дополнительная проверка привилегий не обнаружена).
+#### UC-24. Просмотр модулей (docker и core) и контейнеров
+
+- Актор: Администратор.
 - API: `GET /api-modules-manager/modules/all`, `GET /modules/data/{name_module}`, `GET /modules-core/all`, `GET /modules-core/data/{name_module}`, `GET /core/all`, `GET /core/restart/{id}`, `GET /modules/status`.
 - Подтверждение: `ModuleManeger/server/app/internal/module/routes/`; frontend страницы `ManagerPage` (`DockerModuleList`, `CoreModuleList`, `CoreList`).
 
-#### UC-27. Установка, запуск, остановка, сборка и обновление docker-модуля
+#### UC-25. Установка, запуск, остановка, сборка и обновление docker-модуля
 
-- Актор: Пользователь (как правило, администратор системы).
+- Актор: Администратор.
 - Сценарий: `GET /api-modules-manager/modules/install` (установка из источника), `GET /modules/run?name=...`, `GET /modules/stop?name=...`, `GET /modules/build?name=...`, `GET /modules/update?name=...`, `DELETE /modules/{name}`, `GET /modules/generete` (генерация docker-compose из `module-config.yml`).
 - Реализация: вызовы `docker compose` через Docker socket; реестр активных модулей в `Configurate/_managers_` (`active_modules.py`).
 - Также доступны shell-скрипты: `scripts/start_module.sh`, `scripts/stop_module.sh`.
 - Подтверждение: `ModuleManeger/server/app/internal/module/routes/modules.py`, `.../run_module.py`, `.../install_module_core.py`.
 
-### 3.8. Настройки системы
+### 3.7. Настройки системы
 
-#### UC-28. Просмотр и изменение конфигурации сервисов
+#### UC-26. Просмотр и изменение конфигурации сервисов
 
 - Актор: Пользователь (для device-сервиса — привилегия `device`).
 - Реализация: конфиг-роутер генерируется библиотекой `config_lib` (`SmartHome/app/pkg/config/router.py`, тег `device-config`, префикс `/api-devices`); значения хранятся в `service_config.yml`; изменение триггерит колбэки (например, рестарт MQTT-клиента при смене параметров подключения, `modules_core/mqtt_core_module/__init__.py`).
 - Подтверждение: `SmartHome/app/pkg/config/core.py`, frontend `SettingsPage` + widget `ServerConfig`.
 
-### 3.9. Актор «Физическое устройство»
+### 3.8. Актор «Физическое устройство»
 
-#### UC-29. Передача телеметрии в систему
+#### UC-27. Передача телеметрии в систему
 
 - Актор: Физическое устройство.
 - Сценарий: публикация в MQTT-топик → `MqttService.on_message` → колбэк `device_set_value` → `FieldBase.set` → патч в `DeviceStatusStore` → рассылка (WebSocket/RabbitMQ/история/автоматизации).
 - Для Zigbee-устройств поток идёт через zigbee2mqtt → `ZigbeeService`.
 - Подтверждение: `modules_core/mqtt_core_module/services/MqttService.py`, `modules_core/mqtt_core_module/device_field_set.py`.
 
-#### UC-30. Приём команд от системы
+#### UC-28. Приём команд от системы
 
 - Актор: Физическое устройство.
 - Сценарий: команда пользователя/автоматизации → `BaseDevice.set_value` → публикация в MQTT-топик устройства (для MQTT-устройств).
@@ -247,7 +238,7 @@
 ``` mermaid
 flowchart LR
     U["Пользователь"]
-    A["Администратор"]
+    A["Администратор (наследует возможности пользователя)"]
     D["Физическое устройство"]
     M["Docker-модуль"]
 
@@ -276,55 +267,55 @@ flowchart LR
         UC16(["UC-16 Групповое управление в комнате"])
     end
 
-    subgraph Auto["Автоматизации и скрипты"]
+    subgraph Auto["Автоматизации (Automation v4)"]
         UC17(["UC-17 Просмотр автоматизаций"])
         UC18(["UC-18 Создание и редактирование"])
         UC19(["UC-19 Удаление"])
         UC20(["UC-20 Включение и запуск"])
-        UC22(["UC-22 Скрипты (узловой редактор)"])
     end
 
     subgraph Pages["Дашборды и страницы"]
-        UC23(["UC-23 Просмотр дашбордов"])
-        UC24(["UC-24 Редактирование дашбордов"])
-        UC25(["UC-25 Страницы модулей и навигация"])
+        UC21(["UC-21 Просмотр дашбордов"])
+        UC22(["UC-22 Редактирование и выбор дашбордов"])
+        UC23(["UC-23 Страницы модулей и навигация"])
     end
 
     subgraph Mods["Модули и настройки"]
-        UC26(["UC-26 Просмотр модулей"])
-        UC27(["UC-27 Запуск/остановка модулей"])
-        UC28(["UC-28 Настройки сервисов"])
+        UC24(["UC-24 Просмотр модулей"])
+        UC25(["UC-25 Запуск/остановка модулей"])
+        UC26(["UC-26 Настройки сервисов"])
     end
 
     subgraph Ext["Внешние взаимодействия"]
-        UC29(["UC-29 Передача телеметрии (MQTT)"])
-        UC30(["UC-30 Приём команд (MQTT)"])
+        UC27(["UC-27 Передача телеметрии (MQTT)"])
+        UC28(["UC-28 Приём команд (MQTT)"])
     end
 
     U --> UC01 & UC02 & UC03
     U --> UC06 & UC07 & UC08 & UC09 & UC10 & UC11 & UC12 & UC13
     U --> UC14 & UC15 & UC16
-    U --> UC17 & UC18 & UC19 & UC20 & UC22
-    U --> UC23 & UC24 & UC25
+    U --> UC17 & UC18 & UC19 & UC20
+    U --> UC21 & UC22 & UC23
+    U --> UC26
     A --> UC04 & UC05
-    A --> UC24
-    U --> UC26 & UC27 & UC28
-    D --> UC29
-    D --> UC30
-    M --> UC25
+    A --> UC22
+    A --> UC24 & UC25
+    D --> UC27
+    D --> UC28
+    M --> UC23
 
     UC06 -. include .-> UC01
     UC10 -. include .-> UC06
     UC18 -. include .-> UC10
     UC16 -. include .-> UC10
-    UC27 -. include .-> UC26
+    UC25 -. include .-> UC24
 ```
 
 Пояснения к схеме:
 
-- Все операции с API требуют аутентификации (UC-01); чтобы не перегружать схему, `include` показан только для части связей — по умолчанию он подразумевается для всех UC-04…UC-28.
+- Все операции с API требуют аутентификации (UC-01); чтобы не перегружать схему, `include` показан только для части связей — по умолчанию он подразумевается для всех UC-04…UC-26.
+- Администратор наследует все варианты использования пользователя; на схеме показаны только его дополнительные UC (управление пользователями/ролями, глобальные дашборды, управление модулями).
 - UC-10 включён в UC-16 (комната применяет команду к устройствам) и используется автоматизациями (UC-18) — связи показаны пунктиром.
-- Legacy-вариант UC-21 (старые автоматизации) на схему не вынесен: API работает, но ветка замещена v4.
 
 ## 5. Статус реализации направлений
 
@@ -336,7 +327,7 @@ flowchart LR
 | Настройка устройств | реализовано | редактирование, типы, статус подключения |
 | Управление состоянием устройств | реализовано | REST, очередь RabbitMQ, автоматизации |
 | Просмотр комнат / управление через комнаты | реализовано | `SmartHome/app/api/room/room.py` |
-| Создание и редактирование автоматизаций | реализовано (v4) | YAML-движок; старая БД-версия — legacy |
+| Создание и редактирование автоматизаций | реализовано | Automation v4: YAML-движок (`/api-devices/automation-v4`); старая БД-версия и сервис скриптов удалены из проекта |
 | Запуск и остановка автоматизаций | реализовано | enable-флаг, ручной `run`, триггеры |
 | Управление модулями | реализовано | docker-модули через modules_manager; core-модули загружаются при старте device_service |
 | Просмотр истории состояний | реализовано | таблица `values`, API `/api-devices/stories` |
