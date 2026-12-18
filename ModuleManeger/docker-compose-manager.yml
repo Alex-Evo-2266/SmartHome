@@ -24,6 +24,19 @@ services:
       - "traefik.http.routers.module_manager_https.service=module_manager"
       - "traefik.http.routers.module_manager_https.middlewares=auth_oauth@docker"
 
+      # websocket логов менеджера (без TLS)
+      # авторизация — одноразовый ticket в query, выдаётся через /manager/ws-ticket за forwardAuth;
+      # forwardAuth несовместим с browser WebSocket (нет заголовка Authorization)
+      - "traefik.http.routers.module_manager_ws_http.rule=PathPrefix(`/api-modules-manager/ws`)"
+      - "traefik.http.routers.module_manager_ws_http.entrypoints=web"
+      - "traefik.http.routers.module_manager_ws_http.service=module_manager"
+
+      # websocket логов менеджера (с TLS)
+      - "traefik.http.routers.module_manager_ws_https.rule=PathPrefix(`/api-modules-manager/ws`)"
+      - "traefik.http.routers.module_manager_ws_https.entrypoints=websecure"
+      - "traefik.http.routers.module_manager_ws_https.tls=true"
+      - "traefik.http.routers.module_manager_ws_https.service=module_manager"
+
       # - "traefik.http.middlewares.module_manager-strip.stripprefixregex.regex=^/modules/mqtt_page"
 
       # общий сервис

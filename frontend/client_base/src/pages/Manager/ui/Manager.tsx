@@ -1,8 +1,10 @@
 import { useCoreAPI, useCoreModulesAPI, useModulesAPI } from "@src/entites/moduleManager";
 import { CoreContainerId, ModuleData } from "@src/entites/moduleManager/modules/modules";
 import { Loading } from "@src/shared/ui/Loading"
-import { FAB, Panel, Plus, Tabs } from "alex-evo-sh-ui-kit"
+import { ManagerLogsPanel } from "@src/widgets/ManagerLogs"
+import { FAB, IconButton, MenuIcon, Panel, Plus, Tabs } from "alex-evo-sh-ui-kit"
 import { useCallback, useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import './Manager.scss'
 
@@ -33,6 +35,8 @@ export const ManagerPage = () => {
     const [allCoreModules, setCoreModules] = useState<ModuleData[]>([])
     const [allCore, setCore] = useState<CoreContainerId[]>([])
     const navigate = useNavigate()
+    const { t } = useTranslation()
+    const [logsVisible, setLogsVisible] = useState(false)
     const pathParts = location.pathname.split('/'); // разобьет путь на части
     const subRoute = pathParts[2];
 
@@ -72,13 +76,22 @@ export const ManagerPage = () => {
         <div className="manager-page">
             <ManagerContext.Provider value={{dockerModules:allModules, coreModuler:allCoreModules, core:allCore, reload: load}}>
                 <Panel>
-                    <Tabs 
-                        activeTabIndex={getIndex(subRoute)} 
-                        onTabClick={clickModule} 
-                        tabs={TabsItems.map(item=>({label:item.label, content:<div/>}))}
-                    />
+                    <div className="manager-page__header">
+                        <Tabs
+                            activeTabIndex={getIndex(subRoute)}
+                            onTabClick={clickModule}
+                            tabs={TabsItems.map(item=>({label:item.label, content:<div/>}))}
+                        />
+                        <IconButton
+                            transparent
+                            title={t("manager.logsTitle")}
+                            icon={<MenuIcon/>}
+                            onClick={()=>setLogsVisible(true)}
+                        />
+                    </div>
                     <Outlet/>
                 </Panel>
+                <ManagerLogsPanel visible={logsVisible} onHide={()=>setLogsVisible(false)}/>
             </ManagerContext.Provider>
             
             <FAB onClick={()=>load(true)} icon={<Plus primaryColor="var(--On-primary-container-color)"/>}>reload</FAB>

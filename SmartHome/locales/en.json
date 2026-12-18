@@ -542,6 +542,17 @@
     "status": "status",
     "actions": "actions",
     "start": "start",
-    "stopAction": "stop"
+    "stopAction": "stop",
+    "logsTitle": "Module manager logs",
+    "logsClear": "Clear displayed logs",
+    "logsClose": "Close",
+    "logsToLatest": "Jump to latest",
+    "logsNewMessages": "New messages",
+    "logsLastActivity": "Last activity",
+    "logsEmpty": "No logs yet",
+    "logsStateRunning": "Running",
+    "logsStateStopped": "Stopped",
+    "logsStateUnavailable": "Unavailable",
+    "logsStateUnknown": "Unknown"
   }
 }

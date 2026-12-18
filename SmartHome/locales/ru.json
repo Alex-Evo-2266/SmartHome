@@ -554,6 +554,17 @@
     "status": "статус",
     "actions": "действия",
     "start": "старт",
-    "stopAction": "стоп"
+    "stopAction": "стоп",
+    "logsTitle": "Логи менеджера модулей",
+    "logsClear": "Очистить отображаемые логи",
+    "logsClose": "Закрыть",
+    "logsToLatest": "К последним сообщениям",
+    "logsNewMessages": "Новые сообщения",
+    "logsLastActivity": "Последняя активность",
+    "logsEmpty": "Логов пока нет",
+    "logsStateRunning": "Работает",
+    "logsStateStopped": "Остановлен",
+    "logsStateUnavailable": "Недоступен",
+    "logsStateUnknown": "Неизвестно"
   }
 }

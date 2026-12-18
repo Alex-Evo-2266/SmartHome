@@ -1,3 +1,14 @@
 .manager-page{
     padding: 10px;
+
+    &__header{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .alex-evo-ui-kit-tabs-container{
+            flex: 1;
+            min-width: 0;
+        }
+    }
 }
