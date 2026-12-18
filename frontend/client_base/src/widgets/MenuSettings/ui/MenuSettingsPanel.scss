@@ -1,0 +1,43 @@
+.menu-settings-list {
+  // Убираем двойную обводку: Card уже задаёт фон и скругление.
+  padding: 0;
+
+  .list-item-container {
+    min-height: 48px;
+    padding: 4px 12px;
+  }
+
+  .menu-settings-item {
+    &__control {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    &__group {
+      width: 170px;
+      flex-shrink: 0;
+    }
+  }
+
+  // Отключённые пункты остаются в списке, но визуально приглушены.
+  .menu-settings-item_hidden {
+    .list-item-container__icon-container,
+    .list-item-container__text-container {
+      opacity: 0.45;
+    }
+  }
+
+  // Компактный режим для мобильных устройств.
+  .menu-settings-item_mobile {
+    min-height: 44px;
+    padding: 2px 4px 2px 10px;
+  }
+}
+
+.menu-settings-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}

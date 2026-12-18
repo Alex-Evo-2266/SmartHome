@@ -1,7 +1,6 @@
 
 import {
     useGetEnumField,
-    useGetNumberField,
 } from '@src/entites/devices'
 import {
     Card,
@@ -27,7 +26,6 @@ export const ButtonDevice: React.FC<DeviceCardProps> = ({ device }) => {
     const { screen } = useContext<{ screen: ScreenSize }>(SizeContext)
 
     const { fieldValue: actionValue } = useGetEnumField(device, 'action')
-    const { fieldValue: batteryValue } = useGetNumberField(device, 'battery')
 
     const openDetail = useCallback(() => {
         navigate(`/device/${device.system_name}`)
@@ -44,10 +42,6 @@ export const ButtonDevice: React.FC<DeviceCardProps> = ({ device }) => {
     )
 
     const isOnline = device.status === 'online'
-
-    const batteryPercent = batteryValue != null
-        ? Math.min(100, Math.max(0, Math.round(Number(batteryValue))))
-        : null
 
     return (
         <Card

@@ -1,18 +1,14 @@
 import { Menu } from "@src/shared"
-import { getBarButtons, Navigation, useMainButtons } from "@src/widgets/Navigation"
-import { getHidenBtn } from "@src/widgets/Navigation/config/hidenBtn"
+import { getBarButtons, Navigation, useMenuButtons } from "@src/widgets/Navigation"
 import { ScreenSize, useScreenSize } from "alex-evo-sh-ui-kit"
 import { Outlet } from "react-router-dom"
-
-import { useNavigationData } from '../../../entites/navigation'
 
 import './Root.scss'
 
 export const RootPage = () => {
 
     const {screen} = useScreenSize()
-	const {navigation} = useNavigationData()
-	const mainBtn = useMainButtons()
+	const {mainBtn, otherBtn} = useMenuButtons()
 
 	const getStyleClass = (screen: ScreenSize) => {
 		if(screen === ScreenSize.BIG_SCREEN)
@@ -26,7 +22,7 @@ export const RootPage = () => {
     return(
 			<div className="root-page">
 				<Menu/>
-				<Navigation mainBtn={mainBtn} otherBtn={getHidenBtn(navigation)} barBtn={getBarButtons()}/>
+				<Navigation mainBtn={mainBtn} otherBtn={otherBtn} barBtn={getBarButtons()}/>
 				<div className={`root-container ${getStyleClass(screen)}`}>
 					<Outlet/>
 				</div>

@@ -19,7 +19,8 @@
     "automation": "Automation",
     "settings": "Settings",
     "dashboards": "Dashboards",
-    "logout": "Log out"
+    "logout": "Log out",
+    "moduleManager": "Module manager"
   },
   "home": {
     "emptyDashboard": "Dashboard"
@@ -499,7 +500,28 @@
   },
   "settings": {
     "serverSettings": "Server settings",
-    "managerSettings": "Manager settings"
+    "managerSettings": "Manager settings",
+    "menu": {
+      "title": "Menu",
+      "addItem": "Add menu item",
+      "editItem": "Edit menu item",
+      "itemLabel": "Label",
+      "itemUrl": "URL",
+      "itemUrlError": "Enter an internal path (/page) or an http(s) link",
+      "itemIcon": "Icon",
+      "groupMain": "Main menu",
+      "groupOther": "Other",
+      "reset": "Reset",
+      "resetConfirm": "Restore the default menu configuration?",
+      "saved": "Menu settings saved",
+      "restored": "Menu settings restored",
+      "enable": "Enable",
+      "disable": "Disable",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "moveToMain": "Move to main menu",
+      "moveToOther": "Move to other menu"
+    }
   },
   "errors": {
     "somethingWentWrong": "something went wrong",

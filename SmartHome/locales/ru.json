@@ -19,7 +19,8 @@
     "automation": "Автоматизация",
     "settings": "Настройки",
     "dashboards": "Дашборды",
-    "logout": "Выход"
+    "logout": "Выход",
+    "moduleManager": "Менеджер модулей"
   },
   "home": {
     "emptyDashboard": "Дашборд"
@@ -511,7 +512,28 @@
   },
   "settings": {
     "serverSettings": "Настройки сервера",
-    "managerSettings": "Настройки менеджера"
+    "managerSettings": "Настройки менеджера",
+    "menu": {
+      "title": "Меню",
+      "addItem": "Добавить пункт меню",
+      "editItem": "Редактировать пункт меню",
+      "itemLabel": "Название",
+      "itemUrl": "URL",
+      "itemUrlError": "Введите внутренний путь (/page) или http(s) ссылку",
+      "itemIcon": "Иконка",
+      "groupMain": "Основное меню",
+      "groupOther": "Дополнительно",
+      "reset": "Сбросить",
+      "resetConfirm": "Восстановить стандартную конфигурацию меню?",
+      "saved": "Настройки меню сохранены",
+      "restored": "Настройки меню восстановлены",
+      "enable": "Включить",
+      "disable": "Отключить",
+      "moveUp": "Переместить вверх",
+      "moveDown": "Переместить вниз",
+      "moveToMain": "В основное меню",
+      "moveToOther": "В дополнительное меню"
+    }
   },
   "errors": {
     "somethingWentWrong": "что-то пошло не так",
