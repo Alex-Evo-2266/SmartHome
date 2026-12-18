@@ -1,0 +1,44 @@
+
+.detail-page {
+
+    .motion-visual {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding-top: 15px;
+        box-sizing: border-box;
+    }
+
+    .motion-visual-icon {
+        width: 135px;
+        height: 135px;
+        flex-shrink: 0;
+    }
+
+    .motion-visual__value {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 7px;
+    }
+
+    .motion-visual__number {
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--Secondary-color);
+
+        &--active {
+            color: var(--Primary-color);
+        }
+    }
+
+    .motion-visual__description {
+        font-size: 13px;
+        opacity: 0.65;
+    }
+}

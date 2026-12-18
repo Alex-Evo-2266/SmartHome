@@ -92,16 +92,8 @@ export const DetailDeviceScenarioButton: React.FC<DeviceDetailProps> = ({
             onEdit={onEdit}
             diagrams={historyFields}
             imageControl={<ScenarioButtonVisual />}
-        >
-            <div className="scenario-button-controls">
-                {
-                   action && <ActionStatus value={actionValue} />
-                }
-                <BatteryLevel value={batteryValue} />
-            </div>
-
-            {notUsedField.length > 0 && (
-                <ContentBox label={t("devices.other")} collapsible defaultVisible>
+            rightPanel={notUsedField.length > 0 && (
+                <ContentBox label={t("devices.other")} defaultVisible>
                     {notUsedField.map((item, index) => (
                         <DeviceField
                             deviceName={device.system_name}
@@ -111,6 +103,13 @@ export const DetailDeviceScenarioButton: React.FC<DeviceDetailProps> = ({
                     ))}
                 </ContentBox>
             )}
+        >
+            <div className="scenario-button-controls">
+                {
+                   action && <ActionStatus value={actionValue} />
+                }
+                <BatteryLevel value={batteryValue} />
+            </div>
         </DetailDeviceTemplate>
     )
 }

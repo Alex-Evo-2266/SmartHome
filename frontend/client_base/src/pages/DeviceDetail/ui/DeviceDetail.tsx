@@ -1,9 +1,18 @@
 
+import { useDeviceAPI } from '@src/entites/devices/api/getDevice';
+import { getDeviceInStore } from '@src/entites/devices/helpers/getDeviceInStore';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 
+import { ClimateDetail } from './type/ClimateDetail';
+import { CurtainsDetail } from './type/CurtainsDetail';
+import { DetailDeviceScenarioButton } from './type/DetailDeviceScenarioButton';
+import { DoorDetail } from './type/DoorDetail';
+import { DetailDeviceIlluminance } from './type/IlluminanceDetail';
 import { DetailDeviceLight } from './type/LightDetail';
+import { MotionDetail } from './type/MotionDetail';
+import { WindowDetail } from './type/WindowDetail';
 import { DeviceSchema } from '../../../entites/devices';
 import { DialogPortal } from '../../../shared';
 import { Loading } from '../../../shared/ui/Loading';
@@ -12,11 +21,7 @@ import { DetailDeviceSwitch } from './type/SwitchDetail';
 import { DetailDeviceUncnow } from './type/Uncnow';
 import { useAppSelector } from '../../../shared/lib/hooks/redux';
 import { DeviceEdit } from '../../../widgets/EditDevice';
-import { useDeviceAPI } from '@src/entites/devices/api/getDevice';
-import { getDeviceInStore } from '@src/entites/devices/helpers/getDeviceInStore';
-import { DetailDeviceIlluminance } from './type/IlluminanceDetail';
-import { DetailDeviceScenarioButton } from './type/DetailDeviceScenarioButton';
-import { CurtainsDetail } from './type/CurtainsDetail';
+
 
 export const DetailDevice = () => {
     const { systemName } = useParams<{systemName: string}>();
@@ -57,11 +62,16 @@ export const DetailDevice = () => {
 
     const components:{[key: string]: React.FC<DeviceDetailProps>} = {
         "LIGHT": DetailDeviceLight,
+        "LIGHT_DECO": DetailDeviceLight,
         "SWITCH": DetailDeviceSwitch,
         "WINDOW_ILLUMINANCE": DetailDeviceIlluminance,
         "ILLUMINANCE": DetailDeviceIlluminance,
         "BUTTON": DetailDeviceScenarioButton,
-        "CURTAINS": CurtainsDetail
+        "CURTAINS": CurtainsDetail,
+        "CLIMATE": ClimateDetail,
+        "WINDOW": WindowDetail,
+        "DOOR": DoorDetail,
+        "MOTION": MotionDetail
     } as const 
 
     if(!aktualData)

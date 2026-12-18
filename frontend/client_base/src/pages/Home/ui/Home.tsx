@@ -1,6 +1,6 @@
 import { DashboardPageContext, useDashboardAPI, useDashboardData } from "@src/entites/dashboard"
 import { useRoom } from "@src/features/Room"
-import { Tabs } from "alex-evo-sh-ui-kit"
+import { Panel, Tabs } from "alex-evo-sh-ui-kit"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import './Home.scss'
@@ -64,7 +64,9 @@ export const HomePage = () => {
     return(
         <DashboardPageContext.Provider value={{rooms}}>
             <div className="home-page container-page">
-                <Tabs tabs={tabs.dataTabs} onTabClick={tabHandler}/>
+                <Panel>
+                    <Tabs tabs={tabs.dataTabs} onTabClick={tabHandler}/>
+                </Panel>
             </div>
             <div>
                 <WidgetsStoreContext.Provider value={widgetsStore}>

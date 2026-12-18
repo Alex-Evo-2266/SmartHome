@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf8f2"/>
+      <stop offset="0.5" stop-color="#e7e1d5"/>
+      <stop offset="1" stop-color="#cfc7b8"/>
+    </linearGradient>
+    <linearGradient id="fabricL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f3eee4"/>
+      <stop offset="0.55" stop-color="#e7e1d5"/>
+      <stop offset="1" stop-color="#cfc7b8"/>
+    </linearGradient>
+    <linearGradient id="fabricR" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#f3eee4"/>
+      <stop offset="0.55" stop-color="#e7e1d5"/>
+      <stop offset="1" stop-color="#cfc7b8"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6f3ec"/>
+      <stop offset="1" stop-color="#ddd6c8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Оконный проём -->
+  <rect x="38" y="46" width="124" height="120" rx="8" fill="url(#glass)"/>
+  <path d="M100 46V166M38 106H162" stroke="#c9c1b1" stroke-width="3"/>
+
+  <!-- Карниз -->
+  <rect x="22" y="32" width="156" height="14" rx="7" fill="url(#rail)"/>
+  <circle cx="22" cy="39" r="9" fill="url(#rail)"/>
+  <circle cx="178" cy="39" r="9" fill="url(#rail)"/>
+
+  <!-- Левая штора -->
+  <path d="M34 46H82V170C70 164 60 172 48 166C42 163 36 168 34 170Z" fill="url(#fabricL)"/>
+  <path d="M46 50V162M60 50V164M72 50V162" stroke="#c4bcab" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Правая штора -->
+  <path d="M118 46H166V170C158 168 152 163 146 166C134 172 124 164 118 170Z" fill="url(#fabricR)"/>
+  <path d="M128 50V162M142 50V164M154 50V162" stroke="#c4bcab" stroke-width="3" stroke-linecap="round"/>
+</svg>

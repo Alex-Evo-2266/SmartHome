@@ -81,7 +81,9 @@
       "fillToken": "fill in the token",
       "fillRequired": "fill in the required field",
       "invalidNumber": "value must be a number"
-    }
+    },
+    "motionDetected": "Motion detected",
+    "noMotion": "No motion"
   },
   "deviceTypes": {
     "LIGHT": "Light",
@@ -125,7 +127,9 @@
     "online": "Online",
     "offline": "Offline",
     "unlink": "Unlinked",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "open": "Open",
+    "closed": "Closed"
   },
   "rooms": {
     "addTitle": "Add room",

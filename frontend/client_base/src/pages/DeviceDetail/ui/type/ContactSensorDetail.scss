@@ -1,0 +1,48 @@
+
+.detail-page {
+
+    .contact-sensor-visual {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding-top: 15px;
+        box-sizing: border-box;
+    }
+
+    .contact-sensor-visual-icon {
+        width: 135px;
+        height: 135px;
+        flex-shrink: 0;
+    }
+
+    .contact-sensor-visual__value {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 7px;
+    }
+
+    .contact-sensor-visual__number {
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--Primary-color);
+
+        &--open {
+            color: var(--Error-color);
+        }
+
+        &--closed {
+            color: var(--Success-color);
+        }
+    }
+
+    .contact-sensor-visual__description {
+        font-size: 13px;
+        opacity: 0.65;
+    }
+}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="btBody" cx="0.38" cy="0.32" r="0.9">
+      <stop offset="0" stop-color="#fbf8f2"/>
+      <stop offset="0.6" stop-color="#efeae0"/>
+      <stop offset="1" stop-color="#cfc7b8"/>
+    </radialGradient>
+    <radialGradient id="btTop" cx="0.4" cy="0.35" r="0.85">
+      <stop offset="0" stop-color="#fdfaf5"/>
+      <stop offset="1" stop-color="#ddd6c8"/>
+    </radialGradient>
+    <linearGradient id="btRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e7e1d5"/>
+      <stop offset="1" stop-color="#bdb4a2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Основание -->
+  <circle cx="100" cy="108" r="66" fill="url(#btRim)"/>
+  <circle cx="100" cy="100" r="66" fill="url(#btBody)"/>
+
+  <!-- Нажимная поверхность -->
+  <circle cx="100" cy="100" r="48" fill="url(#btTop)"/>
+  <circle cx="100" cy="100" r="48" fill="none" stroke="#c9c1b1" stroke-width="2"/>
+
+  <!-- Блик -->
+  <path d="M70 82C76 70 88 63 100 62" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Индикатор -->
+  <circle cx="100" cy="140" r="4" fill="#bdb4a2"/>
+</svg>
