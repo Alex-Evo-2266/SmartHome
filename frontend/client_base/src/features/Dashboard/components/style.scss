@@ -653,3 +653,373 @@
 
     vertical-align: middle;
 }
+
+
+/* ===== комнатные виджеты ===== */
+
+.room-widget-empty {
+    padding: 10px 2px 2px;
+
+    color: #7d8792;
+
+    font-size: 13px;
+
+    text-align: center;
+}
+
+.room-light-panel_on {
+    box-shadow:
+        0 0 0 1px rgba(255, 181, 46, .3),
+        0 6px 24px rgba(255, 181, 46, .14) !important;
+}
+
+.room-light-widget {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.room-light-widget__list,
+.room-climate-widget__list,
+.room-sensors-widget__list,
+.curtains-control__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.room-light-widget {
+    min-width: 0;
+}
+
+.room-climate-widget {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+
+/* строка светильника */
+
+.room-light-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding: 8px 12px;
+
+    border-radius: 10px;
+
+    background: var(--Surface-container-color, #f8f9fa);
+}
+
+.room-light-row__main,
+.room-climate-row__main,
+.room-curtains-row__main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-width: 0;
+}
+
+.room-light-row__icon,
+.room-climate-row__icon,
+.room-curtains-row__icon,
+.room-sensor-row__icon {
+    width: 32px;
+    height: 32px;
+
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    border-radius: 10px;
+
+    background: var(--Surface-container-color, #eef0f2);
+
+    transition: background .25s ease, box-shadow .25s ease;
+}
+
+.room-light-row__icon svg,
+.room-climate-row__icon svg,
+.room-curtains-row__icon svg,
+.room-sensor-row__icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.room-light-row__icon_active {
+    background: #fff1c9;
+
+    box-shadow: 0 0 10px rgba(255, 181, 46, .35);
+}
+
+.room-curtains-row__icon_active {
+    background: #e3e9ff;
+
+    box-shadow: 0 0 10px rgba(104, 140, 255, .3);
+}
+
+.room-light-row__text,
+.room-climate-row__text,
+.room-curtains-row__text,
+.room-sensor-row__text {
+    flex: 1;
+
+    min-width: 0;
+}
+
+.room-light-row__title,
+.room-climate-row__title,
+.room-curtains-row__title,
+.room-sensor-row__title {
+    overflow: hidden;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.room-light-row__status,
+.room-climate-row__status,
+.room-curtains-row__status {
+    margin-top: 2px;
+
+    color: #7d8792;
+
+    font-size: 12px;
+}
+
+.room-light-row__status_active,
+.room-curtains-row__status_active {
+    color: #42b883;
+}
+
+.room-light-row__expand svg {
+    transition: transform .2s ease;
+}
+
+.room-light-row__expand_open svg {
+    transform: rotate(180deg);
+}
+
+.room-light-row__extended {
+    padding-top: 4px;
+
+    border-top: 1px solid rgba(125, 135, 146, .2);
+}
+
+.room-light-row__color {
+    margin-top: 12px;
+
+    display: flex;
+    justify-content: center;
+}
+
+
+/* строка климата */
+
+.room-climate-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding: 8px 12px;
+
+    border-radius: 10px;
+
+    background: var(--Surface-container-color, #f8f9fa);
+}
+
+.room-climate-row__modes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.room-climate-row__modes .climate-control__mode {
+    background: transparent;
+
+    padding: 4px 0;
+}
+
+
+/* строка штор */
+
+.room-curtains-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding: 8px 12px;
+
+    border-radius: 10px;
+
+    background: var(--Surface-container-color, #f8f9fa);
+}
+
+.room-curtains-row .slider-row {
+    margin-top: 0;
+}
+
+
+/* строки датчиков */
+
+.room-sensors-widget {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.room-sensor-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 8px 12px;
+
+    border-radius: 10px;
+
+    background: var(--Surface-container-color, #f8f9fa);
+}
+
+.room-sensor-row__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    color: #7d8792;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.room-sensor-row__dot {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: currentColor;
+}
+
+.room-sensor-row_active_motion {
+    box-shadow: inset 0 0 0 1px rgba(243, 156, 18, .5);
+}
+
+.room-sensor-row_active_motion .room-sensor-row__badge {
+    color: #f39c12;
+}
+
+.room-sensor-row_active_motion .room-sensor-row__dot {
+    animation: motion-widget-pulse 1.6s infinite;
+}
+
+.room-sensor-row_active_contact {
+    box-shadow: inset 0 0 0 1px rgba(243, 156, 18, .5);
+}
+
+.room-sensor-row_active_contact .room-sensor-row__badge {
+    color: #f39c12;
+}
+
+
+/* компактные датчики */
+
+.room-sensors-compact {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.room-sensors-compact__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.room-sensors-compact__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 6px 10px;
+
+    border-radius: 10px;
+
+    background: var(--Surface-container-color, #f1f3f5);
+
+    color: #7d8792;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.room-sensors-compact__chip svg {
+    width: 16px;
+    height: 16px;
+}
+
+.room-sensors-compact__chip_motion {
+    background: rgba(243, 156, 18, .14);
+
+    color: #f39c12;
+}
+
+.room-sensors-compact__chip_open {
+    background: rgba(243, 156, 18, .14);
+
+    color: #f39c12;
+}
+
+
+/* обзор комнаты */
+
+.room-info-widget {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.room-info-widget__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.room-info-widget__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 8px 12px;
+
+    border-radius: 10px;
+
+    background: var(--Surface-container-color, #f8f9fa);
+
+    font-size: 13px;
+}
+
+.room-info-widget__row-icon {
+    display: grid;
+    place-items: center;
+}
+
+.room-info-widget__row-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.room-info-widget__row-label {
+    flex: 1;
+
+    color: #7d8792;
+}
+
+.room-info-widget__row_active {
+    box-shadow: inset 0 0 0 1px rgba(66, 184, 131, .45);
+}

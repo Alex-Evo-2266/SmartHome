@@ -538,12 +538,70 @@
         "name": "Curtains · control",
         "description": "Curtains position adjustment",
         "titleDefault": "Curtains"
+      },
+      "roomLightCompact": {
+        "name": "Room · light compact",
+        "description": "Master switch of the room lighting",
+        "titleDefault": "Room lighting"
+      },
+      "roomLightList": {
+        "name": "Room · light list",
+        "description": "Room lighting and each light source",
+        "titleDefault": "Room lighting"
+      },
+      "roomLightExtended": {
+        "name": "Room · light extended",
+        "description": "Room lights with brightness, temperature and color",
+        "titleDefault": "Room lighting"
+      },
+      "roomClimateCompact": {
+        "name": "Room · climate compact",
+        "description": "Room temperature and climate state",
+        "titleDefault": "Room climate"
+      },
+      "roomClimateControl": {
+        "name": "Room · climate",
+        "description": "Climate devices of the room",
+        "titleDefault": "Room climate"
+      },
+      "roomCurtainsCompact": {
+        "name": "Room · curtains compact",
+        "description": "Group control of room curtains",
+        "titleDefault": "Room curtains"
+      },
+      "roomCurtainsControl": {
+        "name": "Room · curtains",
+        "description": "Room curtains with position adjustment",
+        "titleDefault": "Room curtains"
+      },
+      "roomSensors": {
+        "name": "Room · sensors",
+        "description": "State of room sensors",
+        "titleDefault": "Room sensors"
+      },
+      "roomSensorsCompact": {
+        "name": "Room · sensors compact",
+        "description": "Room sensors summary",
+        "titleDefault": "Room sensors"
+      },
+      "roomInfo": {
+        "name": "Room · overview",
+        "description": "General information about the room",
+        "titleDefault": "Room"
       }
     },
     "widgetsCommon": {
       "noDevice": "Device is not selected or unavailable",
       "demo": "demo",
       "demoDevice": "Sample device",
+      "demoRoom": "Sample room",
+      "noRoomDevices": "No suitable devices in the room",
+      "more": "More",
+      "devicesCount": "Devices: {{count}}",
+      "lightsCount": "{{count}} of {{total}} on",
+      "motionChip": "Motion: {{count}}",
+      "openChip": "{{count}} of {{total}} open",
+      "contacts": "Windows and doors",
       "open": "Open",
       "close": "Close",
       "stop": "Stop",

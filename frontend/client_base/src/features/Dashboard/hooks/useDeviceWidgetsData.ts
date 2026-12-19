@@ -1,4 +1,5 @@
 import {
+    DeviceSchema,
     useGetBinaryField,
     useGetEnumField,
     useGetNumberField,
@@ -41,12 +42,10 @@ export const useSwitchData = (node?: unknown) => {
 };
 
 /**
- * Данные климатического устройства (CLIMATE):
+ * Данные климатического устройства (CLIMATE) по самому устройству:
  * temp, heat, cool, battery (readOnly).
  */
-export const useClimateData = (node?: unknown) => {
-
-    const { device } = useDeviceData(node);
+export const useClimateDeviceData = (device: DeviceSchema | undefined | null) => {
 
     const temp = useGetNumberField(device ?? null, "temp");
     const heat = useGetBinaryField(device ?? null, "heat");
@@ -54,7 +53,7 @@ export const useClimateData = (node?: unknown) => {
     const battery = useGetNumberField(device ?? null, "battery");
 
     return {
-        device,
+        device: device ?? undefined,
 
         tempValue:
             typeof temp.fieldValue === "number"
@@ -78,16 +77,25 @@ export const useClimateData = (node?: unknown) => {
 };
 
 /**
- * Данные контактного датчика (WINDOW / DOOR): state.
+ * Данные климатического устройства (CLIMATE):
+ * temp, heat, cool, battery (readOnly).
  */
-export const useContactData = (node?: unknown) => {
+export const useClimateData = (node?: unknown) => {
 
     const { device } = useDeviceData(node);
+
+    return useClimateDeviceData(device);
+};
+
+/**
+ * Данные контактного датчика (WINDOW / DOOR) по самому устройству: state.
+ */
+export const useContactDeviceData = (device: DeviceSchema | undefined | null) => {
 
     const state = useGetBinaryField(device ?? null, "state");
 
     return {
-        device,
+        device: device ?? undefined,
 
         stateValue: !!state.fieldValue,
         stateField: state.field,
@@ -96,17 +104,26 @@ export const useContactData = (node?: unknown) => {
 };
 
 /**
- * Данные датчика движения (MOTION): motion, battery (readOnly).
+ * Данные контактного датчика (WINDOW / DOOR): state.
  */
-export const useMotionData = (node?: unknown) => {
+export const useContactData = (node?: unknown) => {
 
     const { device } = useDeviceData(node);
+
+    return useContactDeviceData(device);
+};
+
+/**
+ * Данные датчика движения (MOTION) по самому устройству:
+ * motion, battery (readOnly).
+ */
+export const useMotionDeviceData = (device: DeviceSchema | undefined | null) => {
 
     const motion = useGetBinaryField(device ?? null, "motion");
     const battery = useGetNumberField(device ?? null, "battery");
 
     return {
-        device,
+        device: device ?? undefined,
 
         motionValue: !!motion.fieldValue,
         motionField: motion.field,
@@ -119,11 +136,20 @@ export const useMotionData = (node?: unknown) => {
 };
 
 /**
- * Данные штор (CURTAINS): state (enum), position, moving (enum, readOnly).
+ * Данные датчика движения (MOTION): motion, battery (readOnly).
  */
-export const useCurtainsData = (node?: unknown) => {
+export const useMotionData = (node?: unknown) => {
 
     const { device } = useDeviceData(node);
+
+    return useMotionDeviceData(device);
+};
+
+/**
+ * Данные штор (CURTAINS) по самому устройству:
+ * state (enum), position, moving (enum, readOnly).
+ */
+export const useCurtainsDeviceData = (device: DeviceSchema | undefined | null) => {
 
     const state = useGetEnumField(device ?? null, "state");
     const position = useGetNumberField(device ?? null, "position");
@@ -135,7 +161,7 @@ export const useCurtainsData = (node?: unknown) => {
         .filter(Boolean) ?? [];
 
     return {
-        device,
+        device: device ?? undefined,
 
         stateValue:
             typeof state.fieldValue === "string"
@@ -157,4 +183,14 @@ export const useCurtainsData = (node?: unknown) => {
                 ? moving.fieldValue
                 : null,
     };
+};
+
+/**
+ * Данные штор (CURTAINS): state (enum), position, moving (enum, readOnly).
+ */
+export const useCurtainsData = (node?: unknown) => {
+
+    const { device } = useDeviceData(node);
+
+    return useCurtainsDeviceData(device);
 };

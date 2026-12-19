@@ -8,6 +8,7 @@ export enum TypeFieldWidget{
     BASE = "base",
     COUNTER = "counter",
     FOR_DEVICE_TYPE = "FOR_DEVICE_TYPE",
+    ROOM = "room",
 }
 
 export type WidgetStoreItemSettingsBase = {
@@ -48,12 +49,19 @@ export type WidgetStoreItemSettingsDeviceType = WidgetStoreItemSettingsBase &{
     default?: string
 }
 
+export type WidgetStoreItemSettingsRoom = WidgetStoreItemSettingsBase &{
+    type: TypeFieldWidget.ROOM
+    sourse: "room"
+    default?: string
+}
+
 export type WidgetStoreItemSettings = 
         WidgetStoreItemSettingsNumber 
         | WidgetStoreItemSettingsBinary 
         | WidgetStoreItemSettingsText 
         | WidgetStoreItemSettingsEnum
         | WidgetStoreItemSettingsDeviceType
+        | WidgetStoreItemSettingsRoom
 
 export interface WidgetStoreItem extends Omit<WidgetDefinition, "type">{
     id: string

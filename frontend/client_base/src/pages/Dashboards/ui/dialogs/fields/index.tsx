@@ -1,8 +1,10 @@
 import { TypeFieldWidget, WidgetStoreItemSettings } from "@src/entites/dashboard/types/typeData"
-import { SettingsFieldText } from "./text"
-import { SettingsFieldNumber } from "./number"
+
 import { SettingsFieldBoolean } from "./boolean"
 import { SettingsFieldTypeDavice } from "./device_type"
+import { SettingsFieldNumber } from "./number"
+import { SettingsFieldRoom } from "./room"
+import { SettingsFieldText } from "./text"
 
 export interface SettingsProps{
     onChange:(value: any, name?: string | undefined)=>void,
@@ -23,4 +25,7 @@ export const SettingsField = (props: SettingsProps) => {
 
     if(props.settings.type === TypeFieldWidget.FOR_DEVICE_TYPE)
         return <SettingsFieldTypeDavice settings={props.settings} value={props.value} onChange={props.onChange}/>
+
+    if(props.settings.type === TypeFieldWidget.ROOM)
+        return <SettingsFieldRoom settings={props.settings} value={props.value} onChange={props.onChange}/>
 }

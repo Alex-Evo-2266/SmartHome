@@ -1,5 +1,6 @@
 // widgets/light/useLightData.ts
 import {
+    DeviceSchema,
     useGetBinaryField,
     useGetNumberField,
 } from '@src/entites/devices';
@@ -13,32 +14,12 @@ import { useMemo } from 'react';
 
 import { getFieldRange } from '../helpers/fieldRange';
 
-export const useLightData = (node?: unknown) => {
-
-    let key: DataNode | undefined;
-
-    if (
-        typeof node === 'object' &&
-        node !== null &&
-        'binding' in node
-    ) {
-        key = node.binding as DataNode;
-    }
-
-    const data = dashpoardDataNodeParse(key);
-
-    const { devicesData } = useAppSelector(
-        state => state.devices
-    );
-
-    const deviceId = data && data.length >= 2
-        ? data[1]
-        : undefined;
-
-    const device = useMemo(
-        () => getDeviceInStore(devicesData, deviceId),
-        [devicesData, deviceId]
-    );
+/**
+ * Данные устройства типа LIGHT / LIGHT_DECO по самому устройству.
+ * Используется и виджетом света, и строками списка
+ * в комнатных виджетах освещения.
+ */
+export const useLightDeviceData = (device: DeviceSchema | undefined | null) => {
 
     const {
         fieldValue: powerValue,
@@ -91,7 +72,7 @@ export const useLightData = (node?: unknown) => {
     }, [temperatureField]);
 
     return {
-        device,
+        device: device ?? undefined,
 
         powerValue: !!powerValue,
         updateFieldPower,
@@ -134,4 +115,34 @@ export const useLightData = (node?: unknown) => {
         hasColor: colorField !== null && satField !== null,
         hasTemperature: temperatureField !== null,
     };
+};
+
+export const useLightData = (node?: unknown) => {
+
+    let key: DataNode | undefined;
+
+    if (
+        typeof node === 'object' &&
+        node !== null &&
+        'binding' in node
+    ) {
+        key = node.binding as DataNode;
+    }
+
+    const data = dashpoardDataNodeParse(key);
+
+    const { devicesData } = useAppSelector(
+        state => state.devices
+    );
+
+    const deviceId = data && data.length >= 2
+        ? data[1]
+        : undefined;
+
+    const device = useMemo(
+        () => getDeviceInStore(devicesData, deviceId),
+        [devicesData, deviceId]
+    );
+
+    return useLightDeviceData(device);
 };

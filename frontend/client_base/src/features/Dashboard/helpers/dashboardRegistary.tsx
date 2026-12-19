@@ -25,6 +25,16 @@ import { MetricRoomWidgetData } from "../components/widgets/MetricRoomWidget";
 import { MetricWidgetData } from "../components/widgets/MetricWidget";
 import { MotionWidgetData } from "../components/widgets/MotionWidget";
 import { ProgressWidget } from "../components/widgets/ProgressWidget";
+import { RoomClimateCompactWidgetData } from "../components/widgets/RoomClimateCompactWidget";
+import { RoomClimateControlWidgetData } from "../components/widgets/RoomClimateControlWidget";
+import { RoomCurtainsCompactWidgetData } from "../components/widgets/RoomCurtainsCompactWidget";
+import { RoomCurtainsControlWidgetData } from "../components/widgets/RoomCurtainsControlWidget";
+import { RoomInfoWidgetData } from "../components/widgets/RoomInfoWidget";
+import { RoomLightCompactWidgetData } from "../components/widgets/RoomLightCompactWidget";
+import { RoomLightExtendedWidgetData } from "../components/widgets/RoomLightExtendedWidget";
+import { RoomLightListWidgetData } from "../components/widgets/RoomLightListWidget";
+import { RoomSensorsCompactWidgetData } from "../components/widgets/RoomSensorsCompactWidget";
+import { RoomSensorsWidgetData } from "../components/widgets/RoomSensorsWidget";
 import { StatusWidget } from "../components/widgets/StatusWidget";
 import { SwitchCompactWidgetData } from "../components/widgets/SwitchCompactWidget";
 import { SwitchControlWidgetData } from "../components/widgets/SwitchControlWidget";
@@ -49,6 +59,16 @@ function widgetRegistry(widgetsStore: WidgetStore){
     widgetsStore.register(MotionWidgetData)
     widgetsStore.register(CurtainsCompactWidgetData)
     widgetsStore.register(CurtainsControlWidgetData)
+    widgetsStore.register(RoomLightCompactWidgetData)
+    widgetsStore.register(RoomLightListWidgetData)
+    widgetsStore.register(RoomLightExtendedWidgetData)
+    widgetsStore.register(RoomClimateCompactWidgetData)
+    widgetsStore.register(RoomClimateControlWidgetData)
+    widgetsStore.register(RoomCurtainsCompactWidgetData)
+    widgetsStore.register(RoomCurtainsControlWidgetData)
+    widgetsStore.register(RoomSensorsWidgetData)
+    widgetsStore.register(RoomSensorsCompactWidgetData)
+    widgetsStore.register(RoomInfoWidgetData)
     widgetsStore.register({ 
         id: "progress", 
         component: ProgressWidget,

@@ -550,12 +550,70 @@
         "name": "Шторы · управление",
         "description": "Регулировка положения штор",
         "titleDefault": "Шторы"
+      },
+      "roomLightCompact": {
+        "name": "Комната · свет компакт",
+        "description": "Общий выключатель освещения комнаты",
+        "titleDefault": "Освещение комнаты"
+      },
+      "roomLightList": {
+        "name": "Комната · свет список",
+        "description": "Освещение комнаты и каждый светильник",
+        "titleDefault": "Освещение комнаты"
+      },
+      "roomLightExtended": {
+        "name": "Комната · свет расширенный",
+        "description": "Светильники комнаты с яркостью, температурой и цветом",
+        "titleDefault": "Освещение комнаты"
+      },
+      "roomClimateCompact": {
+        "name": "Комната · климат компакт",
+        "description": "Температура и состояние климата в комнате",
+        "titleDefault": "Климат комнаты"
+      },
+      "roomClimateControl": {
+        "name": "Комната · климат",
+        "description": "Климатические устройства комнаты",
+        "titleDefault": "Климат комнаты"
+      },
+      "roomCurtainsCompact": {
+        "name": "Комната · шторы компакт",
+        "description": "Общее управление шторами комнаты",
+        "titleDefault": "Шторы комнаты"
+      },
+      "roomCurtainsControl": {
+        "name": "Комната · шторы",
+        "description": "Шторы комнаты с регулировкой положения",
+        "titleDefault": "Шторы комнаты"
+      },
+      "roomSensors": {
+        "name": "Комната · датчики",
+        "description": "Состояние датчиков комнаты",
+        "titleDefault": "Датчики комнаты"
+      },
+      "roomSensorsCompact": {
+        "name": "Комната · датчики компакт",
+        "description": "Сводка по датчикам комнаты",
+        "titleDefault": "Датчики комнаты"
+      },
+      "roomInfo": {
+        "name": "Комната · обзор",
+        "description": "Общая информация о комнате",
+        "titleDefault": "Комната"
       }
     },
     "widgetsCommon": {
       "noDevice": "Устройство не выбрано или недоступно",
       "demo": "демо",
       "demoDevice": "Пример устройства",
+      "demoRoom": "Пример комнаты",
+      "noRoomDevices": "В комнате нет подходящих устройств",
+      "more": "Подробнее",
+      "devicesCount": "Устройств: {{count}}",
+      "lightsCount": "Включено {{count}} из {{total}}",
+      "motionChip": "Движение: {{count}}",
+      "openChip": "Открыто {{count}} из {{total}}",
+      "contacts": "Окна и двери",
       "open": "Открыть",
       "close": "Закрыть",
       "stop": "Стоп",

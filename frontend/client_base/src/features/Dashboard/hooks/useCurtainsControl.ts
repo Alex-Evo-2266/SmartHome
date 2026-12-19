@@ -1,8 +1,11 @@
+
+import { DeviceSchema } from '@src/entites/devices';
 import { useCallback, useMemo } from 'react';
 
-import { useCurtainsData } from './useDeviceWidgetsData';
-import { getFieldRange } from '../helpers/fieldRange';
 
+import { useDeviceData } from './useDeviceData';
+import { useCurtainsDeviceData } from './useDeviceWidgetsData';
+import { getFieldRange } from '../helpers/fieldRange';
 
 function findEnumValue(values: string[], needle: string): string | undefined {
     const lower = needle.toLowerCase();
@@ -13,13 +16,13 @@ function findEnumValue(values: string[], needle: string): string | undefined {
 }
 
 /**
- * Общая логика управления шторами:
+ * Общая логика управления шторами по самому устройству:
  * определяет доступные действия (открыть/закрыть/стоп,
  * регулировка положения) на основе реальных полей устройства.
  */
-export const useCurtainsControl = (node?: unknown) => {
+export const useCurtainsDeviceControl = (device: DeviceSchema | undefined | null) => {
 
-    const data = useCurtainsData(node);
+    const data = useCurtainsDeviceData(device);
 
     const {
         stateField,
@@ -91,4 +94,15 @@ export const useCurtainsControl = (node?: unknown) => {
         onClose,
         onStop,
     };
+};
+
+/**
+ * Логика управления шторами по binding-узлу устройства
+ * (для виджетов отдельных устройств).
+ */
+export const useCurtainsControl = (node?: unknown) => {
+
+    const { device } = useDeviceData(node);
+
+    return useCurtainsDeviceControl(device);
 };
