@@ -1,0 +1,37 @@
+.user-avatar{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    padding: 0;
+    overflow: hidden;
+    color: var(--On-primary-color, #ffffff);
+    font-weight: 500;
+    line-height: 1;
+    user-select: none;
+
+    svg{
+        width: 60%;
+        height: 60%;
+    }
+
+    &_clickable{
+        cursor: pointer;
+        transition: filter 0.2s ease, transform 0.1s ease;
+
+        &:hover{
+            filter: brightness(1.1);
+        }
+
+        &:active{
+            transform: scale(0.96);
+        }
+
+        &:focus-visible{
+            outline: 2px solid var(--Primary-color, #6750a4);
+            outline-offset: 2px;
+        }
+    }
+}

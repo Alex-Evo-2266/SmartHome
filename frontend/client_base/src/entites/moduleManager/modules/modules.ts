@@ -50,3 +50,23 @@ export interface CoreContainerId{
 export type CoreContainerData = {
     data: CoreContainerId[]
 }
+
+export interface ModuleConf{
+    name: string
+    name_module: string
+    multiply: boolean
+    type: string
+    containers?: Containers[]
+    dependencies?: string[]
+}
+
+export interface CustomRepoCheckResult{
+    url: string
+    valid: boolean
+    type?: string
+    module?: ModuleConf
+    installed: boolean
+    installed_instances: string[]
+    can_install: boolean
+    error?: string
+}

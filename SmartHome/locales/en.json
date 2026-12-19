@@ -20,6 +20,7 @@
     "settings": "Settings",
     "dashboards": "Dashboards",
     "logout": "Log out",
+    "myProfile": "My profile",
     "moduleManager": "Module manager"
   },
   "home": {
@@ -560,6 +561,17 @@
     "logsStateRunning": "Running",
     "logsStateStopped": "Stopped",
     "logsStateUnavailable": "Unavailable",
-    "logsStateUnknown": "Unknown"
+    "logsStateUnknown": "Unknown",
+    "installFromGit": "Install from Git",
+    "gitRepoUrl": "Git repository URL",
+    "checkRepo": "Check repository",
+    "installModule": "Install module",
+    "moduleType": "Module type",
+    "moduleName": "Module name",
+    "moduleContainers": "Containers",
+    "moduleDependencies": "Dependencies",
+    "alreadyInstalled": "Module is already installed",
+    "typeCore": "Core",
+    "typeDocker": "Docker"
   }
 }

@@ -6,6 +6,7 @@ export {Menu} from './ui/Menu'
 export {SelectField} from './ui/Select'
 export {Snackbar} from './ui/Snackbar'
 export {TimeField} from './ui/TimeField'
+export {UserAvatar} from './ui/UserAvatar/UserAvatar'
 import './ui/index.scss'
 
 export {useDebounce} from './lib/hooks/debounce.hook'

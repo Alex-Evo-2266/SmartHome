@@ -20,6 +20,7 @@
     "settings": "Настройки",
     "dashboards": "Дашборды",
     "logout": "Выход",
+    "myProfile": "Мой профиль",
     "moduleManager": "Менеджер модулей"
   },
   "home": {
@@ -572,6 +573,17 @@
     "logsStateRunning": "Работает",
     "logsStateStopped": "Остановлен",
     "logsStateUnavailable": "Недоступен",
-    "logsStateUnknown": "Неизвестно"
+    "logsStateUnknown": "Неизвестно",
+    "installFromGit": "Установить из Git",
+    "gitRepoUrl": "URL Git-репозитория",
+    "checkRepo": "Проверить репозиторий",
+    "installModule": "Установить модуль",
+    "moduleType": "Тип модуля",
+    "moduleName": "Название модуля",
+    "moduleContainers": "Контейнеры",
+    "moduleDependencies": "Зависимости",
+    "alreadyInstalled": "Модуль уже установлен",
+    "typeCore": "Core",
+    "typeDocker": "Docker"
   }
 }

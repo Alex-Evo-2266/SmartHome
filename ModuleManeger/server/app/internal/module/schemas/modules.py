@@ -61,3 +61,13 @@ class Containers(BaseModel):
 class RebuildData(BaseModel):
 	service: str
 	name: str
+
+class CustomRepoCheckResult(BaseModel):
+	url: str
+	valid: bool = False
+	type: Optional[str] = None
+	module: Optional[ModulesConf] = None
+	installed: bool = False
+	installed_instances: List[str] = []
+	can_install: bool = False
+	error: Optional[str] = None

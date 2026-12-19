@@ -2,13 +2,14 @@ import { useCoreAPI, useCoreModulesAPI, useModulesAPI } from "@src/entites/modul
 import { CoreContainerId, ModuleData } from "@src/entites/moduleManager/modules/modules";
 import { Loading } from "@src/shared/ui/Loading"
 import { ManagerLogsPanel } from "@src/widgets/ManagerLogs"
-import { FAB, IconButton, MenuIcon, Panel, Plus, Tabs } from "alex-evo-sh-ui-kit"
+import { Button, FAB, IconButton, MenuIcon, Panel, Plus, Tabs } from "alex-evo-sh-ui-kit"
 import { useCallback, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import './Manager.scss'
 
 import { ManagerContext } from "../lib/context";
+import { InstallFromGitDialog } from "./InstallFromGitDialog";
 
 const TabsItems = [
     {
@@ -37,6 +38,7 @@ export const ManagerPage = () => {
     const navigate = useNavigate()
     const { t } = useTranslation()
     const [logsVisible, setLogsVisible] = useState(false)
+    const [gitDialogVisible, setGitDialogVisible] = useState(false)
     const pathParts = location.pathname.split('/'); // разобьет путь на части
     const subRoute = pathParts[2];
 
@@ -82,6 +84,7 @@ export const ManagerPage = () => {
                             onTabClick={clickModule}
                             tabs={TabsItems.map(item=>({label:item.label, content:<div/>}))}
                         />
+                        <Button onClick={()=>setGitDialogVisible(true)}>{t("manager.installFromGit")}</Button>
                         <IconButton
                             transparent
                             title={t("manager.logsTitle")}
@@ -92,6 +95,7 @@ export const ManagerPage = () => {
                     <Outlet/>
                 </Panel>
                 <ManagerLogsPanel visible={logsVisible} onHide={()=>setLogsVisible(false)}/>
+                {gitDialogVisible && <InstallFromGitDialog onHide={()=>setGitDialogVisible(false)}/>}
             </ManagerContext.Provider>
             
             <FAB onClick={()=>load(true)} icon={<Plus primaryColor="var(--On-primary-container-color)"/>}>reload</FAB>
