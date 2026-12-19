@@ -4,17 +4,17 @@ import {
     TypeFieldWidget,
     WidgetStoreItem,
 } from '@src/entites/dashboard/types/typeData';
-
 import {
     Panel,
     Switch,
 } from 'alex-evo-sh-ui-kit';
-
 import {
     useResolvedData,
     WidgetProps,
 } from 'alex-evo-web-constructor';
+
 import { useLightData } from '../../hooks/useLightData';
+
 import '../style.scss'
 import ColorWheel from '@src/shared/ui/Color/Palitra';
 import { useCallback } from 'react';

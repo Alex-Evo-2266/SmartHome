@@ -1,7 +1,7 @@
 // widgets/MetricWidget.tsx
 import { TypeFieldWidget, WidgetStoreItem } from '@src/entites/dashboard/types/typeData';
-import { useResolvedData, WidgetProps } from 'alex-evo-web-constructor';
 import i18n from "@src/shared/lib/i18n";
+import { useResolvedData, WidgetProps } from 'alex-evo-web-constructor';
 
 export interface MetricWidgetProps {
     title?: string;

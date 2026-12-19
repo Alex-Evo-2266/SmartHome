@@ -107,6 +107,7 @@
     "brightness": "Яркость",
     "temperature": "Температура",
     "temp": "Температура",
+    "colorTemp": "Цветовая температура",
     "illuminance": "Освещённость",
     "lum": "Освещённость",
     "position": "Положение",
@@ -499,7 +500,70 @@
         "name": "Свет · цвет",
         "description": "RGB-карточка с выбором цвета",
         "titleDefault": "RGB лампа"
+      },
+      "lightExtended": {
+        "name": "Свет · расширенный",
+        "description": "Яркость, цветовая температура и цвет",
+        "titleDefault": "Освещение"
+      },
+      "switchCompact": {
+        "name": "Переключатель · компакт",
+        "description": "Компактный переключатель устройства",
+        "titleDefault": "Переключатель"
+      },
+      "switchControl": {
+        "name": "Переключатель · каналы",
+        "description": "Управление каналами переключателя",
+        "titleDefault": "Переключатель"
+      },
+      "climateCompact": {
+        "name": "Климат · компакт",
+        "description": "Текущая температура и состояние",
+        "titleDefault": "Климат"
+      },
+      "climateControl": {
+        "name": "Климат · управление",
+        "description": "Температура, обогрев и охлаждение",
+        "titleDefault": "Климат"
+      },
+      "windowState": {
+        "name": "Окно",
+        "description": "Состояние окна (открыто/закрыто)",
+        "titleDefault": "Окно"
+      },
+      "doorState": {
+        "name": "Дверь",
+        "description": "Состояние двери (открыта/закрыта)",
+        "titleDefault": "Дверь"
+      },
+      "motionSensor": {
+        "name": "Датчик движения",
+        "description": "Индикация обнаружения движения",
+        "titleDefault": "Датчик движения"
+      },
+      "curtainsCompact": {
+        "name": "Шторы · компакт",
+        "description": "Положение и основное управление шторами",
+        "titleDefault": "Шторы"
+      },
+      "curtainsControl": {
+        "name": "Шторы · управление",
+        "description": "Регулировка положения штор",
+        "titleDefault": "Шторы"
       }
+    },
+    "widgetsCommon": {
+      "noDevice": "Устройство не выбрано или недоступно",
+      "demo": "демо",
+      "demoDevice": "Пример устройства",
+      "open": "Открыть",
+      "close": "Закрыть",
+      "stop": "Стоп",
+      "moving": "Движение…",
+      "movingState": "Движение: {{state}}",
+      "positionValue": "Открыто на {{value}}%",
+      "motionDetected": "Обнаружено движение",
+      "noMotion": "Движения нет"
     },
     "autocomplete": {
       "bindingPlaceholder": "Введите путь для binding...",

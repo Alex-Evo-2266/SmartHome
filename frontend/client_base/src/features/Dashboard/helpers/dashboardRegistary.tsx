@@ -1,24 +1,34 @@
+import i18n from "@src/shared/lib/i18n";
 import { DataStore, EventBus, LayoutRegistry, ModalManager, WidgetRegistry } from "alex-evo-web-constructor";
 
-import i18n from "@src/shared/lib/i18n";
-import { FlexLayout } from "../components/layouts/FlexLayout";
-import { MasonryLayout } from "../components/layouts/MasonryLayout";
-import { DashboardLayout } from "../components/layouts/DashboardLayout";
-import { CardLayout } from "../components/layouts/CardLayout";
-import { StackLayout } from "../components/layouts/StackLayout";
-import { SideBySideLayout } from "../components/layouts/SideBySideLayout";
-import { WaterfallLayout } from "../components/layouts/WaterfallLayout";
-import { CenteredLayout } from "../components/layouts/CenteredLayout";
-import { MetricWidgetData } from "../components/widgets/MetricWidget";
-import { ProgressWidget } from "../components/widgets/ProgressWidget";
-import { StatusWidget } from "../components/widgets/StatusWidget";
 import { WidgetStore } from "./widgetsStore";
-import { MetricRoomWidgetData } from "../components/widgets/MetricRoomWidget";
+import { CardLayout } from "../components/layouts/CardLayout";
+import { CenteredLayout } from "../components/layouts/CenteredLayout";
+import { DashboardLayout } from "../components/layouts/DashboardLayout";
+import { FlexLayout } from "../components/layouts/FlexLayout";
+import { GridLayout } from "../components/layouts/GridLayout";
+import { MasonryLayout } from "../components/layouts/MasonryLayout";
+import { SideBySideLayout } from "../components/layouts/SideBySideLayout";
+import { StackLayout } from "../components/layouts/StackLayout";
+import { WaterfallLayout } from "../components/layouts/WaterfallLayout";
 import { CardWidgetData } from "../components/widgets/CardWidget";
+import { ClimateCompactWidgetData } from "../components/widgets/ClimateCompactWidget";
+import { ClimateControlWidgetData } from "../components/widgets/ClimateControlWidget";
+import { CurtainsCompactWidgetData } from "../components/widgets/CurtainsCompactWidget";
+import { CurtainsControlWidgetData } from "../components/widgets/CurtainsControlWidget";
+import { DoorStateWidgetData } from "../components/widgets/DoorStateWidget";
+import { LightColorWidgetData } from "../components/widgets/LightColorWidget";
 import { LightCompactWidgetData } from "../components/widgets/LightCompactWidget";
 import { LightControlWidgetData } from "../components/widgets/LightControlWidget";
-import { LightColorWidgetData } from "../components/widgets/LightColorWidget";
-import { GridLayout } from "../components/layouts/GridLayout";
+import { LightExtendedWidgetData } from "../components/widgets/LightExtendedWidget";
+import { MetricRoomWidgetData } from "../components/widgets/MetricRoomWidget";
+import { MetricWidgetData } from "../components/widgets/MetricWidget";
+import { MotionWidgetData } from "../components/widgets/MotionWidget";
+import { ProgressWidget } from "../components/widgets/ProgressWidget";
+import { StatusWidget } from "../components/widgets/StatusWidget";
+import { SwitchCompactWidgetData } from "../components/widgets/SwitchCompactWidget";
+import { SwitchControlWidgetData } from "../components/widgets/SwitchControlWidget";
+import { WindowStateWidgetData } from "../components/widgets/WindowStateWidget";
 
 
 function widgetRegistry(widgetsStore: WidgetStore){
@@ -29,6 +39,16 @@ function widgetRegistry(widgetsStore: WidgetStore){
     widgetsStore.register(LightCompactWidgetData)
     widgetsStore.register(LightControlWidgetData)
     widgetsStore.register(LightColorWidgetData)
+    widgetsStore.register(LightExtendedWidgetData)
+    widgetsStore.register(SwitchCompactWidgetData)
+    widgetsStore.register(SwitchControlWidgetData)
+    widgetsStore.register(ClimateCompactWidgetData)
+    widgetsStore.register(ClimateControlWidgetData)
+    widgetsStore.register(WindowStateWidgetData)
+    widgetsStore.register(DoorStateWidgetData)
+    widgetsStore.register(MotionWidgetData)
+    widgetsStore.register(CurtainsCompactWidgetData)
+    widgetsStore.register(CurtainsControlWidgetData)
     widgetsStore.register({ 
         id: "progress", 
         component: ProgressWidget,

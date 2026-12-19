@@ -1,9 +1,9 @@
 // widgets/MetricWidget.tsx
 import { TypeFieldWidget, WidgetStoreItem } from '@src/entites/dashboard/types/typeData';
+import i18n from "@src/shared/lib/i18n";
 import { Panel, Typography } from 'alex-evo-sh-ui-kit';
 import { useResolvedData, WidgetProps } from 'alex-evo-web-constructor';
 import { ReactNode } from 'react';
-import i18n from "@src/shared/lib/i18n";
 
 export interface CardWidgetProps {
     title?: string;

@@ -107,6 +107,7 @@
     "brightness": "Brightness",
     "temperature": "Temperature",
     "temp": "Temperature",
+    "colorTemp": "Color temperature",
     "illuminance": "Illuminance",
     "lum": "Illuminance",
     "position": "Position",
@@ -487,7 +488,70 @@
         "name": "Light · color",
         "description": "RGB card with color picker",
         "titleDefault": "RGB lamp"
+      },
+      "lightExtended": {
+        "name": "Light · extended",
+        "description": "Brightness, color temperature and color",
+        "titleDefault": "Lighting"
+      },
+      "switchCompact": {
+        "name": "Switch · compact",
+        "description": "Compact device switch",
+        "titleDefault": "Switch"
+      },
+      "switchControl": {
+        "name": "Switch · channels",
+        "description": "Switch channels control",
+        "titleDefault": "Switch"
+      },
+      "climateCompact": {
+        "name": "Climate · compact",
+        "description": "Current temperature and state",
+        "titleDefault": "Climate"
+      },
+      "climateControl": {
+        "name": "Climate · control",
+        "description": "Temperature, heating and cooling",
+        "titleDefault": "Climate"
+      },
+      "windowState": {
+        "name": "Window",
+        "description": "Window state (open/closed)",
+        "titleDefault": "Window"
+      },
+      "doorState": {
+        "name": "Door",
+        "description": "Door state (open/closed)",
+        "titleDefault": "Door"
+      },
+      "motionSensor": {
+        "name": "Motion sensor",
+        "description": "Motion detection indicator",
+        "titleDefault": "Motion sensor"
+      },
+      "curtainsCompact": {
+        "name": "Curtains · compact",
+        "description": "Position and basic curtains control",
+        "titleDefault": "Curtains"
+      },
+      "curtainsControl": {
+        "name": "Curtains · control",
+        "description": "Curtains position adjustment",
+        "titleDefault": "Curtains"
       }
+    },
+    "widgetsCommon": {
+      "noDevice": "Device is not selected or unavailable",
+      "demo": "demo",
+      "demoDevice": "Sample device",
+      "open": "Open",
+      "close": "Close",
+      "stop": "Stop",
+      "moving": "Moving…",
+      "movingState": "Moving: {{state}}",
+      "positionValue": "Opened {{value}}%",
+      "motionDetected": "Motion detected",
+      "noMotion": "No motion"
     },
     "autocomplete": {
       "bindingPlaceholder": "Enter binding path...",

@@ -4,19 +4,18 @@ import {
     TypeFieldWidget,
     WidgetStoreItem,
 } from '@src/entites/dashboard/types/typeData';
-
+import i18n from "@src/shared/lib/i18n";
 import {
     Panel,
     Switch,
 } from 'alex-evo-sh-ui-kit';
-
 import {
     useResolvedData,
     WidgetProps,
 } from 'alex-evo-web-constructor';
-import { useLightData } from '../../hooks/useLightData';
 import { useTranslation } from 'react-i18next';
-import i18n from "@src/shared/lib/i18n";
+
+import { useLightData } from '../../hooks/useLightData';
 import '../style.scss'
 
 

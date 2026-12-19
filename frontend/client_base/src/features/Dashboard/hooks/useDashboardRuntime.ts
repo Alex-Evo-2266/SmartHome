@@ -1,5 +1,6 @@
-import { useCallback, useEffect } from "react"
 import { TypeDeviceField } from "@src/entites/devices"
+import { useCallback, useEffect } from "react"
+
 import { IcreateRuntime } from "../helpers/dashboardRegistary"
 
 interface RoomDevice {

@@ -3,16 +3,15 @@ import {
     useGetBinaryField,
     useGetNumberField,
 } from '@src/entites/devices';
-
 import { getDeviceInStore } from '@src/entites/devices/helpers/getDeviceInStore';
 import { dashpoardDataNodeParse } from '@src/shared/lib/helpers/dashboardDataNodeParse';
 import { useAppSelector } from '@src/shared/lib/hooks/redux';
-
 import {
     DataNode,
 } from 'alex-evo-web-constructor';
-
 import { useMemo } from 'react';
+
+import { getFieldRange } from '../helpers/fieldRange';
 
 export const useLightData = (node?: unknown) => {
 
@@ -44,6 +43,7 @@ export const useLightData = (node?: unknown) => {
     const {
         fieldValue: powerValue,
         updateFieldState: updateFieldPower,
+        field: powerField,
     } = useGetBinaryField(
         device ?? null,
         "power"
@@ -52,6 +52,7 @@ export const useLightData = (node?: unknown) => {
     const {
         fieldValue: brightnessValue,
         updateFieldState: updateBrightness,
+        field: brightnessField,
     } = useGetNumberField(
         device ?? null,
         "brightness"
@@ -60,6 +61,7 @@ export const useLightData = (node?: unknown) => {
     const {
         fieldValue: satValue,
         updateFieldState: updateSat,
+        field: satField,
     } = useGetNumberField(
         device ?? null,
         "sat"
@@ -68,6 +70,7 @@ export const useLightData = (node?: unknown) => {
        const {
         fieldValue: colorValue,
         updateFieldState: updateColor,
+        field: colorField,
     } = useGetNumberField(
         device ?? null,
         "color"
@@ -76,10 +79,16 @@ export const useLightData = (node?: unknown) => {
     const {
         fieldValue: temperatureValue,
         updateFieldState: updateTemperature,
+        field: temperatureField,
     } = useGetNumberField(
         device ?? null,
-        "color_temperature"
+        "temp"
     );
+
+    const temperatureDefault = useMemo(() => {
+        const { min, max } = getFieldRange(temperatureField);
+        return Math.round((min + max) / 2);
+    }, [temperatureField]);
 
     return {
         device,
@@ -111,8 +120,18 @@ export const useLightData = (node?: unknown) => {
         temperatureValue:
             typeof temperatureValue === "number"
                 ? temperatureValue
-                : 50,
+                : temperatureDefault,
 
         updateTemperature,
+
+        powerField,
+        brightnessField,
+        colorField,
+        satField,
+        temperatureField,
+
+        hasBrightness: brightnessField !== null,
+        hasColor: colorField !== null && satField !== null,
+        hasTemperature: temperatureField !== null,
     };
 };
