@@ -1,6 +1,7 @@
 
 import {
     useGetEnumField,
+    useGetNumberField,
 } from '@src/entites/devices'
 import {
     Card,
@@ -26,6 +27,8 @@ export const ButtonDevice: React.FC<DeviceCardProps> = ({ device }) => {
     const { screen } = useContext<{ screen: ScreenSize }>(SizeContext)
 
     const { fieldValue: actionValue } = useGetEnumField(device, 'action')
+    const { fieldValue: batteryValue } = useGetNumberField(device, 'battery')
+    
 
     const openDetail = useCallback(() => {
         navigate(`/device/${device.system_name}`)
@@ -42,6 +45,10 @@ export const ButtonDevice: React.FC<DeviceCardProps> = ({ device }) => {
     )
 
     const isOnline = device.status === 'online'
+
+    const batteryPercent = batteryValue != null
+        ? Math.min(100, Math.max(0, batteryValue))
+        : null
 
     return (
         <Card
@@ -99,7 +106,27 @@ export const ButtonDevice: React.FC<DeviceCardProps> = ({ device }) => {
                         {actionValue != null ? String(actionValue) : '—'}
                     </Typography>
                 </div>
-            </div>
+                </div>
+            {batteryValue != null && (
+                    <div className='button-card-battery'>
+                        <div className='button-card-battery-header'>
+                            <Typography type='small'>
+                                {t("devices.batteryLevel")}
+                            </Typography>
+
+                            <Typography type='small' weight='bold'>
+                                {batteryValue}%
+                            </Typography>
+                        </div>
+
+                        <div className='button-card-battery-track'>
+                            <div
+                                className='button-card-battery-progress'
+                                style={{ width: `${batteryPercent}%` }}
+                            />
+                        </div>
+                    </div>
+                )}
         </Card>
     )
 }
