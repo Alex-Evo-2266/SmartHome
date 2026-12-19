@@ -13,6 +13,7 @@ import { DeviceDetailProps } from "../../models/props"
 
 import "./IlluminanceDetail.scss"
 import { HISTORY_START } from "@src/entites/devices/consts"
+import { BatteryLevel } from "@src/shared/ui/BatteryLevel/BatteryLevel"
 
 const historyStartDate = new Date(HISTORY_START)
 
@@ -174,7 +175,8 @@ export const DetailDeviceIlluminance: React.FC<DeviceDetailProps> = ({
     } = useGetNumberField(device, "lum")
 
     const {
-        field: battery
+        field: battery,
+        fieldValue: batteryValue,
     } = useGetNumberField(device, "battery")
 
     const {
@@ -264,16 +266,11 @@ export const DetailDeviceIlluminance: React.FC<DeviceDetailProps> = ({
                 </div>
             }
         >
+            <div className="scenario-button-controls">
             {
-                battery &&
-                <ContentBox label="">
-                    <DeviceField
-                        deviceName={device.system_name}
-                        field={battery}
-                    />
-                </ContentBox>
-                
+                battery && <BatteryLevel value={batteryValue} />
             }
+            </div>
         </DetailDeviceTemplate>
     )
 }

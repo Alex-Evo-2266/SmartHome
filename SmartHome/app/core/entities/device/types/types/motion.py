@@ -6,4 +6,5 @@ from app.schemas.device.enums import TypeDeviceField
 
 device_type = DeviceType(name=TypesDeviceEnum.MOTION, fields=[
         FieldDeviceTypeSchema(name_field_type="motion", type_field=TypeDeviceField.BINARY, required=True, description=""),
+        FieldDeviceTypeSchema(name_field_type="battery", type_field=TypeDeviceField.NUMBER, required=False, description="", readOnly=True),
 ])

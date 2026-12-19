@@ -84,8 +84,6 @@ export const DetailDeviceScenarioButton: React.FC<DeviceDetailProps> = ({
         [device.fields, usedField]
     )
 
-    console.log(actionValue, batteryValue, action)
-
     return (
         <DetailDeviceTemplate
             device={device}
@@ -108,7 +106,9 @@ export const DetailDeviceScenarioButton: React.FC<DeviceDetailProps> = ({
                 {
                    action && <ActionStatus value={actionValue} />
                 }
-                <BatteryLevel value={batteryValue} />
+                {
+                    battery && <BatteryLevel value={batteryValue} />
+                }
             </div>
         </DetailDeviceTemplate>
     )

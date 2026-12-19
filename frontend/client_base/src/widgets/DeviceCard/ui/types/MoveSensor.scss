@@ -1,0 +1,261 @@
+
+.motion-card {
+    cursor: default;
+    overflow: hidden;
+    transition: background 0.2s ease, box-shadow 0.3s ease;
+
+    // Мягкое свечение карточки при обнаружении движения
+    &.is-active {
+        box-shadow: 0 0 0 1px var(--Primary-color),
+            0 6px 24px -8px var(--Primary-color);
+    }
+
+    .motion-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+        cursor: pointer;
+        border-radius: 10px;
+        transition: background 0.2s ease;
+
+        &:hover {
+            background: var(--Surface-container-color);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--Primary-color);
+            outline-offset: 3px;
+        }
+    }
+
+    .motion-card-title {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .motion-card-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 5px;
+        font-size: 12px;
+        color: var(--Secondary-color);
+    }
+
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        flex-shrink: 0;
+        border-radius: 50%;
+
+        &.online {
+            background: var(--Success-color);
+        }
+
+        &.offline {
+            background: var(--Error-color);
+        }
+    }
+
+    // --- Радар ---
+
+    .motion-card-radar {
+        position: relative;
+        width: 76px;
+        height: 76px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .motion-card-radar-core {
+        position: relative;
+        z-index: 1;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: var(--Surface-container-color);
+        border: 1px solid var(--Outline-variant-color);
+        transition: border-color 0.3s ease, background 0.3s ease;
+
+        img {
+            width: 68%;
+            height: 68%;
+            object-fit: contain;
+        }
+    }
+
+    .motion-card-radar-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 1.5px solid var(--Primary-color);
+        opacity: 0;
+        transform: scale(0.55);
+        pointer-events: none;
+    }
+
+    // Спокойное состояние: едва заметное статичное кольцо зоны обнаружения
+    &.is-idle .motion-card-radar-ring:first-child {
+        opacity: 0.18;
+        transform: scale(0.8);
+    }
+
+    // Движение: волны расходятся от датчика
+    &.is-active {
+        .motion-card-radar-core {
+            background: var(--Surface-container-high-color);
+            border-color: var(--Primary-color);
+        }
+
+        .motion-card-radar-ring {
+            animation: motion-radar-pulse 2.1s ease-out infinite;
+        }
+    }
+
+    .motion-card-body {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        cursor: pointer;
+    }
+
+    // --- Состояние движения ---
+
+    .motion-card-state {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--Surface-container-color);
+        border: 1px solid transparent;
+        transition: background 0.3s ease, border-color 0.3s ease;
+
+        &.detected {
+            background: var(--Surface-container-high-color);
+            border-color: var(--Primary-color);
+
+            .motion-card-state-indicator {
+                background: var(--Primary-color);
+                animation: motion-indicator-pulse 1.6s ease-in-out infinite;
+            }
+
+            .motion-card-state-value {
+                color: var(--Primary-color);
+            }
+        }
+
+        &.clear .motion-card-state-indicator {
+            background: var(--Success-color);
+        }
+
+        &.unknown .motion-card-state-indicator {
+            background: var(--Outline-color);
+        }
+    }
+
+    .motion-card-state-indicator {
+        width: 10px;
+        height: 10px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        transition: background 0.3s ease;
+    }
+
+    .motion-card-state-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .motion-card-state-label {
+        font-size: 11px;
+        color: var(--Secondary-color);
+    }
+
+    .motion-card-state-value {
+        transition: color 0.3s ease;
+    }
+
+    // --- Батарея ---
+
+    .motion-card-battery {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .motion-card-battery-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .motion-card-battery-track {
+        width: 100%;
+        height: 6px;
+        overflow: hidden;
+        border-radius: 10px;
+        background: var(--Surface-container-high-color);
+    }
+
+    .motion-card-battery-progress {
+        height: 100%;
+        border-radius: inherit;
+        background: var(--Primary-color);
+        transition: width 0.3s ease;
+
+        &.low {
+            background: var(--Error-color);
+        }
+    }
+}
+
+@keyframes motion-radar-pulse {
+    0% {
+        opacity: 0.55;
+        transform: scale(0.55);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.25);
+    }
+}
+
+@keyframes motion-indicator-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 var(--Primary-color);
+        opacity: 1;
+    }
+
+    50% {
+        box-shadow: 0 0 0 5px transparent;
+        opacity: 0.65;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-card {
+        &.is-active .motion-card-radar-ring {
+            animation: none;
+            opacity: 0.25;
+            transform: scale(0.9);
+        }
+
+        .motion-card-state.detected .motion-card-state-indicator {
+            animation: none;
+        }
+    }
+}

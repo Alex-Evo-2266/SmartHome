@@ -5,7 +5,7 @@ import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 
 import { DetailDeviceTemplate } from "./Temlate.DetailPage"
-import { useGetBinaryField } from "../../../../entites/devices"
+import { useGetBinaryField, useGetNumberField } from "../../../../entites/devices"
 import { FieldHistory } from "../../../../entites/devices/models/history"
 import { DeviceField } from "../../../../widgets/DeviceCard/ui/fields"
 import { getFieldHistory } from "../../helpers/getFieldHistory"
@@ -13,6 +13,7 @@ import { useDeviceHistory } from "../../hooks/history.hook"
 import { DeviceDetailProps } from "../../models/props"
 
 import "./MotionDetail.scss"
+import { BatteryLevel } from "@src/shared/ui/BatteryLevel/BatteryLevel"
 
 const historyStartDate = new Date(HISTORY_START)
 
@@ -111,22 +112,40 @@ export const MotionDetail: React.FC<DeviceDetailProps> = ({
         field: motion
     } = useGetBinaryField(device, "motion")
 
+    const {
+        field: battery,
+        fieldValue: batteryValue,
+    } = useGetNumberField(device, "battery")
+
     const { history, loading } = useDeviceHistory(
         device.system_name,
         historyStartDate.toISOString()
     )
 
     const historyFields = useMemo<FieldHistory[]>(() => {
-        if (loading || !motion) return []
+        if (loading) return []
 
-        const fieldHistory = getFieldHistory(history, motion.id ?? null)
+        return [
+            getFieldHistory(history, motion?.id ?? null),
+            getFieldHistory(history, battery?.id ?? null),
+        ].filter((item): item is FieldHistory => !!item)
+    }, [history, motion, battery, loading])
 
-        return fieldHistory ? [fieldHistory] : []
-    }, [history, motion, loading])
+    const usedField = useMemo(
+        () =>
+            [motion?.id, battery?.id].filter(
+                (item): item is NonNullable<typeof item> =>
+                    item !== null && item !== undefined
+            ),
+        [motion, battery]
+    )
 
     const notUsedField = useMemo(
-        () => device.fields?.filter(item => item.id !== motion?.id) ?? [],
-        [device.fields, motion]
+        () =>
+            device.fields?.filter(
+                item => !usedField.includes(item.id)
+            ) ?? [],
+        [device.fields, usedField]
     )
 
     const isActive = !!motionValue
@@ -177,7 +196,7 @@ export const MotionDetail: React.FC<DeviceDetailProps> = ({
                 )
             }
         >
-            <div className="main-control">
+            <div className="scenario-button-controls">
                 {motion && !motion.read_only && (
                     <ContentBox label={t("devices.control")}>
                         <DeviceField
@@ -186,6 +205,9 @@ export const MotionDetail: React.FC<DeviceDetailProps> = ({
                         />
                     </ContentBox>
                 )}
+                {
+                    battery && <BatteryLevel value={batteryValue} />
+                }
             </div>
 
         </DetailDeviceTemplate>
