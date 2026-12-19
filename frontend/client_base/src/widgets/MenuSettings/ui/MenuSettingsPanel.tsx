@@ -38,7 +38,22 @@ interface ItemDialogState {
   item?: MenuItemConfig
 }
 
-export const MenuSettingsPanel: React.FC = () => {
+export interface MenuSettingsActions {
+  onAdd: () => void
+  onSave: () => void
+  onReset: () => void
+}
+
+interface MenuSettingsPanelProps {
+  /**
+   * Позволяет вынести заголовок и кнопки управления из карточки,
+   * например в верхнюю панель страницы. При передаче renderHeader
+   * нижний блок кнопок не отображается.
+   */
+  renderHeader?: (actions: MenuSettingsActions) => React.ReactNode
+}
+
+export const MenuSettingsPanel: React.FC<MenuSettingsPanelProps> = ({ renderHeader }) => {
 
   const { t } = useTranslation()
   const { showSnackbar } = useSnackbar()
@@ -120,6 +135,12 @@ export const MenuSettingsPanel: React.FC = () => {
     notifyMenuConfigChanged()
     showSnackbar(t("settings.menu.restored"), {}, 5000)
   }, [resetMenuConfig, defs, showSnackbar, t])
+
+  const headerActions = useMemo<MenuSettingsActions>(() => ({
+    onAdd: () => setDialog({ open: true }),
+    onSave: handleSave,
+    onReset: () => setResetDialog(true)
+  }), [handleSave])
 
   const groupOptions = useMemo(() => [
     { title: t("settings.menu.groupMain"), value: "main" },
@@ -241,20 +262,26 @@ export const MenuSettingsPanel: React.FC = () => {
   }
 
   return (
-    <Card header={t("settings.menu.title")}>
-      { loading ? <Loading/> : null }
-      <ListContainer transparent className="menu-settings-list">
-        {items.map(renderRow)}
-      </ListContainer>
-      <div className="menu-settings-actions">
-        <Button onClick={() => setDialog({ open: true })}>
-          <Plus/> {t("settings.menu.addItem")}
-        </Button>
-        <Button onClick={handleSave}>{t("common.save")}</Button>
-        <Button styleType="outline" onClick={() => setResetDialog(true)}>
-          {t("settings.menu.reset")}
-        </Button>
-      </div>
+    <>
+      { renderHeader?.(headerActions) }
+      <Card header={renderHeader ? undefined : t("settings.menu.title")}>
+        { loading ? <Loading/> : null }
+        <ListContainer transparent className="menu-settings-list">
+          {items.map(renderRow)}
+        </ListContainer>
+        {
+          !renderHeader &&
+          <div className="menu-settings-actions">
+            <Button onClick={() => setDialog({ open: true })}>
+              <Plus/> {t("settings.menu.addItem")}
+            </Button>
+            <Button onClick={handleSave}>{t("common.save")}</Button>
+            <Button styleType="outline" onClick={() => setResetDialog(true)}>
+              {t("settings.menu.reset")}
+            </Button>
+          </div>
+        }
+      </Card>
       {
         dialog.open &&
         <MenuItemDialog
@@ -278,6 +305,6 @@ export const MenuSettingsPanel: React.FC = () => {
           <Typography type="body">{t("settings.menu.resetConfirm")}</Typography>
         </BasicTemplateDialog>
       }
-    </Card>
+    </>
   )
 }

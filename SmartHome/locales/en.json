@@ -501,6 +501,13 @@
   "settings": {
     "serverSettings": "Server settings",
     "managerSettings": "Manager settings",
+    "userSettings": "User settings",
+    "administration": "Administration",
+    "menuSettings": "Menu settings",
+    "menuSettingsDesc": "Manage navigation menu items and structure",
+    "dashboardSettings": "Dashboard settings",
+    "dashboardSettingsDesc": "Create and configure custom control panels",
+    "serverSettingsDesc": "Configure and manage system server parameters",
     "menu": {
       "title": "Menu",
       "addItem": "Add menu item",

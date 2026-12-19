@@ -1,5 +1,5 @@
 import { NavigationItem } from '@src/entites/navigation'
-import { Addons, Dashboard, GearIcon, Home, LinkIcon, LogoutIcon, Plug, Room, getIcons } from 'alex-evo-sh-ui-kit'
+import { Addons, GearIcon, Home, LinkIcon, LogoutIcon, Plug, Room, getIcons } from 'alex-evo-sh-ui-kit'
 import { NavigationButton as NB } from 'alex-evo-sh-ui-kit'
 import { IconName } from 'alex-evo-sh-ui-kit'
 import { TFunction } from 'i18next'
@@ -29,7 +29,6 @@ export const getSystemMenuDefs = (t: TFunction, navigation: NavigationItem[]): M
   { id: '/room', group: 'main', text: t('navigation.rooms'), icon: <Room/> },
   { id: '/automation', group: 'main', text: t('navigation.automation'), icon: <Plug/> },
   { id: '/settings', group: 'main', text: t('navigation.settings'), icon: <GearIcon/> },
-  { id: '/dashboard', group: 'main', text: t('navigation.dashboards'), icon: <Dashboard/> },
   { id: LOGOUT_ITEM_ID, group: 'main', text: t('navigation.logout'), icon: <LogoutIcon/> },
   { id: MANAGER_ITEM_ID, group: 'other', text: t('navigation.moduleManager'), icon: <Addons/> },
   ...navigation.map(item => ({

@@ -1,0 +1,20 @@
+.dashboards-settings{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    &__group{
+        display: block;
+        margin-block-start: 10px;
+
+        &:first-child{
+            margin-block-start: 0;
+        }
+    }
+}
+
+.dashboards-item__control{
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}

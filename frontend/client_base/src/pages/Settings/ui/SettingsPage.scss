@@ -1,0 +1,67 @@
+.settings-page{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    .settings-section{
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .settings-grid{
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 10px;
+    }
+
+    .settings-card-link{
+        display: block;
+        text-decoration: none;
+        color: inherit;
+        border-radius: var(--card-border-radius, 12px);
+
+        &:focus-visible{
+            outline: 2px solid var(--Primary-color, #0057b8);
+            outline-offset: 2px;
+        }
+    }
+
+    .settings-card{
+        height: 100%;
+        cursor: pointer;
+
+        .settings-card__content{
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .settings-card__icon{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+        }
+
+        .settings-card__text{
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .settings-card__desc{
+            color: var(--On-surface-variant-color, #666666);
+        }
+
+        .settings-card__arrow{
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+    }
+}

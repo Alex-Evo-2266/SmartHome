@@ -1,0 +1,19 @@
+.settings-subheader{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    .settings-subheader__title{
+        flex: 1;
+        min-width: 150px;
+    }
+
+    .settings-subheader__actions{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-inline-start: auto;
+    }
+}

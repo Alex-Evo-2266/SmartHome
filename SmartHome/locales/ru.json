@@ -513,6 +513,13 @@
   "settings": {
     "serverSettings": "Настройки сервера",
     "managerSettings": "Настройки менеджера",
+    "userSettings": "Пользовательские настройки",
+    "administration": "Администрирование",
+    "menuSettings": "Настройка меню",
+    "menuSettingsDesc": "Управление пунктами и структурой навигационного меню",
+    "dashboardSettings": "Настройка дашборда",
+    "dashboardSettingsDesc": "Создание и настройка пользовательских панелей управления",
+    "serverSettingsDesc": "Конфигурация и управление параметрами сервера системы",
     "menu": {
       "title": "Меню",
       "addItem": "Добавить пункт меню",

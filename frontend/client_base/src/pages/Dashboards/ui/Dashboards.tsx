@@ -1,10 +1,25 @@
 import { Dashboard, useDashboardAPI } from "@src/entites/dashboard"
 import { DialogPortal } from "@src/shared"
-import { ArrowUp, FAB, IColumn, IconButton, IDataItem, Plus, ScreenSize, Search, Table, TextDialog, ToolsIcon, Trash, Typography } from "alex-evo-sh-ui-kit"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { ArrowUp, Card, Dashboard as DashboardIcon, FAB, IconButton, ListContainer, ListItem, Plus, Search, TextDialog, ToolsIcon, Trash, Typography } from "alex-evo-sh-ui-kit"
+import { useCallback, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
+
+import "./Dashboards.scss"
+
+export interface DashboardsPageActions {
+    onAdd: () => void
+}
+
+interface DashboardsPageProps {
+    /**
+     * Позволяет вынести заголовок и кнопку создания из страницы,
+     * например в верхнюю панель раздела настроек. При передаче
+     * renderHeader плавающая кнопка создания не отображается.
+     */
+    renderHeader?: (actions: DashboardsPageActions) => React.ReactNode
+}
 
 function sortDeshboard(dashboards: Dashboard[], activeDashboards: {id:string, title: string}[]){
     const ids = activeDashboards.map(item=>item.id)
@@ -18,7 +33,7 @@ function sortDeshboard(dashboards: Dashboard[], activeDashboards: {id:string, ti
     },[[],[]] as [Dashboard[],Dashboard[]])
 }
 
-export const DashboardsPage = () => {
+export const DashboardsPage: React.FC<DashboardsPageProps> = ({ renderHeader }) => {
 
     const { t } = useTranslation()
     const {getDashboardsAll, createDashboard, getActiveDashboardsCard, activateDashboardCard, deactivateDashboardsCard} = useDashboardAPI()
@@ -26,30 +41,6 @@ export const DashboardsPage = () => {
     const [addDeviceDialogVisible, setAddDeviceDialogVisible] = useState(false)
     const [dashboards, setDashboards] = useState<Dashboard[]>([])
     const [activeDashboards, setActiveDashboards] = useState<{id:string, title: string}[]>([])
-    const data = useMemo<IDataItem[]>(()=>{
-        const dsortDashboards = sortDeshboard(dashboards, activeDashboards)
-        return [
-            {
-                __all__:{
-                    content: <Typography type="heading">{t("dashboards.active")}</Typography>
-                }
-            },
-            ...dsortDashboards[0].filter(item=>item.title.startsWith(search)).map(item=>({
-                title: item.title,
-                id: item.id,
-                included: "true"
-            })),
-            {
-                __all__:{
-                    content: <Typography type="heading">{t("dashboards.other")}</Typography>
-                }
-            },
-            ...dsortDashboards[1].filter(item=>item.title.startsWith(search) && !activeDashboards.map(i=>i.id).includes(item.id)).map(item=>({
-                title: item.title,
-                id: item.id,
-                included: activeDashboards.map(i=>i.id).includes(item.id)?"true":"false"
-            }))]
-    },[dashboards, activeDashboards, search, t])
 
     const navigate = useNavigate()
 
@@ -86,9 +77,9 @@ export const DashboardsPage = () => {
         loadDashboard()
     },[loadDashboard])
 
-    const showAddDeviceDialog = () => {
+    const showAddDeviceDialog = useCallback(() => {
         setAddDeviceDialogVisible(true)
-    }
+    },[])
 
     const hideAddDeviceDialog = () => {
         setAddDeviceDialogVisible(false)
@@ -108,42 +99,58 @@ export const DashboardsPage = () => {
         await loadDashboard()
     },[loadDashboard])
 
-    const columns:IColumn[] = [
-        {
-            title: t("dashboards.table.name"),
-            field: "title"
-        },
-        {
-            title: t("dashboards.table.control"),
-            field: "control",
-            template: (_, data)=>(
-                <div>
+    const renderRow = (item: Dashboard, included: boolean) => (
+        <ListItem
+            key={item.id}
+            className="dashboards-item"
+            hovered={false}
+            icon={<DashboardIcon/>}
+            header={item.title}
+            control={
+                <div className="dashboards-item__control">
                     {
-                        data.included === "true"?
-                        <IconButton icon={<Trash/>} onClick={()=>deleteUserDashboards(data.id as string)}/>:
-                        <IconButton icon={<ArrowUp/>} onClick={()=>addUserDashboards(data.id as string)}/>
+                        included?
+                        <IconButton transparent size="small" icon={<Trash/>} onClick={()=>deleteUserDashboards(item.id)}/>:
+                        <IconButton transparent size="small" icon={<ArrowUp/>} onClick={()=>addUserDashboards(item.id)}/>
                     }
-                    <IconButton icon={<ToolsIcon/>} onClick={()=>openPreview(data.id as string)}/>
+                    <IconButton transparent size="small" icon={<ToolsIcon/>} onClick={()=>openPreview(item.id)}/>
                 </div>
-            )
-        }
-    ]
+            }
+        />
+    )
+
+    const dsortDashboards = sortDeshboard(dashboards, activeDashboards)
+    const visibleActive = dsortDashboards[0].filter(item=>item.title.startsWith(search))
+    const visibleOther = dsortDashboards[1].filter(item=>item.title.startsWith(search))
 
     return(
-        <div className="device-page container-page">
-            <Search
-                onSearch={data => setSearchQuery(data)}
-            />
-            <div style={{marginBlockStart: "10px"}}>
-                <Table columns={columns} data={data} screenSize={ScreenSize.STANDART}/>
+        <>
+            { renderHeader?.({ onAdd: showAddDeviceDialog }) }
+            <div className="dashboards-settings">
+                <Card>
+                    <Search
+                        onSearch={data => setSearchQuery(data)}
+                    />
+                    <Typography type="title" className="dashboards-settings__group">{t("dashboards.active")}</Typography>
+                    <ListContainer transparent>
+                        {visibleActive.map(item=>renderRow(item, true))}
+                    </ListContainer>
+                    <Typography type="title" className="dashboards-settings__group">{t("dashboards.other")}</Typography>
+                    <ListContainer transparent>
+                        {visibleOther.map(item=>renderRow(item, false))}
+                    </ListContainer>
+                </Card>
             </div>
-            <FAB className="base-fab" onClick={showAddDeviceDialog} icon={<Plus/>}/>
+            {
+                !renderHeader &&
+                <FAB className="base-fab" onClick={showAddDeviceDialog} icon={<Plus/>}/>
+            }
             {
                 addDeviceDialogVisible &&
                 <DialogPortal>
                     <TextDialog header={t("dashboards.createTitle")} onHide={hideAddDeviceDialog} onSuccess={addDashboard}/>
                 </DialogPortal>
             }
-        </div>
+        </>
     )
 }
